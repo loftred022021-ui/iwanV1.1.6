@@ -235,6 +235,52 @@ app.use('/js', (req, res, next) => {
     next();
 });
 app.use('/js', express.static(path.join(rootDir, 'js'), staticOptions));
+app.use('/images', (req, res, next) => {
+    const requestedPath = path.join(rootDir, 'images', req.path);
+    if (!fs.existsSync(requestedPath)) {
+        // Fallback 1: If .jpg was requested but .webp exists (or vice-versa), serve it
+        if (req.path.endsWith('.jpg')) {
+            const webpPath = requestedPath.replace(/\.jpg$/, '.webp');
+            if (fs.existsSync(webpPath)) {
+                return res.sendFile(webpPath, staticOptions);
+            }
+        } else if (req.path.endsWith('.webp')) {
+            const jpgPath = requestedPath.replace(/\.webp$/, '.jpg');
+            if (fs.existsSync(jpgPath)) {
+                return res.sendFile(jpgPath, staticOptions);
+            }
+        }
+
+        // Fallback 2: If a responsive variant (-150, -200, -400, -800) is requested but missing,
+        // fall back to closest existing variant or master image
+        const sizeMatch = req.path.match(/^(.+)-(150|200|400|800)\.(jpe?g|png|webp)$/i);
+        if (sizeMatch) {
+            const baseFile = sizeMatch[1];
+            const candidates = [
+                path.join(rootDir, 'images', `${baseFile}-400.webp`),
+                path.join(rootDir, 'images', `${baseFile}-400.jpg`),
+                path.join(rootDir, 'images', `${baseFile}.webp`),
+                path.join(rootDir, 'images', `${baseFile}.jpg`),
+                path.join(rootDir, 'images', `${baseFile}-800.webp`),
+                path.join(rootDir, 'images', `${baseFile}-800.jpg`)
+            ];
+            for (const cand of candidates) {
+                if (fs.existsSync(cand)) {
+                    return res.sendFile(cand, staticOptions);
+                }
+            }
+        }
+
+        // Fallback 3: For unknown product images, safely serve the placeholder
+        if (req.path.startsWith('/prod_') || req.path.includes('/product-')) {
+            const placeholder = path.join(rootDir, 'images', 'product-placeholder.jpg');
+            if (fs.existsSync(placeholder)) {
+                return res.sendFile(placeholder, staticOptions);
+            }
+        }
+    }
+    next();
+});
 app.use('/images', express.static(path.join(rootDir, 'images'), staticOptions));
 app.use('/locales', express.static(path.join(rootDir, 'locales'), staticOptions));
 app.use('/documentation', express.static(path.join(rootDir, 'documentation'), staticOptions));
@@ -294,9 +340,14 @@ const sendProductHtml = async (req, res, next) => {
             const m = rawImg.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
             if (m) {
                 const base = m[1].replace(/-(150|200|400|800)$/, '');
-                const ext = m[2];
-                img400 = `${base}-400${ext}`;
-                img800 = `${base}-800${ext}`;
+                if (base.startsWith('/images/prod_')) {
+                    img400 = `${base}-400.webp`;
+                    img800 = `${base}-800.webp`;
+                } else {
+                    const ext = m[2];
+                    img400 = `${base}-400${ext}`;
+                    img800 = `${base}-800${ext}`;
+                }
             }
 
             // 1. High-Priority Preload in Head for Instant LCP
@@ -337,7 +388,7 @@ const sendProductHtml = async (req, res, next) => {
             );
 
             // 5. Replace Main Image with exact product 400w image + responsive srcset
-            const newImgTag = `<img id="main-image" src="${img400}" srcset="${img400} 400w, ${img800} 800w" sizes="(max-width: 768px) 100vw, 500px" width="800" height="800" loading="eager" fetchpriority="high" data-i18n="product.main_image_alt" alt="${name}" style="cursor: zoom-in;" data-action="openLightbox">`;
+            const newImgTag = `<img id="main-image" src="${img400}" srcset="${img400} 400w, ${img800} 800w" sizes="(max-width: 768px) 100vw, 500px" width="800" height="800" loading="eager" fetchpriority="high" data-i18n="product.main_image_alt" alt="${name}" style="cursor: zoom-in;" data-action="openLightbox" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/images/product-placeholder.jpg';">`;
             html = html.replace(/<img id="main-image"[^>]*>/, newImgTag);
         }
 

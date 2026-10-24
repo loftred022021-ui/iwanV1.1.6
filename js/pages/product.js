@@ -30,6 +30,12 @@ function transformProductImage(url, width = 800, height = 800) {
     const m = url.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
     if (m) {
         const base = m[1].replace(/-(150|200|400|800)$/, '');
+        if (base.startsWith('/images/prod_')) {
+            if (width <= 150) return `${base}-150.webp`;
+            if (width <= 200) return `${base}-200.webp`;
+            if (width <= 400) return `${base}-400.webp`;
+            return `${base}-800.webp`;
+        }
         const ext = m[2];
         if (width <= 150) return `${base}-150${ext}`;
         if (width <= 200) return `${base}-200${ext}`;
@@ -49,6 +55,9 @@ function getProductSrcset(imgUrl) {
     const m = imgUrl.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
     if (m) {
         const base = m[1].replace(/-(150|200|400|800)$/, '');
+        if (base.startsWith('/images/prod_')) {
+            return `${base}-400.webp 400w, ${base}-800.webp 800w`;
+        }
         const ext = m[2];
         return `${base}-400${ext} 400w, ${base}-800${ext} 800w`;
     }
@@ -60,6 +69,9 @@ function getThumbSrcset(imgUrl) {
     const m = imgUrl.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
     if (m) {
         const base = m[1].replace(/-(150|200|400|800)$/, '');
+        if (base.startsWith('/images/prod_')) {
+            return `${base}-200.webp 200w, ${base}-400.webp 400w`;
+        }
         const ext = m[2];
         return `${base}-200${ext} 200w, ${base}-400${ext} 400w`;
     }
@@ -979,7 +991,7 @@ function getThumbSrcset(imgUrl) {
                                 <i class="${isFav ? 'fas fa-heart text-danger' : 'far fa-heart'}"></i>
                             </button>
                             <a href="product.html?id=${p.id}" class="product-image">
-                                <img src="${simImg}" ${thumbSrcset ? `srcset="${thumbSrcset}" sizes="(max-width: 768px) 170px, 280px"` : ''} width="200" height="200" alt="${safeName}" loading="lazy" decoding="async">
+                                <img src="${simImg}" ${thumbSrcset ? `srcset="${thumbSrcset}" sizes="(max-width: 768px) 170px, 280px"` : ''} width="200" height="200" alt="${safeName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/images/product-placeholder.jpg';">
                             </a>
                         </div>
                         <div class="product-info">

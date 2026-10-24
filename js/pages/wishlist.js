@@ -9,7 +9,7 @@ function transformProductImage(url, width = 300) {
     const m = url.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
     if (m) {
         const base = m[1].replace(/-(150|200|400|800)$/, '');
-        const ext = m[2];
+        const ext = base.startsWith('/images/prod_') ? '.webp' : m[2];
         if (width <= 200) return `${base}-200${ext}`;
         if (width <= 400) return `${base}-400${ext}`;
         return `${base}-400${ext}`;
@@ -27,7 +27,7 @@ function getWishlistSrcset(url) {
     const m = url.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
     if (m) {
         const base = m[1].replace(/-(150|200|400|800)$/, '');
-        const ext = m[2];
+        const ext = base.startsWith('/images/prod_') ? '.webp' : m[2];
         return `${base}-200${ext} 200w, ${base}-400${ext} 400w`;
     }
     return '';
@@ -94,7 +94,7 @@ async function renderWishlist() {
                 return `
                     <div class="wishlist-card" id="wishlist-card-${p.id}">
                         <div class="card-img-wrapper">
-                            <img ${index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="200" height="200" src="${optimizedImg}" ${srcset ? `srcset="${srcset}" sizes="(max-width: 600px) 180px, 280px"` : ''} alt="${safeName}">
+                            <img ${index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="200" height="200" src="${optimizedImg}" ${srcset ? `srcset="${srcset}" sizes="(max-width: 600px) 180px, 280px"` : ''} alt="${safeName}" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/images/product-placeholder.jpg';">
                             <button class="btn-remove-wishlist" data-action="removeItem" data-args="${p.id}" data-i18n-title="wishlist.remove_btn" title="${removeTitle}" aria-label="${removeTitle}">
                                 <i class="fas fa-times"></i>
                             </button>
@@ -201,8 +201,9 @@ document.addEventListener('click', (e) => {
 // Capture image load errors
 document.addEventListener('error', function(e) {
     if (e.target && e.target.tagName && e.target.tagName.toLowerCase() === 'img') {
-        if (e.target.src !== window.location.origin + '/images/product-placeholder.jpg') {
+        if (!e.target.src.endsWith('/images/product-placeholder.jpg')) {
             e.target.onerror = null;
+            e.target.removeAttribute('srcset');
             e.target.src = '/images/product-placeholder.jpg';
         }
     }

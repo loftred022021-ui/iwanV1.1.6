@@ -203,6 +203,26 @@ async function processProductImage(def) {
         .jpeg({ quality: 82, mozjpeg: true })
         .toBuffer();
 
+    // 5. Process Responsive 200x200 WebP & JPG (Cards, Thumbnails, Wishlist)
+    const res200Webp = await sharp(inputBuf)
+        .resize(200, 200, { fit: 'cover', position: 'center' })
+        .webp({ quality: 80 })
+        .toBuffer();
+    const res200Jpg = await sharp(inputBuf)
+        .resize(200, 200, { fit: 'cover', position: 'center' })
+        .jpeg({ quality: 80, mozjpeg: true })
+        .toBuffer();
+
+    // 6. Process Responsive 150x150 WebP & JPG (Cart & Thumbnails)
+    const res150Webp = await sharp(inputBuf)
+        .resize(150, 150, { fit: 'cover', position: 'center' })
+        .webp({ quality: 80 })
+        .toBuffer();
+    const res150Jpg = await sharp(inputBuf)
+        .resize(150, 150, { fit: 'cover', position: 'center' })
+        .jpeg({ quality: 80, mozjpeg: true })
+        .toBuffer();
+
     const allNames = [def.baseName, ...(def.aliases || [])];
 
     for (const name of allNames) {
@@ -212,11 +232,15 @@ async function processProductImage(def) {
         fs.writeFileSync(path.join(IMAGES_DIR, `${name}-800.jpg`), res800Jpg);
         fs.writeFileSync(path.join(IMAGES_DIR, `${name}-400.webp`), res400Webp);
         fs.writeFileSync(path.join(IMAGES_DIR, `${name}-400.jpg`), res400Jpg);
+        fs.writeFileSync(path.join(IMAGES_DIR, `${name}-200.webp`), res200Webp);
+        fs.writeFileSync(path.join(IMAGES_DIR, `${name}-200.jpg`), res200Jpg);
+        fs.writeFileSync(path.join(IMAGES_DIR, `${name}-150.webp`), res150Webp);
+        fs.writeFileSync(path.join(IMAGES_DIR, `${name}-150.jpg`), res150Jpg);
     }
 
     const webpKb = (masterWebpBuf.length / 1024).toFixed(1);
     const jpgKb = (masterJpgBuf.length / 1024).toFixed(1);
-    console.log(`✅ Processed ${def.baseName}: 1600x1600 WebP (${webpKb}KB), JPG (${jpgKb}KB) + 800/400 srcset variants`);
+    console.log(`✅ Processed ${def.baseName}: 1600x1600 WebP (${webpKb}KB), JPG (${jpgKb}KB) + 800/400/200/150 srcset variants`);
 }
 
 async function processHeroImages() {

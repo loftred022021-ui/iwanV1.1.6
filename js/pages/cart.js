@@ -99,6 +99,9 @@ function transformCartImage(url) {
   const m = url.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
   if (m) {
     const base = m[1].replace(/-(150|200|400|800)$/, '');
+    if (base.startsWith('/images/prod_')) {
+      return `${base}-150.webp`;
+    }
     const ext = m[2];
     return `${base}-150${ext}`;
   }
@@ -115,6 +118,9 @@ function getCartSrcset(url) {
   const m = url.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
   if (m) {
     const base = m[1].replace(/-(150|200|400|800)$/, '');
+    if (base.startsWith('/images/prod_')) {
+      return `${base}-150.webp 1x, ${base}-200.webp 2x`;
+    }
     const ext = m[2];
     return `${base}-150${ext} 1x, ${base}-200${ext} 2x`;
   }
@@ -237,7 +243,7 @@ function renderCart() {
     return `
     <div class="cart-item" id="cart-item-${itemKey}" data-id="${prodId}" data-key="${itemKey}">
       <a href="product.html?id=${prodId}" class="cart-item-img-wrap" title="${safeName}">
-        <img ${index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="85" height="85" src="${optimizedImg}" ${cartSrcset ? `srcset="${cartSrcset}"` : ''} alt="${safeName}">
+        <img ${index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="85" height="85" src="${optimizedImg}" ${cartSrcset ? `srcset="${cartSrcset}"` : ''} alt="${safeName}" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/images/product-placeholder.jpg';">
       </a>
       <div class="item-details">
         <a href="product.html?id=${prodId}" class="item-title-link">

@@ -6,10 +6,11 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
+    "build:images": "node scripts/build-responsive-images.js",
     "build:css": "node scripts/build-css.js",
     "build:js": "node scripts/build-js.js",
     "build:sw": "node scripts/build-sw-hash.js",
-    "build": "npm run build:css && npm run build:js && node scripts/build-sw-hash.js && node scripts/validate.js",
+    "build": "node scripts/build-responsive-images.js && npm run build:css && npm run build:js && node scripts/build-sw-hash.js && node scripts/validate.js",
     "lint": "eslint server.js src/ database/ test/ scripts/ js/ admin/js/",
     "dev:node": "node server.js",
     "migrate": "node database/migrate.js",

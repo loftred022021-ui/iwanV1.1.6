@@ -1212,3 +1212,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+// Global Graceful Fallback for Broken Product Images (no infinite error loops)
+document.addEventListener('error', function(e) {
+  if (e.target && e.target.tagName && e.target.tagName.toLowerCase() === 'img') {
+    const placeholder = '/images/product-placeholder.jpg';
+    if (!e.target.src.endsWith(placeholder)) {
+      e.target.onerror = null;
+      e.target.removeAttribute('srcset');
+      e.target.src = placeholder;
+    }
+  }
+}, true);
+

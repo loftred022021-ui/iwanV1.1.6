@@ -54,7 +54,10 @@ function getProductSrcset(imgUrl) {
     }
     const m = imgUrl.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
     if (m) {
-        const base = m[1].replace(/-(200|400|800)$/, '');
+        const base = m[1].replace(/-(150|200|400|800)$/, '');
+        if (base.startsWith('/images/prod_')) {
+            return `${base}-200.webp 200w, ${base}-400.webp 400w, ${base}-800.webp 800w`;
+        }
         const ext = m[2];
         return `${base}-200${ext} 200w, ${base}-400${ext} 400w, ${base}-800${ext} 800w`;
     }
@@ -138,7 +141,10 @@ function getProductSrcset(imgUrl) {
                         if (url.includes('res.cloudinary.com')) return url.replace('/upload/', '/upload/w_200,c_fill,f_auto,q_auto/');
                         const m = url.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
                         if (m) {
-                            const base = m[1].replace(/-(200|400|800)$/, '');
+                            const base = m[1].replace(/-(150|200|400|800)$/, '');
+                            if (base.startsWith('/images/prod_')) {
+                                return `${base}-200.webp`;
+                            }
                             return `${base}-200${m[2]}`;
                         }
                         return url;
@@ -154,7 +160,7 @@ function getProductSrcset(imgUrl) {
                                 <i class="${isFav ? 'fas fa-heart text-danger' : 'far fa-heart'}"></i>
                             </button>
                             <a href="product.html?id=${p.id}" class="product-image">
-                                <img src="${thumbImg}" ${srcsetAttr} width="166" height="166" alt="${safeName}" loading="${loadingVal}" ${fetchPriorityAttr} decoding="async">
+                                <img src="${thumbImg}" ${srcsetAttr} width="166" height="166" alt="${safeName}" loading="${loadingVal}" ${fetchPriorityAttr} decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/images/product-placeholder.jpg';">
                             </a>
                         </div>
                         <div class="product-info">
