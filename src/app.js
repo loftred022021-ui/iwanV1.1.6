@@ -335,6 +335,7 @@ const sendWithBaseUrl = (fileName, contentType) => (req, res, next) => {
         if (!templateCache.has(fileName)) {
             templateCache.set(fileName, fs.readFileSync(path.join(rootDir, fileName), 'utf8'));
         }
+        res.set('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
         res.type(contentType).send(templateCache.get(fileName).replace(/\{\{BASE_URL\}\}/g, getBaseUrl(req)));
     } catch (error) {
         next(error);
@@ -428,6 +429,7 @@ const sendProductHtml = async (req, res, next) => {
             html = html.replace(/<img id="main-image"[^>]*>/, newImgTag);
         }
 
+        res.set('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
         res.type('html').send(html);
     } catch (error) {
         next(error);
@@ -437,7 +439,10 @@ const sendProductHtml = async (req, res, next) => {
 // Public HTML Pages
 const publicHtmlPages = ['landing.html', 'shop.html', 'cart.html', 'checkout.html', 'order-confirmation.html', 'account.html', 'track-order.html', 'invoice.html', 'wishlist.html', 'terms.html', 'privacy.html'];
 publicHtmlPages.forEach((page) => {
-    app.get(`/${page}`, (req, res) => res.sendFile(path.join(rootDir, page)));
+    app.get(`/${page}`, (req, res) => {
+        res.set('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+        res.sendFile(path.join(rootDir, page));
+    });
 });
 app.get('/index.html', sendWithBaseUrl('index.html', 'html'));
 app.get('/product.html', sendProductHtml);

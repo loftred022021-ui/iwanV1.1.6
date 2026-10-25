@@ -10,9 +10,28 @@
     <!-- Preload Primary Fonts for LCP / Text Performance -->
     <link rel="preload" href="/fonts/font-1.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/font-3.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/css/style.min.css" as="style">
 
     <!-- Critical CSS for Instant Paint and Zero CLS -->
     <style>
+        /* Instant Cairo font matching from preloaded assets */
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-weight: 400 900;
+            font-display: swap;
+            src: url(/fonts/font-1.woff2) format('woff2');
+            unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+FB50-FDFF, U+FE70-FEFC;
+        }
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-weight: 400 900;
+            font-display: swap;
+            src: url(/fonts/font-3.woff2) format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC;
+        }
+
         :root {
             --primary-color: #2563eb;
             --dark-color: #0f172a;
@@ -207,7 +226,8 @@
     </style>
 
     <!-- Core Design Stylesheet -->
-    <link rel="stylesheet" href="/fonts/fonts.css">
+    <link rel="stylesheet" href="/fonts/fonts.css" data-async-css media="print">
+    <noscript><link rel="stylesheet" href="/fonts/fonts.css"></noscript>
     <link rel="stylesheet" href="/css/style.min.css">
     <noscript>
         <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
