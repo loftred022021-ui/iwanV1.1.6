@@ -1220,7 +1220,7 @@ function getThumbSrcset(imgUrl) {
                 alert(getErrorMessage(err, 'messages.order_error'));
                 if (submitBtn) {
                     submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="fas fa-check-circle"></i> <span data-i18n="product.confirm_order_now">' + (window.I18n ? window.I18n.t('product.confirm_order_now', 'اضغط هنا لتأكيد الطلب الآن ⚡') : 'اضغط هنا لتأكيد الطلب الآن ⚡') + '</span>';
+                    submitBtn.innerHTML = '<i class="fas fa-check-circle"></i> <span data-i18n="product.confirm_order_now">' + (window.I18n ? window.I18n.t('product.confirm_order_now', 'تأكيد الطلب الآن ⚡') : 'تأكيد الطلب الآن ⚡') + '</span>';
                 }
             }
         }

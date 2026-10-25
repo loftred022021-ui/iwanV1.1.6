@@ -471,19 +471,19 @@ function updateSummary() {
     <div class="promo-code">
       <input type="text" id="promo-code" data-action="promo-input" placeholder="${promoPlaceholder}" value="${safeCode}">
       ${discount > 0 ? `
-        <button type="button" class="apply-promo" data-action="remove-promo" style="background: var(--danger-color, #ef4444); color: white; border: none;"><span data-i18n="cart.remove_promo">إلغاء الخصم</span></button>
+        <button type="button" class="apply-promo" data-action="remove-promo" style="background: var(--danger-color, #ef4444); color: white; border: none;"><span data-i18n="cart.remove_promo">إزالة الكوبون</span></button>
       ` : `
-        <button type="button" class="apply-promo" data-action="apply-promo"><span data-i18n="cart.apply_promo">تطبيق</span></button>
+        <button type="button" class="apply-promo" data-action="apply-promo"><span data-i18n="cart.apply_promo">تطبيق الكوبون</span></button>
       `}
     </div>
     
     <button type="button" class="checkout-btn" data-action="checkout">
-      <span data-i18n="cart.checkout_btn">متابعة إلى الدفع</span> 
+      <span data-i18n="cart.checkout_btn">متابعة إلى الدفع الآمن 🔒</span> 
       <i class="fas fa-arrow-left"></i>
     </button>
     
     <a href="shop.html" class="continue-shopping">
-      <span data-i18n="cart.continue_shopping">متابعة التسوق</span>
+      <span data-i18n="cart.continue_shopping">العودة لتصفح المنتجات</span>
     </a>
   `;
 

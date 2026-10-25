@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
-        <script src="/js/theme-init.min.js" defer></script>
+    <script src="/js/theme-init.min.js" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="product.meta_title">تفاصيل المنتج | متجر رواق</title>
     <meta name="description" data-i18n="product.meta_description" content="قميص كتان مريح وعالي الجودة متوفر الآن بجميع المقاسات والألوان على متجر رواق. تسوق الآن!">
@@ -12,197 +13,444 @@
 
     <!-- Critical CSS for Instant Paint and Zero CLS -->
     <style>
-      :root{--primary-color:#2563eb;--dark-color:#0f172a;--border-color:#e2e8f0;--card-bg:#ffffff;--light-text:#64748b;--text-color:#1e293b;}
-      .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;}
-      *{box-sizing:border-box;margin:0;padding:0;}
-      body{font-family:'Cairo',system-ui,-apple-system,sans-serif;color:var(--text-color);background-color:#f8fafc;line-height:1.6;}
-      .container{width:100%;max-width:1200px;margin:0 auto;padding:0 16px;}
-      #site-header{display:block;min-height:154px;}
-      .page-title{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 100%);color:#fff;padding:20px 0;min-height:76px;position:relative;z-index:10;scroll-margin-top:100px;}
-      .page-title h1{font-size:1.4rem;font-weight:800;margin-bottom:4px;}
-      .breadcrumb{font-size:0.85rem;color:rgba(255,255,255,0.75);display:flex;align-items:center;gap:8px;}
-      .breadcrumb a{color:#fff;text-decoration:none;}
-      .product-details{margin:24px 0 60px;}
-      .product-container{display:grid;grid-template-columns:1fr 1fr;gap:36px;background-color:var(--card-bg,#fff);border-radius:16px;padding:30px;box-shadow:0 3px 14px rgba(0,0,0,0.05);min-height:550px;align-items:start;}
-      .product-images{display:flex;flex-direction:column;gap:16px;align-self:start;margin-top:0;}
-      @media(min-width:993px){.product-images{position:sticky;top:90px;align-self:start;margin-top:0;}}
-      .main-image{aspect-ratio:1;border-radius:14px;background:#f8fafc;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
-      .main-image img{width:100%;height:100%;object-fit:cover;}
-      .thumbnail-images{display:flex;gap:10px;justify-content:center;min-height:72px;}
-      .thumbnail-images img{width:72px;height:72px;object-fit:cover;border-radius:10px;}
-      .product-info h2{font-size:26px;margin-bottom:12px;}
-      .product-rating{display:flex;align-items:center;margin-bottom:12px;}
-      .product-price{display:flex;align-items:center;margin-bottom:16px;gap:10px;}
-      .price{font-size:24px;font-weight:bold;color:var(--primary-color);}
-      @media(max-width:992px){.product-container{grid-template-columns:1fr;gap:24px;}}
-      @media(max-width:768px){#site-header{min-height:144px;}.page-title{padding:12px 0;min-height:auto;}.page-title h1{font-size:1.15rem;}.product-details{margin:16px 0 40px;}.product-container{padding:16px;}}
+        :root {
+            --primary-color: #2563eb;
+            --dark-color: #0f172a;
+            --border-color: #e2e8f0;
+            --card-bg: #ffffff;
+            --light-text: #64748b;
+            --text-color: #1e293b;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            color: var(--text-color);
+            background-color: #f8fafc;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        #site-header {
+            display: block;
+            min-height: 154px;
+        }
+
+        .page-title {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            color: #fff;
+            padding: 20px 0;
+            min-height: 76px;
+            position: relative;
+            z-index: 10;
+            scroll-margin-top: 100px;
+        }
+
+        .page-title h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .breadcrumb {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.75);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .breadcrumb a {
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .product-details {
+            margin: 24px 0 60px;
+        }
+
+        .product-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 36px;
+            background-color: var(--card-bg, #fff);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 3px 14px rgba(0, 0, 0, 0.05);
+            min-height: 550px;
+            align-items: start;
+        }
+
+        .product-images {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-self: start;
+            margin-top: 0;
+        }
+
+        @media(min-width:993px) {
+            .product-images {
+                position: sticky;
+                top: 90px;
+                align-self: start;
+                margin-top: 0;
+            }
+        }
+
+        .main-image {
+            aspect-ratio: 1;
+            border-radius: 14px;
+            background: #f8fafc;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumbnail-images {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            min-height: 72px;
+        }
+
+        .thumbnail-images img {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .product-info h2 {
+            font-size: 26px;
+            margin-bottom: 12px;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .product-price {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 10px;
+        }
+
+        .price {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        @media(max-width:992px) {
+            .product-container {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+
+        @media(max-width:768px) {
+            #site-header {
+                min-height: 144px;
+            }
+
+            .page-title {
+                padding: 12px 0;
+                min-height: auto;
+            }
+
+            .page-title h1 {
+                font-size: 1.15rem;
+            }
+
+            .product-details {
+                margin: 16px 0 40px;
+            }
+
+            .product-container {
+                padding: 16px;
+            }
+        }
     </style>
 
     <!-- Core Design Stylesheet -->
     <link rel="stylesheet" href="/fonts/fonts.css">
     <link rel="stylesheet" href="/css/style.min.css">
-    <noscript><link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css"></noscript>
+    <noscript>
+        <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+    </noscript>
 
-  <meta name="theme-color" content="#2563eb">
-  <link rel="manifest" href="/manifest.json">
-      <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
     <link rel="shortcut icon" href="/favicon.ico">
     <link rel="apple-touch-icon" href="/images/logo.png">
 
 </head>
+
 <body>
     <!-- رأس الموقع الموحد -->
     <header id="site-header"></header>
 
     <main id="main-content">
-    <div class="page-title">
-        <div class="container">
-            <h1 id="product-title" data-i18n="product.page_title">تفاصيل المنتج</h1>
-            <div class="breadcrumb">
-                <a href="index.html" data-i18n="footer.link_home">الرئيسية</a> <i class="fas fa-chevron-left"></i> <a href="shop.html" data-i18n="shop.title">التسوق</a> <i class="fas fa-chevron-left"></i> <span id="product-breadcrumb" data-i18n="product.page_title">تفاصيل المنتج</span>
+        <div class="page-title">
+            <div class="container">
+                <h1 id="product-title" data-i18n="product.page_title">تفاصيل المنتج</h1>
+                <div class="breadcrumb">
+                    <a href="index.html" data-i18n="footer.link_home">الرئيسية</a> <i class="fas fa-chevron-left"></i>
+                    <a href="shop.html" data-i18n="shop.title">التسوق</a> <i class="fas fa-chevron-left"></i> <span
+                        id="product-breadcrumb" data-i18n="product.page_title">تفاصيل المنتج</span>
+                </div>
             </div>
         </div>
-    </div>
 
-    <section class="product-details">
-        <div class="container">
-            <div class="product-container">
-                <div class="product-images">
-                    <div class="main-image skeleton" id="main-image-wrap">
-                        <img id="main-image" src="/images/prod_linen_shirt-800.webp" srcset="/images/prod_linen_shirt-400.webp 400w, /images/prod_linen_shirt-800.webp 800w" sizes="(max-width: 768px) 100vw, 500px" width="800" height="800" loading="eager" fetchpriority="high" data-i18n="product.main_image_alt" alt="قميص كتان مميز" style="cursor: zoom-in;" data-action="openLightbox">
-                        <button type="button" class="zoom-btn" id="open-lightbox-btn" title="تكبير الصورة" aria-label="تكبير الصورة" data-action="openLightbox" data-i18n-title="product.zoom_image" data-i18n-aria-label="product.zoom_image"><i class="fas fa-search-plus"></i></button>
+        <section class="product-details">
+            <div class="container">
+                <div class="product-container">
+                    <div class="product-images">
+                        <div class="main-image skeleton" id="main-image-wrap">
+                            <img id="main-image" src="/images/prod_linen_shirt-800.webp"
+                                srcset="/images/prod_linen_shirt-400.webp 400w, /images/prod_linen_shirt-800.webp 800w"
+                                sizes="(max-width: 768px) 100vw, 500px" width="800" height="800" loading="eager"
+                                fetchpriority="high" data-i18n="product.main_image_alt" alt="قميص كتان مميز"
+                                style="cursor: zoom-in;" data-action="openLightbox">
+                            <button type="button" class="zoom-btn" id="open-lightbox-btn" data-i18n-title="product.zoom_image" data-i18n-aria-label="product.zoom_image" title="تكبير الصورة" aria-label="تكبير الصورة" data-action="openLightbox"><i class="fas fa-search-plus"></i></button>
+                        </div>
+                        <div class="thumbnail-images" id="thumbnail-images"></div>
                     </div>
-                    <div class="thumbnail-images" id="thumbnail-images"></div>
-                </div>
-                <div class="product-info">
-                    <h2 id="product-name" data-i18n="product.loading_name">اسم المنتج هنا</h2>
-                    <div class="product-rating" id="product-rating"><div class="rating-stars" id="product-rating-stars" style="color: #f59e0b; display: inline-flex; gap: 3px; font-size: 0.95rem;"></div><span id="rating-score" style="font-size: 0.88rem; color: var(--light-text); margin-inline-start: 8px;"></span></div>
-                    <div class="product-price"><span class="price" id="product-price"></span><span class="old-price" id="old-price" hidden></span><span class="discount" id="discount" hidden></span></div>
-                    <div id="product-stock-badge-wrap" style="margin: 8px 0 14px 0;"></div>
-                    <div class="product-description" id="product-description"><p data-i18n="product.loading_desc">وصف المنتج...</p></div>
-                    <div class="product-options" id="product-options"></div>
-                    <div class="product-actions">
-                        <div class="quantity quantity-wrapper"><button type="button" class="quantity-btn decrease" data-action="changeQuantity" data-change="-1" aria-label="تقليل الكمية" data-i18n-aria-label="common.decrease_quantity">-</button><label for="quantity" class="sr-only">الكمية</label><input type="number" id="quantity" name="quantity" value="1" min="1" max="10" data-action="updateExpressCalculations"><button type="button" class="quantity-btn increase" data-action="changeQuantity" data-change="1" aria-label="زيادة الكمية" data-i18n-aria-label="common.increase_quantity">+</button></div>
-                        <button type="button" class="add-to-cart" data-action="addToCartFromProduct" data-i18n="common.add_to_cart"><i class="fas fa-cart-plus"></i> أضف إلى السلة</button>
-                        <button type="button" class="add-to-wishlist" data-action="addToWishlist" data-i18n-title="product.add_wishlist_title" title="أضف للمفضلة"><i class="far fa-heart"></i></button>
-                    </div>
-
-                    <!-- ===== ⚡ 1-Click Direct COD Checkout Box ===== -->
-                    <div class="express-checkout-box" id="express-checkout-box">
-                        <div class="express-checkout-header">
-                            <h3>
-                                <i class="fas fa-bolt"></i> <span data-i18n="product.quick_buy_title">الشراء السريع (الدفع عند الاستلام)</span>
-                            </h3>
-                            <span class="express-badge">
-                                <i class="fas fa-shield-alt"></i> <span data-i18n="product.direct_order">طلب مباشر</span>
-                            </span>
+                    <div class="product-info">
+                        <h2 id="product-name" data-i18n="product.loading_name">اسم المنتج هنا</h2>
+                        <div class="product-rating" id="product-rating">
+                            <div class="rating-stars" id="product-rating-stars"
+                                style="color: #f59e0b; display: inline-flex; gap: 3px; font-size: 0.95rem;"></div><span
+                                id="rating-score"
+                                style="font-size: 0.88rem; color: var(--light-text); margin-inline-start: 8px;"></span>
+                        </div>
+                        <div class="product-price"><span class="price" id="product-price"></span><span class="old-price"
+                                id="old-price" hidden></span><span class="discount" id="discount" hidden></span></div>
+                        <div id="product-stock-badge-wrap" style="margin: 8px 0 14px 0;"></div>
+                        <div class="product-description" id="product-description">
+                            <p data-i18n="product.loading_desc">وصف المنتج...</p>
+                        </div>
+                        <div class="product-options" id="product-options"></div>
+                        <div class="product-actions">
+                            <div class="quantity quantity-wrapper"><button type="button" class="quantity-btn decrease" data-action="changeQuantity" data-change="-1" data-i18n-aria-label="common.decrease_quantity" aria-label="تقليل الكمية">-</button><label for="quantity" class="sr-only" data-i18n="product.quantity">الكمية</label><input type="number" id="quantity" name="quantity" value="1" min="1" max="10" data-action="updateExpressCalculations"><button type="button" class="quantity-btn increase" data-action="changeQuantity" data-change="1" data-i18n-aria-label="common.increase_quantity" aria-label="زيادة الكمية">+</button></div>
+                            <button type="button" class="add-to-cart" data-action="addToCartFromProduct"
+                                data-i18n="common.add_to_cart"><i class="fas fa-cart-plus"></i> أضف إلى السلة</button>
+                            <button type="button" class="add-to-wishlist" data-action="addToWishlist"
+                                data-i18n-title="product.add_wishlist_title" title="أضف للمفضلة"><i
+                                    class="far fa-heart"></i></button>
                         </div>
 
-                        <form id="express-order-form" data-action="handleExpressOrder" class="express-form">
-                            <div class="form-group">
-                                <label><span data-i18n="checkout.full_name">الاسم الكامل</span> <span class="required-star">*</span></label>
-                                <input type="text" id="express-name" required data-i18n-placeholder="product.name_placeholder" placeholder="مثال: أحمد بن علي">
+                        <!-- ===== ⚡ 1-Click Direct COD Checkout Box ===== -->
+                        <div class="express-checkout-box" id="express-checkout-box">
+                            <div class="express-checkout-header">
+                                <h3>
+                                    <i class="fas fa-bolt"></i> <span data-i18n="product.quick_buy_title">الشراء السريع (الدفع عند الاستلام)</span>
+                                </h3>
+                                <span class="express-badge">
+                                    <i class="fas fa-shield-alt"></i> <span data-i18n="product.direct_order">طلب مباشر</span>
+                                </span>
                             </div>
 
-                            <div class="form-group">
-                                <label><span data-i18n="checkout.phone">رقم الهاتف</span> <span class="required-star">*</span></label>
-                                <input type="tel" id="express-phone" required placeholder="05 / 06 / 07 XX XX XX XX" dir="ltr">
-                            </div>
-
-                            <div class="express-grid-2">
-                                <div class="form-group wilaya-wrapper">
-                                    <label for="express-wilaya"><span data-i18n="checkout.wilaya">الولاية</span> <span class="required-star">*</span></label>
-                                    <select id="express-wilaya" name="express-wilaya" required data-action="onExpressWilayaChange">
-                                        <option value="" data-i18n="product.select_wilaya">-- اختر الولاية --</option>
-                                    </select>
-                                </div>
+                            <form id="express-order-form" data-action="handleExpressOrder" class="express-form">
                                 <div class="form-group">
-                                    <label data-i18n="checkout.address">البلدية / العنوان</label>
-                                    <input type="text" id="express-address" data-i18n-placeholder="product.address_placeholder" placeholder="البلدية أو العنوان">
+                                    <label><span data-i18n="checkout.full_name">الاسم الكامل</span> <span class="required-star">*</span></label>
+                                    <input type="text" id="express-name" required data-i18n-placeholder="product.name_placeholder" placeholder="مثال: أحمد بن علي">
                                 </div>
-                            </div>
 
-                            <div class="form-group">
-                                <label data-i18n="product.delivery_type">نوع التوصيل</label>
-                                <div class="express-delivery-options">
-                                    <label class="delivery-option">
-                                        <input type="radio" name="express-delivery" value="home" checked data-action="updateExpressCalculations">
-                                        <span>🏠 <span data-i18n="product.home_delivery">للمنزل</span> (<span id="express-home-price">500</span> <span data-i18n="common.currency">دج</span>)</span>
-                                    </label>
-                                    <label class="delivery-option">
-                                        <input type="radio" name="express-delivery" value="desk" data-action="updateExpressCalculations">
-                                        <span>🏢 <span data-i18n="product.desk_delivery">للمكتب</span> (<span id="express-desk-price">350</span> <span data-i18n="common.currency">دج</span>)</span>
-                                    </label>
+                                <div class="form-group">
+                                    <label><span data-i18n="checkout.phone">رقم الهاتف</span> <span
+                                            class="required-star">*</span></label>
+                                    <input type="tel" id="express-phone" required placeholder="05 / 06 / 07 XX XX XX XX"
+                                        dir="ltr">
                                 </div>
-                            </div>
 
-                            <!-- ملخص السعر المباشر -->
-                            <div class="express-summary-box">
-                                <div class="summary-row">
-                                    <span><span data-i18n="product.products_price">سعر المنتجات:</span> (<span id="express-qty-display">1</span>x)</span>
-                                    <span id="express-subtotal-display" class="summary-val">0 <span data-i18n="common.currency">دج</span></span>
+                                <div class="express-grid-2">
+                                    <div class="form-group wilaya-wrapper">
+                                        <label for="express-wilaya"><span data-i18n="checkout.wilaya">الولاية</span>
+                                            <span class="required-star">*</span></label>
+                                        <select id="express-wilaya" name="express-wilaya" required
+                                            data-action="onExpressWilayaChange">
+                                            <option value="" data-i18n="product.select_wilaya">-- اختر الولاية --
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label data-i18n="checkout.address">البلدية / العنوان</label>
+                                        <input type="text" id="express-address" data-i18n-placeholder="product.address_placeholder" placeholder="البلدية أو العنوان">
+                                    </div>
                                 </div>
-                                <div class="summary-row">
-                                    <span data-i18n="product.delivery_cost">تكلفة التوصيل:</span>
-                                    <span id="express-shipping-display" class="summary-val">500 <span data-i18n="common.currency">دج</span></span>
-                                </div>
-                                <div class="summary-row total-row">
-                                    <span data-i18n="product.total_price">المجموع الإجمالي:</span>
-                                    <span id="express-total-display">0 <span data-i18n="common.currency">دج</span></span>
-                                </div>
-                            </div>
 
-                            <!-- زر الإرسال -->
-                            <button type="submit" id="express-submit-btn" class="express-submit-btn">
-                                <i class="fas fa-check-circle"></i> <span data-i18n="product.confirm_order_now">اضغط هنا لتأكيد الطلب الآن ⚡</span>
-                            </button>
-                        </form>
+                                <div class="form-group">
+                                    <label data-i18n="product.delivery_type">نوع التوصيل</label>
+                                    <div class="express-delivery-options">
+                                        <label class="delivery-option">
+                                            <input type="radio" name="express-delivery" value="home" checked
+                                                data-action="updateExpressCalculations">
+                                            <span>🏠 <span data-i18n="product.home_delivery">للمنزل</span> (<span
+                                                    id="express-home-price">500</span> <span
+                                                    data-i18n="common.currency">دج</span>)</span>
+                                        </label>
+                                        <label class="delivery-option">
+                                            <input type="radio" name="express-delivery" value="desk"
+                                                data-action="updateExpressCalculations">
+                                            <span>🏢 <span data-i18n="product.desk_delivery">للمكتب</span> (<span
+                                                    id="express-desk-price">350</span> <span
+                                                    data-i18n="common.currency">دج</span>)</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- ملخص السعر المباشر -->
+                                <div class="express-summary-box">
+                                    <div class="summary-row">
+                                        <span><span data-i18n="product.products_price">سعر المنتجات:</span> (<span
+                                                id="express-qty-display">1</span>x)</span>
+                                        <span id="express-subtotal-display" class="summary-val">0 <span
+                                                data-i18n="common.currency">دج</span></span>
+                                    </div>
+                                    <div class="summary-row">
+                                        <span data-i18n="product.delivery_cost">تكلفة التوصيل:</span>
+                                        <span id="express-shipping-display" class="summary-val">500 <span
+                                                data-i18n="common.currency">دج</span></span>
+                                    </div>
+                                    <div class="summary-row total-row">
+                                        <span data-i18n="product.total_price">المجموع الإجمالي:</span>
+                                        <span id="express-total-display">0 <span
+                                                data-i18n="common.currency">دج</span></span>
+                                    </div>
+                                </div>
+
+                                <!-- زر الإرسال -->
+                                <button type="submit" id="express-submit-btn" class="express-submit-btn">
+                                    <i class="fas fa-check-circle"></i> <span data-i18n="product.confirm_order_now">تأكيد الطلب الآن ⚡</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- مزايا الشراء والضمان -->
+                        <div class="product-guarantees">
+                            <div class="guarantee-card">
+                                <i class="fas fa-truck"></i>
+                                <span data-i18n="product.shipping_58_wilayas">شحن متوفر لـ 58 ولاية</span>
+                            </div>
+                            <div class="guarantee-card">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span data-i18n="product.cod_available">الدفع نقداً عند الاستلام</span>
+                            </div>
+                            <div class="guarantee-card">
+                                <i class="fas fa-shield-alt"></i>
+                                <span data-i18n="product.authentic_guarantee">منتج أصلي ومضمون 100%</span>
+                            </div>
+                        </div>
                     </div>
-
-                    <!-- مزايا الشراء والضمان -->
-                    <div class="product-guarantees">
-                        <div class="guarantee-card">
-                            <i class="fas fa-truck"></i>
-                            <span data-i18n="product.shipping_58_wilayas">شحن متوفر لـ 58 ولاية</span>
+                </div>
+                <div class="product-tabs">
+                    <div class="tabs-header">
+                        <button class="tab-btn active" data-tab="description"
+                            data-i18n="product.desc_tab">الوصف</button>
+                        <button class="tab-btn" data-tab="specifications"
+                            data-i18n="product.specs_tab">المواصفات</button>
+                        <button class="tab-btn" data-tab="reviews" data-i18n="product.reviews_tab">المراجعات</button>
+                        <button class="tab-btn" data-tab="shipping" data-i18n="cart.shipping">الشحن والتوصيل</button>
+                    </div>
+                    <div class="tabs-content">
+                        <div class="tab-panel active" id="description">
+                            <h3 data-i18n="product.desc_tab">وصف المنتج</h3>
+                            <div id="description-content">
+                                <p data-i18n="product.loading_desc">وصف المنتج...</p>
+                            </div>
                         </div>
-                        <div class="guarantee-card">
-                            <i class="fas fa-money-bill-wave"></i>
-                            <span data-i18n="product.cod_available">الدفع نقداً عند الاستلام</span>
+                        <div class="tab-panel" id="specifications">
+                            <h3 data-i18n="product.specs_tab">مواصفات المنتج</h3>
+                            <table class="spec-table" id="spec-table">
+                                <tr>
+                                    <td data-i18n="product.brand">العلامة التجارية</td>
+                                    <td data-i18n="product.certified_product">منتج معتمد</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="product.warranty">الضمان</td>
+                                    <td data-i18n="product.warranty_desc">ضمان الجودة ضد عيوب الصناعة</td>
+                                </tr>
+                            </table>
                         </div>
-                        <div class="guarantee-card">
-                            <i class="fas fa-shield-alt"></i>
-                            <span data-i18n="product.authentic_guarantee">منتج أصلي ومضمون 100%</span>
+                        <div class="tab-panel" id="reviews">
+                            <h3 data-i18n="product.reviews_tab">المراجعات</h3>
+                            <div class="reviews-container" id="reviews-container"></div>
+                            <div class="add-review">
+                                <h4 data-i18n="product.add_review">أضف مراجعة</h4>
+                                <div class="review-form">
+                                    <div class="rating-input"><span data-i18n="product.rating_label">التقييم:</span>
+                                        <div class="stars" id="review-stars"><i class="far fa-star"
+                                                data-rating="1"></i><i class="far fa-star" data-rating="2"></i><i
+                                                class="far fa-star" data-rating="3"></i><i class="far fa-star"
+                                                data-rating="4"></i><i class="far fa-star" data-rating="5"></i></div>
+                                        <input type="hidden" id="review-rating" value="0">
+                                    </div>
+                                    <div class="comment-input"><textarea id="review-comment" data-i18n-placeholder="product.review_placeholder" placeholder="اكتب مراجعتك هنا..."></textarea></div><button type="button" class="submit-review" data-action="submitReview" data-i18n="product.submit_review">نشر التقييم</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-panel" id="shipping">
+                            <h3 data-i18n="cart.shipping">سياسة الشحن والتوصيل</h3>
+                            <p data-i18n="product.shipping_policy">نوفر خدمة التوصيل السريع والآمن إلى كافة ولايات الجزائر (58 ولاية). يتم حساب سعر الشحن تلقائياً عند الدفع بناءً على الولاية المختارة ونوع التوصيل (منزلي أو مكتب استلام).</p>
                         </div>
                     </div>
+                </div>
+                <div class="similar-products">
+                    <h2 data-i18n="product.similar_products">منتجات مشابهة</h2>
+                    <div class="products-grid" id="similar-products"></div>
                 </div>
             </div>
-            <div class="product-tabs">
-                <div class="tabs-header">
-                    <button class="tab-btn active" data-tab="description" data-i18n="product.desc_tab">الوصف</button>
-                    <button class="tab-btn" data-tab="specifications" data-i18n="product.specs_tab">المواصفات</button>
-                    <button class="tab-btn" data-tab="reviews" data-i18n="product.reviews_tab">المراجعات</button>
-                    <button class="tab-btn" data-tab="shipping" data-i18n="cart.shipping">الشحن والتوصيل</button>
-                </div>
-                <div class="tabs-content">
-                    <div class="tab-panel active" id="description"><h3 data-i18n="product.desc_tab">وصف المنتج</h3><div id="description-content"><p>وصف المنتج...</p></div></div>
-                    <div class="tab-panel" id="specifications"><h3 data-i18n="product.specs_tab">مواصفات المنتج</h3><table class="spec-table" id="spec-table"><tr><td data-i18n="product.brand">العلامة التجارية</td><td data-i18n="product.certified_product">منتج معتمد</td></tr><tr><td data-i18n="product.warranty">الضمان</td><td data-i18n="product.warranty_desc">ضمان الجودة ضد عيوب الصناعة</td></tr></table></div>
-                    <div class="tab-panel" id="reviews"><h3 data-i18n="product.reviews_tab">المراجعات</h3><div class="reviews-container" id="reviews-container"></div><div class="add-review"><h4 data-i18n="product.add_review">أضف مراجعة</h4><div class="review-form"><div class="rating-input"><span data-i18n="product.rating_label">التقييم:</span><div class="stars" id="review-stars"><i class="far fa-star" data-rating="1"></i><i class="far fa-star" data-rating="2"></i><i class="far fa-star" data-rating="3"></i><i class="far fa-star" data-rating="4"></i><i class="far fa-star" data-rating="5"></i></div><input type="hidden" id="review-rating" value="0"></div><div class="comment-input"><textarea id="review-comment" data-i18n-placeholder="product.review_placeholder" placeholder="اكتب مراجعتك هنا..."></textarea></div><button type="button" class="submit-review" data-action="submitReview" data-i18n="product.submit_review">إرسال المراجعة</button></div></div></div>
-                    <div class="tab-panel" id="shipping"><h3 data-i18n="cart.shipping">سياسة الشحن والتوصيل</h3><p data-i18n="product.shipping_policy">نوفر خدمة التوصيل السريع والآمن إلى كافة ولايات الجزائر (58 ولاية). يتم حساب سعر الشحن تلقائياً عند الدفع بناءً على الولاية المختارة ونوع التوصيل (منزلي أو مكتب استلام).</p></div>
-                </div>
-            </div>
-            <div class="similar-products"><h2 data-i18n="product.similar_products">منتجات مشابهة</h2><div class="products-grid" id="similar-products"></div></div>
-        </div>
-    </section>
+        </section>
 
-    <!-- ===== Full-Screen Lightbox Modal ===== -->
-    <div id="product-lightbox" class="lightbox-modal" hidden aria-hidden="true" role="dialog" aria-label="عرض الصورة بالحجم الكامل" data-i18n-aria-label="product.lightbox_aria">
-        <div class="lightbox-backdrop" id="lightbox-backdrop" data-action="closeLightbox"></div>
-        <div class="lightbox-container">
-            <button type="button" class="lightbox-close" id="lightbox-close-btn" data-action="closeLightbox" aria-label="إغلاق" data-i18n-aria-label="common.close">&times;</button>
-            <img id="lightbox-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="صورة المنتج بحجم كامل" width="800" height="800" data-i18n="product.lightbox_image_alt" style="aspect-ratio: 1 / 1; max-width: 90vw; max-height: 88vh; object-fit: contain;">
+        <!-- ===== Full-Screen Lightbox Modal ===== -->
+        <div id="product-lightbox" class="lightbox-modal" hidden aria-hidden="true" role="dialog"
+            aria-label="عرض الصورة بالحجم الكامل" data-i18n-aria-label="product.lightbox_aria">
+            <div class="lightbox-backdrop" id="lightbox-backdrop" data-action="closeLightbox"></div>
+            <div class="lightbox-container">
+                <button type="button" class="lightbox-close" id="lightbox-close-btn" data-action="closeLightbox"
+                    aria-label="إغلاق" data-i18n-aria-label="common.close">&times;</button>
+                <img id="lightbox-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E"
+                    alt="صورة المنتج بحجم كامل" width="800" height="800" data-i18n="product.lightbox_image_alt"
+                    style="aspect-ratio: 1 / 1; max-width: 90vw; max-height: 88vh; object-fit: contain;">
+            </div>
         </div>
-    </div>
     </main>
 
     <!-- ===== Modern Standardized Footer ===== -->
@@ -214,4 +462,5 @@
     <script src="/js/main.min.js" defer></script>
     <script src="/js/i18n.min.js" defer></script>
 </body>
+
 </html>

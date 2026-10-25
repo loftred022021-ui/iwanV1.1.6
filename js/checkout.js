@@ -404,7 +404,7 @@ async function placeOrderNow() {
         showNotification(getErrorMessage(error, 'messages.create_order_fail'), 'error');
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-check-circle"></i> ' + window.I18n.t('checkout.confirm_btn', 'تأكيد الطلب الآن');
+            btn.innerHTML = '<i class="fas fa-check-circle"></i> ' + window.I18n.t('checkout.confirm_btn', 'تأكيد الطلب وإتمام الشراء ⚡');
         }
     }
 }
