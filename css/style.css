@@ -5170,6 +5170,13 @@ body.dark-mode .checkbox-group input[type="checkbox"]:checked {
     padding: 7px 12px calc(7px + env(safe-area-inset-bottom)) !important;
     z-index: 9995 !important;
     box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08) !important;
+    /* FIX: create independent stacking context so position:fixed anchors
+       to the viewport even when full-page screenshots are taken and when
+       an ancestor has will-change / transform / filter applied. */
+    transform: translateZ(0);
+    will-change: transform;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
 }
 
 .mobile-nav-item {
@@ -6551,6 +6558,25 @@ input[type="tel"] {
     aspect-ratio: 1 / 1;
     height: auto !important;
     min-height: unset !important;
+}
+
+/* FIX: Similar products grid — use auto-fill so a single item doesn't
+   leave 3 empty columns; cards expand gracefully regardless of count. */
+.similar-products .products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important;
+    justify-content: start;
+}
+
+@media (max-width: 640px) {
+    .similar-products .products-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+/* FIX: Ensure similar-product images always show — robust fallback bg */
+.similar-products .product-image img {
+    background-color: var(--light-color, #f8fafc);
+    min-height: 80px;
 }
 
 .product-details .product-actions {
@@ -12370,3 +12396,180 @@ body.dark-mode span.variant-price-mod {
     clip: rect(0, 0, 0, 0);
     border: 0;
 }
+
+/* ==========================================================================
+   🔧 PATCH v1.01 — Bug Fixes & UI Improvements
+   Applied: 2026-10-25
+   ========================================================================== */
+
+/* ------------------------------------------------------------------
+   FIX 1: Ultra-narrow screens (< 360px) — Express Checkout layout
+   Prevents text wrapping word-by-word and keeps quantity buttons aligned.
+   ------------------------------------------------------------------ */
+@media (max-width: 360px) {
+    /* Stack header badge below h3 on very small screens */
+    .express-checkout-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
+
+    .express-checkout-header h3 {
+        font-size: 0.9rem !important;
+        line-height: 1.4 !important;
+    }
+
+    /* Prevent the badge text from breaking word-by-word */
+    .express-checkout-header h3 span,
+    .express-checkout-box h3 span {
+        word-break: keep-all !important;
+        overflow-wrap: anywhere !important;
+        hyphens: auto !important;
+    }
+
+    .express-badge {
+        font-size: 0.72rem !important;
+        padding: 3px 8px !important;
+        white-space: nowrap !important;
+    }
+
+    /* Keep quantity +/- buttons tight and equally sized */
+    .quantity-wrapper,
+    .quantity {
+        gap: 0 !important;
+    }
+
+    .quantity-btn {
+        min-width: 36px !important;
+        min-height: 36px !important;
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 1rem !important;
+        padding: 0 !important;
+    }
+
+    .quantity input,
+    #quantity {
+        width: 44px !important;
+        min-width: 44px !important;
+        text-align: center !important;
+    }
+
+    /* Prevent summary rows from overflowing */
+    .express-summary-box {
+        padding: 10px !important;
+    }
+
+    .summary-row {
+        flex-wrap: wrap !important;
+        gap: 2px 6px !important;
+        font-size: 0.82rem !important;
+    }
+
+    .summary-row .summary-val {
+        font-size: 0.82rem !important;
+    }
+
+    .total-row {
+        font-size: 0.9rem !important;
+    }
+
+    /* Ensure form grid goes single column */
+    .express-grid-2 {
+        grid-template-columns: 1fr !important;
+    }
+
+    .express-delivery-options {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* ------------------------------------------------------------------
+   FIX 2: Filter bar on mobile — smooth horizontal scroll + fade hint
+   Guides users that the bar is scrollable horizontally.
+   ------------------------------------------------------------------ */
+.filter-options {
+    position: relative;
+}
+
+@media (max-width: 640px) {
+    .filter-bar {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+        gap: 8px !important;
+        /* prevent CLS from scrollbar appearing */
+        overflow-y: hidden;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .filter-options {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .filter-btn {
+        white-space: nowrap;
+        scroll-snap-align: start;
+        flex-shrink: 0;
+    }
+
+    /* Fade hint on the start edge (RTL: right side) */
+    .filter-bar::before {
+        content: '';
+        position: sticky;
+        inset-inline-end: 0;
+        min-width: 32px;
+        height: 100%;
+        background: linear-gradient(
+            to inline-start,
+            var(--light-color, #f8fafc) 0%,
+            transparent 100%
+        );
+        pointer-events: none;
+        flex-shrink: 0;
+        align-self: stretch;
+    }
+}
+
+/* ------------------------------------------------------------------
+   FIX 3: Desktop column balance — prevent white-space below product
+   images when the info column is taller than the images column.
+   ------------------------------------------------------------------ */
+@media (min-width: 1100px) {
+    .product-details .product-container {
+        align-items: start;
+    }
+
+    .product-images {
+        position: sticky;
+        top: 90px;
+        align-self: start;
+        /* Constrain image column so it doesn't grow taller than viewport */
+        max-height: calc(100dvh - 110px);
+        overflow: hidden auto;
+    }
+}
+
+/* ------------------------------------------------------------------
+   FIX 4: Product card title height — equal-height cards in the grid.
+   The rule already exists (.product-name has min-height: 2.8em) but
+   we reinforce it for the similar-products section specifically.
+   ------------------------------------------------------------------ */
+.similar-products .product-name {
+    min-height: calc(1.4em * 2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
