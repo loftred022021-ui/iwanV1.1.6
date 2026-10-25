@@ -119,15 +119,15 @@
         "total_products": "إجمالي المنتجات",
         "free": "مجاني",
         "discount_code": "كود خصم",
-        "promo_placeholder": "أدخل كود الخصم (مثل: SAVE10)",
-        "apply_promo": "تطبيق الكوبون",
-        "checkout_btn": "متابعة إلى الدفع الآمن 🔒",
+        "promo_placeholder": "كود الخصم",
+        "apply_promo": "تطبيق",
+        "checkout_btn": "متابعة إلى الدفع",
         "item_qty": "الكمية: {qty}",
         "remove_item": "إزالة المنتج",
-        "shipping_calc": "تُحسب حسب الولاية عند الدفع",
-        "total_pre_shipping": "المجموع (قبل الشحن)",
-        "shipping_note": "* سيتم احتساب تكلفة التوصيل الدقيقة (400 - 900 دج) وإضافتها للإجمالي النهائي بعد اختيار ولايتك في صفحة الدفع.",
-        "remove_promo": "إزالة الكوبون"
+        "shipping_calc": "تُحسب عند الدفع",
+        "total_pre_shipping": "المجموع الإجمالي",
+        "shipping_note": "",
+        "remove_promo": "إلغاء الخصم"
     },
     "checkout": {
         "title": "إتمام عملية الشراء",

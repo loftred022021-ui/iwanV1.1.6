@@ -426,7 +426,7 @@ function updateSummary() {
   }
 
   const safeCode = window.escapeHtml ? window.escapeHtml(currentCode) : currentCode;
-  const promoPlaceholder = window.I18n ? window.I18n.t('cart.promo_placeholder', 'أدخل كود الخصم (مثل: SAVE10)') : 'أدخل كود الخصم (مثل: SAVE10)';
+  const promoPlaceholder = window.I18n ? window.I18n.t('cart.promo_placeholder', 'كود الخصم') : 'كود الخصم';
 
   summaryBox.innerHTML = `
     <h2 data-i18n="cart.summary">ملخص الطلب</h2>
@@ -436,10 +436,10 @@ function updateSummary() {
       <strong style="color:var(--dark-color, #1e293b);">${subtotal.toLocaleString()} ${currency}</strong>
     </div>
     
-    <div class="summary-item" style="border-bottom: 1px dashed var(--border-color, #e2e8f0); padding-bottom: 10px;">
+    <div class="summary-item" style="border-bottom: 1px dashed var(--border-color, #e2e8f0); padding-bottom: 12px; margin-bottom: 14px;">
       <span><span data-i18n="checkout.shipping_cost">مصاريف الشحن</span></span>
-      <span style="font-size: 0.88rem; color: var(--primary-color); font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
-        <i class="fas fa-truck"></i> <span data-i18n="cart.shipping_calc">تُحسب حسب الولاية عند الدفع</span>
+      <span style="font-size: 0.84rem; color: var(--primary-color); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: rgba(79, 70, 229, 0.08); padding: 4px 10px; border-radius: 6px;">
+        <i class="fas fa-truck"></i> <span data-i18n="cart.shipping_calc">تُحسب عند الدفع</span>
       </span>
     </div>
     
@@ -460,25 +460,21 @@ function updateSummary() {
     ${promoWarning}
     
     <div class="summary-total">
-      <span><span data-i18n="cart.total_pre_shipping">المجموع (قبل الشحن)</span></span>
-      <strong style="color: var(--primary-color); font-size: 1.25rem;">${estimatedTotal.toLocaleString()} ${currency}</strong>
+      <span><span data-i18n="cart.total_pre_shipping">المجموع الإجمالي</span></span>
+      <strong style="color: var(--primary-color); font-size: 1.35rem; font-weight: 800;">${estimatedTotal.toLocaleString()} ${currency}</strong>
     </div>
-    
-    <p style="font-size: 0.82rem; color: var(--light-text, #64748b); margin: 8px 0 16px; line-height: 1.45;">
-      <span data-i18n="cart.shipping_note">* سيتم احتساب تكلفة التوصيل الدقيقة (400 - 900 دج) وإضافتها للإجمالي النهائي بعد اختيار ولايتك في صفحة الدفع.</span>
-    </p>
     
     <div class="promo-code">
       <input type="text" id="promo-code" data-action="promo-input" placeholder="${promoPlaceholder}" value="${safeCode}">
       ${discount > 0 ? `
-        <button type="button" class="apply-promo" data-action="remove-promo" style="background: var(--danger-color, #ef4444); color: white; border: none;"><span data-i18n="cart.remove_promo">إزالة الكوبون</span></button>
+        <button type="button" class="apply-promo" data-action="remove-promo" style="background: var(--danger-color, #ef4444); color: white; border: none;"><span data-i18n="cart.remove_promo">إلغاء</span></button>
       ` : `
-        <button type="button" class="apply-promo" data-action="apply-promo"><span data-i18n="cart.apply_promo">تطبيق الكوبون</span></button>
+        <button type="button" class="apply-promo" data-action="apply-promo"><span data-i18n="cart.apply_promo">تطبيق</span></button>
       `}
     </div>
     
     <button type="button" class="checkout-btn" data-action="checkout">
-      <span data-i18n="cart.checkout_btn">متابعة إلى الدفع الآمن 🔒</span> 
+      <span data-i18n="cart.checkout_btn">متابعة إلى الدفع</span> 
       <i class="fas fa-arrow-left"></i>
     </button>
     

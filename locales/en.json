@@ -119,15 +119,15 @@
         "total_products": "Total Products",
         "free": "Free",
         "discount_code": "Discount Code",
-        "promo_placeholder": "Enter discount code (e.g. SAVE10)",
-        "apply_promo": "Apply Coupon",
-        "checkout_btn": "Proceed to Secure Checkout 🔒",
+        "promo_placeholder": "Discount code",
+        "apply_promo": "Apply",
+        "checkout_btn": "Proceed to Checkout",
         "item_qty": "Quantity: {qty}",
         "remove_item": "Remove Product",
-        "shipping_calc": "Calculated by Wilaya at checkout",
-        "total_pre_shipping": "Total (Before Shipping)",
-        "shipping_note": "* Exact delivery cost (400 - 900 DZD) will be calculated and added to final total after selecting your Wilaya at checkout.",
-        "remove_promo": "Remove Coupon"
+        "shipping_calc": "Calculated at checkout",
+        "total_pre_shipping": "Total",
+        "shipping_note": "",
+        "remove_promo": "Remove"
     },
     "checkout": {
         "title": "Complete Your Purchase",

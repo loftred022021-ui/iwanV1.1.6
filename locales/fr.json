@@ -119,15 +119,15 @@
         "total_products": "Total des produits",
         "free": "Gratuit",
         "discount_code": "Code de réduction",
-        "promo_placeholder": "Entrez le code de réduction (ex: SAVE10)",
-        "apply_promo": "Appliquer le coupon",
-        "checkout_btn": "Passer au paiement sécurisé 🔒",
+        "promo_placeholder": "Code promo",
+        "apply_promo": "Appliquer",
+        "checkout_btn": "Passer à la caisse",
         "item_qty": "Quantité: {qty}",
         "remove_item": "Retirer le produit",
-        "shipping_calc": "Calculé par Wilaya à la caisse",
-        "total_pre_shipping": "Total (Avant expédition)",
-        "shipping_note": "* Le coût exact de livraison (400 - 900 DA) sera calculé et ajouté au total final après avoir sélectionné votre Wilaya à la caisse.",
-        "remove_promo": "Supprimer le coupon"
+        "shipping_calc": "Calculé à la caisse",
+        "total_pre_shipping": "Total",
+        "shipping_note": "",
+        "remove_promo": "Supprimer"
     },
     "checkout": {
         "title": "Finaliser la commande",
