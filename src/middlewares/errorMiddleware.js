@@ -20,6 +20,15 @@ function notFoundHandler(req, res, next) {
     if (req.path.startsWith('/api')) {
         return res.status(404).json({ message: 'المسار غير موجود' });
     }
+    // Prevent strict MIME type errors: never return HTML for static asset requests
+    if (/\.(?:css|js|png|jpe?g|webp|svg|ico|woff2?|ttf|map|json|txt|xml)$/i.test(req.path) ||
+        req.path.startsWith('/css/') ||
+        req.path.startsWith('/js/') ||
+        req.path.startsWith('/images/') ||
+        req.path.startsWith('/fonts/') ||
+        req.path.startsWith('/vendor/')) {
+        return res.status(404).type('text/plain').send('File Not Found');
+    }
     res.status(404).sendFile('index.html', { root: './' });
 }
 

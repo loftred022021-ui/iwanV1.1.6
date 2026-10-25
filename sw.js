@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rewaq-pwa-v227fab1a1c';
+const CACHE_NAME = 'rewaq-pwa-v98b816797d';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

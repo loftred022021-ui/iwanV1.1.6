@@ -222,14 +222,50 @@ const rootDir = path.join(__dirname, '..');
 
 // Only serve these specific directories statically with long-lived cache headers
 const staticOptions = { maxAge: 31536000000, immutable: true, etag: true, lastModified: true };
-app.use('/admin', express.static(path.join(rootDir, 'admin'), staticOptions));
+
+// CSS Serving with fallback (.min.css -> .css) to guarantee styling is never broken
+app.use('/css', (req, res, next) => {
+    const requestedPath = path.join(rootDir, 'css', req.path);
+    if (!fs.existsSync(requestedPath)) {
+        if (req.path.endsWith('.min.css')) {
+            const unmin = requestedPath.replace(/\.min\.css$/, '.css');
+            if (fs.existsSync(unmin)) {
+                return res.sendFile(unmin, staticOptions);
+            }
+        }
+    }
+    next();
+});
 app.use('/css', express.static(path.join(rootDir, 'css'), staticOptions));
+
+// Admin Serving with fallback for admin css/js
+app.use('/admin', (req, res, next) => {
+    const requestedPath = path.join(rootDir, 'admin', req.path);
+    if (!fs.existsSync(requestedPath)) {
+        if (req.path.endsWith('.min.css')) {
+            const unmin = requestedPath.replace(/\.min\.css$/, '.css');
+            if (fs.existsSync(unmin)) {
+                return res.sendFile(unmin, staticOptions);
+            }
+        }
+    }
+    next();
+});
+app.use('/admin', express.static(path.join(rootDir, 'admin'), staticOptions));
+
 app.use('/js', (req, res, next) => {
+    const requestedPath = path.join(rootDir, 'js', req.path);
     if (req.path.endsWith('.js') && !req.path.endsWith('.min.js')) {
         const minFile = req.path.replace(/\.js$/, '.min.js');
         const absMin = path.join(rootDir, 'js', minFile);
         if (fs.existsSync(absMin)) {
             return res.sendFile(absMin, staticOptions);
+        }
+    } else if (req.path.endsWith('.min.js') && !fs.existsSync(requestedPath)) {
+        const unminFile = req.path.replace(/\.min\.js$/, '.js');
+        const absUnmin = path.join(rootDir, 'js', unminFile);
+        if (fs.existsSync(absUnmin)) {
+            return res.sendFile(absUnmin, staticOptions);
         }
     }
     next();
