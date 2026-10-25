@@ -982,7 +982,10 @@ body.dark-mode .search-bar form {
 .page-title h1 {
     font-size: 34px;
     font-weight: 900;
+    line-height: 1.35;
     margin-bottom: 10px;
+    padding-bottom: 4px;
+    color: var(--dark-color);
     background: linear-gradient(135deg, var(--dark-color), var(--primary-color));
     -webkit-background-clip: text;
     background-clip: text;
@@ -1688,11 +1691,12 @@ body.dark-mode .product-wishlist:hover {
     color: var(--text-color);
     line-height: 1.4;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    word-break: break-word;
+    word-break: normal;
+    overflow-wrap: break-word;
     min-height: 2.8em;
 }
 
@@ -5425,14 +5429,16 @@ body.dark-mode .mobile-nav-item.active {
 
     .product-name {
         font-size: 0.92rem !important;
-        line-height: 1.35 !important;
-        min-height: 2.7em !important;
-        max-height: 2.7em !important;
+        line-height: 1.4 !important;
+        min-height: 2.8em !important;
+        max-height: none !important;
         overflow: hidden !important;
         display: -webkit-box !important;
-        -webkit-line-clamp: 2 !important;
-        line-clamp: 2 !important;
+        -webkit-line-clamp: 3 !important;
+        line-clamp: 3 !important;
         -webkit-box-orient: vertical !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
     }
 
     .product-price {
@@ -5629,7 +5635,9 @@ body.dark-mode .page-title {
 
 [data-theme="dark"] .page-title h1,
 body.dark-mode .page-title h1 {
-    color: #f8fafc;
+    color: #f8fafc !important;
+    background: none !important;
+    -webkit-text-fill-color: #f8fafc !important;
 }
 
 
@@ -5914,9 +5922,9 @@ input[type="tel"] {
 
     .logo-text {
         white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        max-width: 140px !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        max-width: none !important;
     }
 
     .site-logo-img {
@@ -6202,27 +6210,29 @@ input[type="tel"] {
     .product-name {
         font-size: 0.86rem !important;
         font-weight: 700 !important;
-        line-height: 1.35 !important;
+        line-height: 1.4 !important;
         margin: 0 0 6px 0 !important;
         overflow: hidden !important;
         display: -webkit-box !important;
-        -webkit-line-clamp: 2 !important;
-        line-clamp: 2 !important;
+        -webkit-line-clamp: 3 !important;
+        line-clamp: 3 !important;
         -webkit-box-orient: vertical !important;
-        min-height: 2.7em !important;
-        max-height: 2.7em !important;
-        word-break: break-word !important;
+        min-height: 2.8em !important;
+        max-height: none !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
     }
 
     .product-name a {
         color: var(--dark-color, #1e293b) !important;
         display: -webkit-box !important;
-        -webkit-line-clamp: 2 !important;
-        line-clamp: 2 !important;
+        -webkit-line-clamp: 3 !important;
+        line-clamp: 3 !important;
         -webkit-box-orient: vertical !important;
         overflow: hidden !important;
         height: auto !important;
         min-height: unset !important;
+        max-height: none !important;
         width: 100% !important;
     }
 
@@ -6472,10 +6482,12 @@ input[type="tel"] {
     }
 
     .product-name {
-        font-size: 0.78rem !important;
+        font-size: 0.8rem !important;
         line-height: 1.35 !important;
         min-height: 2.7em !important;
-        max-height: 2.7em !important;
+        max-height: none !important;
+        -webkit-line-clamp: 3 !important;
+        line-clamp: 3 !important;
     }
 
     .product-price {
@@ -6736,13 +6748,15 @@ input[type="tel"] {
     .product-card .product-name {
         height: auto !important;
         min-height: 2.8em !important;
+        max-height: none !important;
         white-space: normal !important;
         display: -webkit-box !important;
-        -webkit-line-clamp: 2 !important;
-        line-clamp: 2 !important;
+        -webkit-line-clamp: 3 !important;
+        line-clamp: 3 !important;
         -webkit-box-orient: vertical !important;
         overflow: hidden !important;
-        word-break: break-word !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
         line-height: 1.4 !important;
     }
 }
@@ -11495,26 +11509,49 @@ footer {
    ID selectors so the older narrow-screen rules above cannot re-introduce wrapping. */
 @media (max-width: 768px) {
     #main-header .logo {
-        flex: 1 1 0 !important;
-        min-width: 0 !important;
+        flex: 0 0 auto !important;
+        min-width: max-content !important;
+        max-width: none !important;
     }
 
     #main-header .logo-link {
-        min-width: 0 !important;
-        max-width: 100% !important;
+        min-width: max-content !important;
+        max-width: none !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
     }
 
     #main-header .logo-link .logo-text,
     #main-header .logo-link .store-name-text {
-        max-width: 100% !important;
-        min-width: 0 !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
+        max-width: none !important;
+        min-width: max-content !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
         white-space: nowrap !important;
+        font-size: 1.05rem !important;
+        font-weight: 800 !important;
+        display: inline-block !important;
+    }
+
+    #main-header .user-actions {
+        gap: 4px !important;
+        margin-inline-start: auto !important;
+    }
+
+    #main-header .action-btn,
+    #main-header .cart-icon,
+    #main-header .theme-toggle-btn,
+    #main-header .mobile-menu-btn {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        min-height: 38px !important;
+        font-size: 14px !important;
     }
 
     #main-header .user-actions .theme-toggle-btn {
-        margin-inline: 2px !important;
+        margin-inline: 0 !important;
     }
 }
 
