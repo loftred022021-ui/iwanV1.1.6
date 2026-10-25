@@ -68,8 +68,8 @@ try {
       4: ['ساعة', 'ساعات', 'يد', 'كرونوغراف', 'جلد', 'اكسسوارات', 'montre', 'montres', 'watch', 'watches', 'chronograph', 'leather watch', 'accessoire', 'accessory', 'accessoires'],
       5: ['عطر', 'عطور', 'عود', 'عنبر', 'فانيليا', 'تجميل', 'مستحضرات', 'parfum', 'parfums', 'perfume', 'perfumes', 'fragrance', 'oud', 'ambre', 'amber', 'beaute', 'beauty', 'cosmetique'],
       6: ['طقم', 'اواني', 'مقالي', 'غرانيت', 'طهي', 'مطبخ', 'منزل', 'ديكور', 'طبخ', 'cuisine', 'kitchen', 'cookware', 'casserole', 'casseroles', 'poele', 'pots', 'pans', 'granite', 'cooking', 'maison', 'home'],
-      100: ['حقيبة', 'ظهر', 'مطر', 'لابتوب', 'حاسوب', 'كمبيوتر', 'سفر', 'ملابس', 'ازياء', 'حقائب', 'sac', 'sac a dos', 'bag', 'backpack', 'laptop bag', 'antivol', 'usb', 'voyage', 'travel', 'vetement', 'clothes'],
-      101: ['سماعات', 'لاسلكية', 'عزل', 'بلوتوث', 'صوت', 'هواتف', 'الكترونيات', 'casque', 'ecouteurs', 'headphones', 'earphones', 'headset', 'bluetooth', 'wireless', 'anc', 'audio', 'phone', 'telephone']
+      100: ['حاسوب', 'محمول', 'لابتوب', 'كمبيوتر', 'برمجة', 'أعمال', 'هواتف وإلكترونيات', 'إلكترونيات', 'laptop', 'computer', 'pc', 'notebook', 'coding', 'business', 'ordinateur', 'portable'],
+      101: ['كاميرا', 'تصوير', 'فوتوغرافي', 'رقمية', 'عدسة', 'فيديو', '4k', 'هواتف وإلكترونيات', 'إلكترونيات', 'camera', 'digital camera', 'photo', 'photography', 'lens', 'video', 'appareil photo']
     };
 
     // Category multilingual cross-reference (bidirectional aliases)
