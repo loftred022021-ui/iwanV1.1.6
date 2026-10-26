@@ -84,8 +84,9 @@
       .top-track-link{color:#93c5fd;text-decoration:none;font-weight:600;}
       #main-header{background:#fff;border-bottom:1px solid var(--border-color);position:sticky;top:0;z-index:100;}
       .header-main-container{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;min-height:60px;}
-      .logo a{display:flex;align-items:center;gap:10px;text-decoration:none;}
-      .logo-text{font-size:1.25rem;font-weight:800;color:var(--dark-color);}
+      .logo{flex-shrink:0;}
+      .logo a{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;}
+      .logo-text{font-size:1.25rem;font-weight:800;color:var(--dark-color);white-space:nowrap;flex-shrink:0;}
       .user-actions{display:flex;align-items:center;gap:6px;}
       .action-btn{width:44px;height:44px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--text-color);text-decoration:none;cursor:pointer;}
       .sub-nav{background:#fff;border-top:1px solid var(--border-color);}

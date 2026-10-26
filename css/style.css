@@ -5878,13 +5878,48 @@ input[type="tel"] {
         display: inline-flex !important;
     }
 
-    header .container {
+    header .container,
+    .header-main-container {
         padding: 10px 16px !important;
         min-height: 60px;
+        gap: 10px 14px !important;
+    }
+
+    #main-header .logo,
+    #main-header .logo a,
+    #main-header .logo-link {
+        flex: 0 0 auto !important;
+        flex-shrink: 0 !important;
+        min-width: max-content !important;
+    }
+
+    #main-header .logo-text,
+    #main-header .store-name-text {
+        white-space: nowrap !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        max-width: none !important;
+    }
+
+    .header-search {
+        flex: 1 1 auto !important;
+        max-width: 380px !important;
+        min-width: 140px !important;
+        margin: 0 8px !important;
+    }
+
+    .user-actions {
+        flex-shrink: 0 !important;
+        gap: 4px !important;
     }
 
     .shop-layout {
         grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .cart-container {
+        grid-template-columns: 1fr !important;
+        gap: 24px !important;
     }
 
     /* .shop-sidebar is a bottom sheet on phones/tablets — layout is owned by shop.html */
@@ -9134,7 +9169,7 @@ body.dark-mode .main-image.skeleton {
 }
 
 /* Responsive Cart */
-@media (max-width: 768px) {
+@media (max-width: 992px) {
     .cart-container {
         grid-template-columns: 1fr;
         gap: 20px;
@@ -11503,6 +11538,24 @@ footer {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+@media (min-width: 769px) {
+    #main-header .logo,
+    #main-header .logo a,
+    #main-header .logo-link {
+        flex: 0 0 auto !important;
+        flex-shrink: 0 !important;
+        min-width: max-content !important;
+    }
+
+    #main-header .logo-text,
+    #main-header .store-name-text {
+        white-space: nowrap !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        max-width: none !important;
+    }
 }
 
 /* Row 1 of the mobile header = [logo + store name (shrinks, ellipsis)] [buttons].
