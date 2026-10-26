@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rewaq-pwa-vb44b7effe1';
+const CACHE_NAME = 'rewaq-pwa-v687dbd8f65';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -59,6 +59,7 @@ const CACHE_VERSION_ASSETS = [
   '/images/prod_sneakers_sole.webp',
   '/images/prod_summer_dress.webp',
   '/images/prod_summer_dress_coral.webp',
+  '/images/prod_summer_dress_detail.webp',
   '/images/prod_laptop.webp',
   '/images/prod_camera.webp',
   '/images/product-placeholder.jpg'
