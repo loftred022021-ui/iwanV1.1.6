@@ -36,7 +36,7 @@ const DEFAULT_PRODUCTS = [
     images: [
       '/images/prod_summer_dress.webp',
       '/images/prod_summer_dress_coral.webp',
-      '/images/prod_summer_dress_detail.webp'
+      '/images/prod_summer_dress_red.webp'
     ],
     status: 'active',
     description: 'فستان ميدي نسائي بنقوش زهرية رقيقة وقماش شيفون ناعم وخفيف، مزود بحزام خصر أنيق وقصة جذابة توفر راحة تامة وإطلالة متألقة في مختلف المناسبات.',
