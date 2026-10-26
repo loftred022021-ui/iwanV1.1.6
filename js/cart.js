@@ -76,7 +76,7 @@ async function addToCart(product, quantity = 1) {
         return true;
     } catch (error) {
 
-        showNotification(window.I18n.t('messages.add_cart_error_2', 'حدث خطأ أثناء إضافة المنتج إلى عربة التسوق'), 'error');
+        showNotification(window.I18n.t('messages.add_cart_error_2', 'حدث خطأ أثناء إضافة المنتج إلى سلة التسوق'), 'error');
         return false;
     }
 }
@@ -116,7 +116,7 @@ async function removeFromCart(productIdOrKey) {
         showNotification(window.I18n.t('messages.item_removed', 'تمت إزالة المنتج من السلة'), 'info');
     } catch (error) {
 
-        showNotification(window.I18n.t('messages.remove_error', 'حدث خطأ أثناء إزالة المنتج من عربة التسوق'), 'error');
+        showNotification(window.I18n.t('messages.remove_error', 'حدث خطأ أثناء إزالة المنتج من سلة التسوق'), 'error');
     }
 }
 
@@ -136,7 +136,7 @@ function updateCartUI() {
         container.innerHTML = `
             <div class="empty-cart-state" style="text-align: center; padding: 50px 20px; background: white; border-radius: 16px; border: 1px solid var(--border-color); grid-column: 1 / -1;">
                 <i class="fas fa-shopping-basket" style="font-size: 3rem; color: var(--light-text); margin-bottom: 15px;"></i>
-                <h3 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--dark-color);">${window.I18n.t('cart.empty_title', 'عربة التسوق فارغة حالياً')}</h3>
+                <h3 style="font-size: 1.25rem; margin-bottom: 10px; color: var(--dark-color);">${window.I18n.t('cart.empty_title', 'سلة التسوق فارغة حالياً')}</h3>
                 <p style="color: var(--light-text); margin-bottom: 20px;">${window.I18n.t('cart.empty_desc', 'استكشف تشكيلتنا الواسعة وأضف منتجاتك المفضلة للسلة!')}</p>
                 <a href="shop.html" class="btn btn-primary"><i class="fas fa-store"></i> ${window.I18n.t('cart.browse_shop', 'تصفح المنتجات')}</a>
             </div>
@@ -239,7 +239,7 @@ function updateOrderSummary(subtotal = null) {
     if (checkoutBtn) {
         checkoutBtn.addEventListener('click', () => {
             if (cart.length === 0) {
-                showNotification(window.I18n.t('messages.cart_empty', 'عربة التسوق فارغة'), 'error');
+                showNotification(window.I18n.t('messages.cart_empty', 'سلة التسوق فارغة'), 'error');
             } else {
                 window.location.href = 'checkout.html';
             }

@@ -363,7 +363,7 @@ function removeCartPageItem(key) {
 // إفراغ سلة التسوق بالكامل
 async function clearCart() {
   if (!cartItems || cartItems.length === 0) {
-    const emptyMsg = window.I18n ? window.I18n.t('messages.cart_empty', 'عربة التسوق فارغة بالفعل') : 'عربة التسوق فارغة بالفعل';
+    const emptyMsg = window.I18n ? window.I18n.t('messages.cart_empty', 'سلة التسوق فارغة بالفعل') : 'سلة التسوق فارغة بالفعل';
     if (window.showToast) window.showToast(emptyMsg, 'info');
     else if (window.showNotification) window.showNotification(emptyMsg, 'info');
     return;
@@ -554,7 +554,7 @@ function removePromoCode() {
 // التوجه إلى صفحة الدفع
 function proceedToCheckout() {
   if (cartItems.length === 0) {
-    const emptyMsg = window.I18n ? window.I18n.t('messages.cart_empty', 'عربة التسوق فارغة') : 'عربة التسوق فارغة';
+    const emptyMsg = window.I18n ? window.I18n.t('messages.cart_empty', 'سلة التسوق فارغة') : 'سلة التسوق فارغة';
     if (window.showToast) window.showToast(emptyMsg, 'warning');
     else if (window.showNotification) window.showNotification(emptyMsg, 'warning');
     return;

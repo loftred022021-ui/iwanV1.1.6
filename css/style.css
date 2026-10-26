@@ -12773,3 +12773,12 @@ body.dark-mode span.variant-price-mod {
     overflow: hidden;
 }
 
+
+/* Checkout review: keep "amount + currency" on one line (prevents "دج" wrapping under the number) */
+#reviewOrderItems .order-item > strong,
+#reviewSubtotal,
+#reviewShippingCost,
+#reviewDiscount {
+    white-space: nowrap;
+    flex-shrink: 0;
+}

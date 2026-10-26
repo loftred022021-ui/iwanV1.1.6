@@ -25,10 +25,10 @@ async function addToCart(req, res) {
         }
 
         const cartItemId = await db.addToCart(userId, productId, quantity);
-        res.status(201).json({ id: cartItemId, message: 'تم الإضافة إلى العربة بنجاح' });
+        res.status(201).json({ id: cartItemId, message: 'تم الإضافة إلى السلة بنجاح' });
     } catch (error) {
         console.error('Error adding to cart:', error);
-        res.status(500).json({ error: 'خطأ في الإضافة إلى العربة', message: 'خطأ في الإضافة إلى العربة', code: 'CART_ADD_FAILED' });
+        res.status(500).json({ error: 'خطأ في الإضافة إلى السلة', message: 'خطأ في الإضافة إلى السلة', code: 'CART_ADD_FAILED' });
     }
 }
 
@@ -51,7 +51,7 @@ async function getCartItems(req, res) {
         res.json(cartItems);
     } catch (error) {
         console.error('Error fetching cart:', error);
-        res.status(500).json({ error: 'خطأ في جلب العربة', message: 'خطأ في جلب العربة', code: 'CART_FETCH_FAILED' });
+        res.status(500).json({ error: 'خطأ في جلب السلة', message: 'خطأ في جلب السلة', code: 'CART_FETCH_FAILED' });
     }
 }
 
@@ -74,11 +74,11 @@ async function updateCartItem(req, res) {
         }
 
         const success = await db.updateCartItem(cartItemId, quantity);
-        if (!success) return res.status(404).json({ error: 'العنصر غير موجود في العربة', message: 'العنصر غير موجود في العربة', code: 'CART_ITEM_NOT_FOUND' });
-        res.json({ message: 'تم تحديث العربة بنجاح' });
+        if (!success) return res.status(404).json({ error: 'العنصر غير موجود في السلة', message: 'العنصر غير موجود في السلة', code: 'CART_ITEM_NOT_FOUND' });
+        res.json({ message: 'تم تحديث السلة بنجاح' });
     } catch (error) {
         console.error('Error updating cart item:', error);
-        res.status(500).json({ error: 'خطأ في تحديث العربة', message: 'خطأ في تحديث العربة', code: 'CART_UPDATE_FAILED' });
+        res.status(500).json({ error: 'خطأ في تحديث السلة', message: 'خطأ في تحديث السلة', code: 'CART_UPDATE_FAILED' });
     }
 }
 
@@ -96,8 +96,8 @@ async function removeCartItem(req, res) {
         }
 
         const success = await db.removeCartItem(cartItemId);
-        if (!success) return res.status(404).json({ error: 'العنصر غير موجود في العربة', message: 'العنصر غير موجود في العربة', code: 'CART_ITEM_NOT_FOUND' });
-        res.json({ message: 'تم الحذف من العربة بنجاح' });
+        if (!success) return res.status(404).json({ error: 'العنصر غير موجود في السلة', message: 'العنصر غير موجود في السلة', code: 'CART_ITEM_NOT_FOUND' });
+        res.json({ message: 'تم الحذف من السلة بنجاح' });
     } catch (error) {
         console.error('Error deleting cart item:', error);
         res.status(500).json({ error: 'خطأ في الحذف', message: 'خطأ في الحذف', code: 'CART_DELETE_FAILED' });

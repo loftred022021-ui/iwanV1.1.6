@@ -620,7 +620,7 @@ function initMobileNavigation() {
     const drawerItems = [
       { href: 'index.html', icon: 'fas fa-home', key: 'nav.home', fb: 'الرئيسية' },
       { href: 'shop.html', icon: 'fas fa-shopping-bag', key: 'nav.shop', fb: 'التسوق' },
-      { href: 'cart.html', icon: 'fas fa-shopping-cart', key: 'nav.cart', fb: 'عربة التسوق' },
+      { href: 'cart.html', icon: 'fas fa-shopping-cart', key: 'nav.cart', fb: 'سلة التسوق' },
       { href: 'wishlist.html', icon: 'fas fa-heart', key: 'nav.wishlist', fb: 'المفضلة' },
       { href: 'track-order.html', icon: 'fas fa-truck', key: 'nav.track_order', fb: 'تتبع طلبي' }
     ];

@@ -56,6 +56,19 @@ describe('Image Pipeline & Responsive Fallbacks', () => {
         assert.ok(buf.byteLength > 100, 'Fallback response should contain image data');
     });
 
+    test('Master product image without size suffix serves the real photo, not the placeholder', async () => {
+        const read = async (p) => Buffer.from(await (await fetch(`${baseUrl}${p}`)).arrayBuffer());
+        const placeholder = await read('/images/product-placeholder.jpg');
+        for (const name of ['prod_camera', 'prod_laptop', 'prod_linen_shirt']) {
+            const res = await fetch(`${baseUrl}/images/${name}.webp`);
+            assert.strictEqual(res.status, 200);
+            const body = Buffer.from(await res.arrayBuffer());
+            assert.ok(body.length > 100, `${name}.webp should return image data`);
+            assert.ok(!body.equals(placeholder), `${name}.webp must not fall back to the generic placeholder`);
+            assert.ok(body.equals(await read(`/images/${name}-800.webp`)), `${name}.webp should serve the 800w variant`);
+        }
+    });
+
     test('Fallback middleware serves placeholder when unknown product image is requested', async () => {
         const res = await fetch(`${baseUrl}/images/prod_unknown_nonexistent_item_xyz.jpg`);
         assert.strictEqual(res.status, 200, 'Unknown prod image should fallback to placeholder');

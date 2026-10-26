@@ -173,7 +173,7 @@ function loadCartData() {
     try { cart = saved ? JSON.parse(saved) : []; } catch (e) { cart = []; }
 
     if (cart.length === 0) {
-        showNotification(window.I18n.t('messages.cart_empty_redirect', 'عربة التسوق فارغة، جاري تحويلك للمتجر...'), 'error');
+        showNotification(window.I18n.t('messages.cart_empty_redirect', 'سلة التسوق فارغة، جاري تحويلك للمتجر...'), 'error');
         setTimeout(() => { window.location.href = 'shop.html'; }, 1500);
         return;
     }

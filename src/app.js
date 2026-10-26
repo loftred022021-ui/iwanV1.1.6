@@ -327,6 +327,25 @@ app.use('/images', (req, res, next) => {
             }
         }
 
+        // Fallback 2b: A master image (e.g. prod_camera.webp) is requested but only the sized
+        // variants (-800/-400/-200/-150) ship with the package. Serve the largest real variant
+        // instead of the generic placeholder so product photos never turn into the "cube" icon.
+        const masterMatch = req.path.match(/^(.+)\.(jpe?g|png|webp)$/i);
+        if (masterMatch && !/-(150|200|400|800)$/.test(masterMatch[1])) {
+            const base = masterMatch[1];
+            const masterCandidates = [
+                path.join(rootDir, 'images', `${base}-800.webp`),
+                path.join(rootDir, 'images', `${base}-800.jpg`),
+                path.join(rootDir, 'images', `${base}-400.webp`),
+                path.join(rootDir, 'images', `${base}-400.jpg`)
+            ];
+            for (const cand of masterCandidates) {
+                if (fs.existsSync(cand)) {
+                    return res.sendFile(cand, staticOptions);
+                }
+            }
+        }
+
         // Fallback 3: For unknown product images, safely serve the placeholder
         if (req.path.startsWith('/prod_') || req.path.includes('/product-')) {
             const placeholder = path.join(rootDir, 'images', 'product-placeholder.jpg');
