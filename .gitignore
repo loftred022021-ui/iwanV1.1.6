@@ -12,6 +12,7 @@ secrets.txt
 
 # logs & OS files
 *.log
+logs/
 .DS_Store
 Thumbs.db
 

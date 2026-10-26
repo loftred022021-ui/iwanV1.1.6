@@ -6,6 +6,8 @@ const path = require('path');
 const fs = require('fs');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const morgan = require('morgan');
+const rfs = require('rotating-file-stream');
 const config = require('./config/database');
 const { requireCsrf } = require('./middlewares/csrfMiddleware');
 const apiRoutes = require('./routes/index');
@@ -15,6 +17,22 @@ const app = express();
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
+
+// Access Logs with daily rotation (Auditing & Forensics)
+if (process.env.NODE_ENV !== 'test') {
+    const logsDir = path.join(__dirname, '..', 'logs');
+    if (!fs.existsSync(logsDir)) {
+        fs.mkdirSync(logsDir, { recursive: true });
+    }
+    const accessLogStream = rfs.createStream('access.log', {
+        interval: '1d',
+        path: logsDir,
+        maxFiles: 14,
+        maxSize: '10M'
+    });
+    app.use(morgan('combined', { stream: accessLogStream }));
+}
+
 app.use(compression({
     level: 6,
     threshold: 1024,
@@ -68,6 +86,7 @@ app.use(helmet({
         directives: buildCspDirectives(CSP_STRICT)
     },
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    dnsPrefetchControl: { allow: false },
     frameguard: false,
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     hsts: { maxAge: 31536000, includeSubDomains: true, preload: true }
@@ -95,6 +114,7 @@ app.use((req, res, next) => {
     res.removeHeader('X-Frame-Options');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-DNS-Prefetch-Control', 'off');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     if (process.env.DEMO_MODE === 'true') {
         res.setHeader('X-Demo-Mode', 'true');
