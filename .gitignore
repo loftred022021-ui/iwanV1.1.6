@@ -19,11 +19,6 @@ Thumbs.db
 # tool-generated diff dumps
 diff_*.txt
 
-# pikalika presentation assets
-images/pikalika/
-
 # audit artifacts
 audit-results.json
 audit-screenshots/
-project_code_for_review.txt
-

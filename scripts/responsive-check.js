@@ -29,7 +29,6 @@ const STORE_PAGES = [
     'track-order.html',
     'order-confirmation.html',
     'invoice.html',
-    'landing.html',
     'terms.html',
     'privacy.html'
 ];

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rewaq-pwa-v7cd4956653';
+const CACHE_NAME = 'rewaq-pwa-v86ca447c0d';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -43,26 +43,13 @@ const CACHE_VERSION_ASSETS = [
   '/js/pages/shop.js',
   '/js/pages/product.js',
   '/js/pages/cart.js',
-  '/js/pages/checkout.js',
   '/js/pages/account.js',
   '/js/pages/wishlist.js',
   '/js/pages/track-order.js',
   '/images/hero-banner-desktop.webp',
   '/images/hero-banner-mobile.webp',
-  '/images/prod_classic_watch.webp',
-  '/images/prod_cookware.webp',
-  '/images/prod_linen_shirt.webp',
-  '/images/prod_linen_shirt_navy.webp',
-  '/images/prod_linen_shirt_white.webp',
-  '/images/prod_perfume.webp',
-  '/images/prod_sneakers.webp',
-  '/images/prod_sneakers_sole.webp',
-  '/images/prod_summer_dress.webp',
-  '/images/prod_summer_dress_coral.webp',
   '/images/prod_summer_dress_detail.webp',
   '/images/prod_summer_dress_red.webp',
-  '/images/prod_laptop.webp',
-  '/images/prod_camera.webp',
   '/images/product-placeholder.jpg'
 ];
 

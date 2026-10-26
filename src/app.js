@@ -457,7 +457,7 @@ const sendProductHtml = async (req, res, next) => {
 };
 
 // Public HTML Pages
-const publicHtmlPages = ['landing.html', 'shop.html', 'cart.html', 'checkout.html', 'order-confirmation.html', 'account.html', 'track-order.html', 'invoice.html', 'wishlist.html', 'terms.html', 'privacy.html'];
+const publicHtmlPages = ['shop.html', 'cart.html', 'checkout.html', 'order-confirmation.html', 'account.html', 'track-order.html', 'invoice.html', 'wishlist.html', 'terms.html', 'privacy.html'];
 publicHtmlPages.forEach((page) => {
     app.get(`/${page}`, (req, res) => {
         res.set('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');

@@ -22,7 +22,6 @@ const filesToMinify = [
     'js/pages/account.js',
     'js/pages/invoice.js',
     'js/pages/order-confirmation.js',
-    'js/pages/landing.js',
     'js/pages/terms.js',
     'js/pages/privacy.js'
 ];

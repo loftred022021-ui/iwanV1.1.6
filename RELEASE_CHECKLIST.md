@@ -19,7 +19,7 @@
 - [x] Database migrations verified for idempotent fresh runs & upgrades (`npm run migrate`).
 - [x] Migration runner `database/migrate.js` handles statements and rollbacks safely.
 - [x] Production backup command (`mysqldump`) and restore instructions documented in `SETUP.md`.
-- [x] Scheduled cron job for database backups configured on production host.
+- [ ] Schedule a cron job for automated database backups on your production host.
 
 ---
 
@@ -46,7 +46,7 @@
 ---
 
 ## 🌐 5. Frontend, Localization & UI/UX
-- [x] Multi-language support (Arabic RTL, French LTR, English LTR) with 100% key parity (979 keys).
+- [x] Multi-language support (Arabic RTL, French LTR, English LTR) with 100% key parity (994 keys).
 - [x] Dynamic language switching with localStorage persistence verified.
 - [x] Dark mode dropdown menus (`color-scheme: dark`) and autofill normalization verified.
 - [x] Zero horizontal overflow across Mobile (360px, 390px), Tablet (768px), and Desktop breakpoints.
@@ -56,7 +56,7 @@
 ---
 
 ## 🧪 6. Quality Assurance & Tests
-- [x] `npm test`: **72/72 automated tests passing across 9 suites (0 failures)**.
+- [x] `npm test`: **94/94 automated tests passing across 10 suites (0 failures)**.
 - [x] `npm run lint`: **0 ESLint errors/warnings**.
 - [x] `npm run check:i18n`: **100% parity across AR/FR/EN (0 missing keys, 157 error codes)**.
 - [x] `npm run build`: **Production integrity validation PASSED**.
