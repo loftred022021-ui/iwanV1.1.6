@@ -3,7 +3,7 @@
  * 
  * Iframe Compatibility & Security Headers Verification Script:
  * 1. Checks that main pages serve Content-Security-Policy with frame-ancestors
- *    including Pikalika and Hsoub domains.
+ *    including Picalica and Hsoub domains.
  * 2. Checks that X-Frame-Options header is absent on all pages.
  * 3. Checks that HTTPS requests receive Set-Cookie headers with SameSite=None; Secure.
  */
@@ -47,17 +47,17 @@ async function runHeaderChecks() {
             // 2. Check Content-Security-Policy frame-ancestors
             const csp = headers.get('content-security-policy') || headers.get('content-security-policy-report-only') || '';
             const hasFrameAncestors = csp.includes('frame-ancestors');
-            const hasPikalika = csp.includes('pikalika.com');
+            const hasPicalica = csp.includes('picalica.com');
             const hasHsoub = csp.includes('hsoub.com');
 
             if (!hasFrameAncestors) {
                 console.error(`❌ [${pagePath}] CSP frame-ancestors directive missing!`);
                 hasErrors = true;
-            } else if (!hasPikalika || !hasHsoub) {
-                console.error(`❌ [${pagePath}] CSP frame-ancestors does not include Pikalika or Hsoub domains!`);
+            } else if (!hasPicalica || !hasHsoub) {
+                console.error(`❌ [${pagePath}] CSP frame-ancestors does not include Picalica or Hsoub domains!`);
                 hasErrors = true;
             } else {
-                console.log(`✅ [${pagePath}] CSP frame-ancestors configured with Pikalika & Hsoub`);
+                console.log(`✅ [${pagePath}] CSP frame-ancestors configured with Picalica & Hsoub`);
             }
         }
 
@@ -89,7 +89,7 @@ async function runHeaderChecks() {
         console.error('\n❌ check:headers failed! Please review the errors above.');
         process.exit(1);
     } else {
-        console.log('\n✅ check:headers passed! All pages support Pikalika iframe preview safely.');
+        console.log('\n✅ check:headers passed! All pages support Picalica iframe preview safely.');
         process.exit(0);
     }
 }

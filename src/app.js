@@ -64,6 +64,8 @@ const buildCspDirectives = (strict) => ({
     requireTrustedTypesFor: ["'script'"],
     frameAncestors: [
         "'self'",
+        'https://*.picalica.com',
+        'https://picalica.com',
         'https://*.pikalika.com',
         'https://pikalika.com',
         'https://*.hsoub.com',
@@ -104,7 +106,7 @@ if (!CSP_STRICT && process.env.CSP_REPORT_ONLY !== 'true') {
     });
 }
 
-// Ensure X-Frame-Options is never emitted so valid iframe embeddings (e.g. Pikalika preview) are never blocked
+// Ensure X-Frame-Options is never emitted so valid iframe embeddings (e.g. Picalica preview) are never blocked
 app.use((req, res, next) => {
     res.removeHeader('X-Frame-Options');
     next();
@@ -189,7 +191,7 @@ const corsOptions = {
         const isConfiguredOrigin = config.ALLOWED_ORIGINS.includes(origin);
         const isBaseUrlOrigin = process.env.BASE_URL && origin === process.env.BASE_URL.replace(/\/$/, '');
         const isAiStudioOrigin = origin.endsWith('.run.app') || origin.endsWith('.google.com');
-        const isPikalikaOrigin = origin === 'https://pikalika.com' || origin.endsWith('.pikalika.com') || origin === 'https://hsoub.com' || origin.endsWith('.hsoub.com');
+        const isPikalikaOrigin = origin === 'https://picalica.com' || origin.endsWith('.picalica.com') || origin === 'https://pikalika.com' || origin.endsWith('.pikalika.com') || origin === 'https://hsoub.com' || origin.endsWith('.hsoub.com');
 
         if (isAiStudioOrigin || isPikalikaOrigin || isConfiguredOrigin || isBaseUrlOrigin || isLocalDevelopmentOrigin || isRenderOrigin || !config.isProduction) {
             return callback(null, true);

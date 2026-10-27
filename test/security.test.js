@@ -166,6 +166,8 @@ describe('Security: CSP Headers', () => {
                 // Assert CSP frame-ancestors includes self and Pikalika domains
                 const csp = res.headers.get('content-security-policy') || '';
                 assert.ok(csp.includes('frame-ancestors'), `CSP on ${page} must define frame-ancestors`);
+                assert.ok(csp.includes('https://*.picalica.com'), `CSP must whitelist https://*.picalica.com on ${page}`);
+                assert.ok(csp.includes('https://picalica.com'), `CSP must whitelist https://picalica.com on ${page}`);
                 assert.ok(csp.includes('https://*.pikalika.com'), `CSP must whitelist https://*.pikalika.com on ${page}`);
                 assert.ok(csp.includes('https://pikalika.com'), `CSP must whitelist https://pikalika.com on ${page}`);
                 assert.ok(csp.includes('https://*.hsoub.com'), `CSP must whitelist https://*.hsoub.com on ${page}`);
