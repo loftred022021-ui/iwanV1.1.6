@@ -12782,3 +12782,54 @@ body.dark-mode span.variant-price-mod {
     white-space: nowrap;
     flex-shrink: 0;
 }
+
+/* Cart promo code: input and apply button share one height */
+.promo-code {
+    align-items: stretch;
+}
+
+.promo-code input,
+.apply-promo {
+    box-sizing: border-box;
+    height: 48px;
+    min-height: 48px;
+}
+
+.apply-promo {
+    padding-block: 0;
+}
+
+/* Accessibility polish: checkout steps + terms checkbox */
+.step:not(.active):not(.completed) .step-number {
+    color: #475569;
+}
+
+[data-theme="dark"] .step:not(.active):not(.completed) .step-number {
+    color: #cbd5e1;
+}
+
+.checkbox-group input[type="checkbox"],
+.form-group.checkbox-group input[type="checkbox"],
+#terms {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    min-height: 24px !important;
+    max-width: 24px !important;
+    max-height: 24px !important;
+}
+
+.checkbox-group input[type="checkbox"]:not(:checked) {
+    border-color: #64748b !important;
+}
+
+[data-theme="dark"] .checkbox-group input[type="checkbox"]:not(:checked),
+body.dark-mode .checkbox-group input[type="checkbox"]:not(:checked) {
+    border-color: #94a3b8 !important;
+}
+
+.checkbox-group label a {
+    display: inline-block;
+    padding-block: 8px;
+    margin-block: -8px;
+}

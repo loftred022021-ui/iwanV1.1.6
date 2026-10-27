@@ -3161,3 +3161,13 @@ input:checked + .slider:before {
     }
 }
 
+
+/* Icons inside buttons that live in a search box (e.g. orders "reset filters"):
+   keep them in the normal flow and inherit the button colour instead of acting as the input's search icon */
+.search-box .btn i,
+.search-box button i {
+    position: static;
+    transform: none;
+    color: inherit;
+    z-index: auto;
+}
