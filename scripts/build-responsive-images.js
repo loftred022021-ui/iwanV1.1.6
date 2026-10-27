@@ -41,8 +41,23 @@ async function run() {
         } else if (fs.existsSync(masterJpg)) {
             sourceFile = masterJpg;
         } else {
-            console.warn(`⚠️ No master image found for ${base}`);
-            continue;
+            // Check if 800w variant exists to serve as master source
+            const v800Webp = path.join(IMAGES_DIR, `${base}-800.webp`);
+            const v800Jpg = path.join(IMAGES_DIR, `${base}-800.jpg`);
+            if (fs.existsSync(v800Webp)) {
+                fs.copyFileSync(v800Webp, masterWebp);
+                sourceFile = masterWebp;
+                generatedCount++;
+                console.log(`  + Created master ${base}.webp from 800w WebP`);
+            } else if (fs.existsSync(v800Jpg)) {
+                fs.copyFileSync(v800Jpg, masterJpg);
+                sourceFile = masterJpg;
+                generatedCount++;
+                console.log(`  + Created master ${base}.jpg from 800w JPG`);
+            } else {
+                console.warn(`⚠️ No master or 800w image found for ${base}`);
+                continue;
+            }
         }
 
         // If master JPG is missing, generate it from master WebP

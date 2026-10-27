@@ -400,11 +400,12 @@
                     ? `<span class="badge badge-warning-soft">${stockNum} (منخفض)</span>`
                     : `<span style="font-weight: bold; color: var(--text-color, #1e293b);">${stockNum} قطعة</span>`;
 
+                const imgUrl = AdminTable.formatProductImage ? AdminTable.formatProductImage(product.image_url, 150) : (product.image_url || '../images/product-placeholder.jpg');
                 return `
                     <tr style="border-bottom: 1px solid var(--border-color);">
                         <td data-label="المنتج" style="padding: 12px 10px;">
                             <div class="product-cell" style="display: flex; align-items: center; gap: 10px;">
-                                <img src="${AdminTable.escapeHtml(product.image_url || '../images/product-placeholder.jpg')}" alt="${AdminTable.escapeHtml(product.name)}" width="44" height="44" style="width: 44px; height: 44px; border-radius: 6px; object-fit: cover;">
+                                <img src="${AdminTable.escapeHtml(imgUrl)}" alt="${AdminTable.escapeHtml(product.name)}" width="44" height="44" style="width: 44px; height: 44px; border-radius: 6px; object-fit: cover;" onerror="this.onerror=null;this.src='../images/product-placeholder.jpg';">
                                 <div class="product-cell-text">
                                     <strong class="product-cell-name" style="display: block; font-size: 0.95rem; color: var(--text-color, #1e293b);">${AdminTable.escapeHtml(product.name)}</strong>
                                     <span style="font-size: 0.8rem; color: var(--light-text);">ID: #${product.id}</span>

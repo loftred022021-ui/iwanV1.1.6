@@ -411,6 +411,19 @@ const AdminTable = {
             .replace(/'/g, '&#039;');
     },
 
+    formatProductImage(url, size = 150) {
+        if (!url) return '/images/product-placeholder.jpg';
+        if (url.includes('res.cloudinary.com') && url.includes('/upload/') && !url.includes('/upload/w_')) {
+            return url.replace('/upload/', `/upload/w_${size},h_${size},c_fill,f_auto,q_auto/`);
+        }
+        const match = url.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
+        if (match) {
+            const base = match[1].replace(/-(150|200|400|800)$/, '');
+            return base.startsWith('/images/prod_') ? `${base}-${size}.webp` : `${base}-${size}${match[2]}`;
+        }
+        return url;
+    },
+
     debounce(fn, delay = 300) {
         let timer;
         return function (...args) {
