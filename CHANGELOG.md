@@ -2,7 +2,23 @@
 
 All notable changes to the Rewaq e-commerce platform are documented in this file.
 
-## [Unreleased] - Review round fixes
+## [1.1.2] - 2026-10-28
+
+### Fixes
+- **Product images**: master image URLs (e.g. `/images/prod_camera.webp`) now resolve to the real photo (largest shipped variant) instead of the generic placeholder; admin thumbnails request 150px variants with a placeholder fallback; `build-responsive-images.js` can regenerate master images from the 800w variants.
+- **Checkout & Cart**: amount and currency stay on one line in the review step; terms checkbox enlarged (24px) with a clearer border and larger link hit areas; inactive step numbers meet text contrast; added the `<main>` landmark to checkout and order confirmation; unified the Arabic term to "سلة التسوق".
+- **Admin orders**: the "reset filters" button icon was invisible (grey on grey) and mispositioned; now rendered inside the button.
+
+### Security & Compatibility
+- Picalica (`picalica.com`) added to the iframe `frame-ancestors` policy and CORS allow-list for the live preview; header check and security test updated.
+- `npm audit fix` for `multer` and `body-parser` (0 vulnerabilities); minor dependency updates.
+- Docker image and CI moved from Node 20 (end of life) to Node 22.
+
+### Cleanup
+- Removed developer-only and unused files (AI Studio `metadata.json`, one-off scripts, a legacy image generator, an iframe test page), the store's own sales landing page, and unused or undocumented images (including two Unsplash photos not listed in `ASSETS_LICENSE.md`).
+- Release checklist figures and the documentation version badge corrected.
+
+### Review round fixes
 - Checkout: payment methods now render full-width, one per row.
 - Home: featured products use 2 columns on phones and 4 from 700px (no orphan row).
 - Product page: similar products show their category instead of a generic label.
