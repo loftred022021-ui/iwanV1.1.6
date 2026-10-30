@@ -14,7 +14,7 @@
         currentSettings = settings;
 
         // Store Contact Details
-        const storeName = settings.store_name || (window.I18n ? window.I18n.t('common.store_name', 'متجر رواق') : 'متجر رواق');
+        const storeName = settings.store_name || (window.I18n ? window.I18n.t('common.store_name', 'متجر إيوان') : 'متجر إيوان');
         document.querySelectorAll('.privacy-store-name').forEach(el => {
             el.textContent = storeName;
         });

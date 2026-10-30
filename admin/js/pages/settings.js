@@ -1,5 +1,5 @@
 /**
- * Rewaq Admin Dashboard - Store Settings Page Logic
+ * Iwan Admin Dashboard - Store Settings Page Logic
  */
 
         async function loadSettings() {

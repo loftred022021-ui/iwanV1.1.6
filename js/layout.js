@@ -1,5 +1,5 @@
 /**
- * Shared Layout Injection Module (Header & Footer) for Rewaq
+ * Shared Layout Injection Module (Header & Footer) for Iwan
  * Dynamically provides the canonical header, navigation, and footer templates
  * while preserving active navigation states, data-i18n translation bindings,
  * theme controls, and cart/wishlist badge counters.
@@ -10,7 +10,7 @@
   function isDemoMode() {
     if (typeof window !== 'undefined' && window._DEMO_MODE !== undefined) return !!window._DEMO_MODE;
     try {
-      if (sessionStorage.getItem('rewaq_demo_mode') === 'true') return true;
+      if (sessionStorage.getItem('iwan_demo_mode') === 'true') return true;
     } catch (e) {}
     return false;
   }
@@ -56,8 +56,8 @@
         <!-- Logo Zone -->
         <div class="logo">
           <a href="index.html" class="logo-link">
-            <img src="/images/logo-32.webp" srcset="/images/logo-32.webp 1x, /images/logo-64.webp 2x" alt="متجر رواق" data-i18n-alt="common.store_name" class="site-logo-img" width="38" height="38" fetchpriority="high">
-            <span class="logo-text" data-i18n="common.store_name">متجر رواق</span>
+            <img src="/images/logo-32.webp" srcset="/images/logo-32.webp 1x, /images/logo-64.webp 2x" alt="متجر إيوان" data-i18n-alt="common.store_name" class="site-logo-img" width="38" height="38" fetchpriority="high">
+            <span class="logo-text" data-i18n="common.store_name">متجر إيوان</span>
           </a>
         </div>
 
@@ -122,7 +122,7 @@
           <!-- Store Description -->
           <div class="footer-col">
             <div class="footer-brand-lockup">
-              <img src="/images/logo-32.webp" srcset="/images/logo-32.webp 1x, /images/logo-64.webp 2x" alt="متجر رواق" data-i18n-alt="common.store_name" class="site-logo-img" width="32" height="32" style="border-radius: 8px; vertical-align: middle;" loading="lazy">
+              <img src="/images/logo-32.webp" srcset="/images/logo-32.webp 1x, /images/logo-64.webp 2x" alt="متجر إيوان" data-i18n-alt="common.store_name" class="site-logo-img" width="32" height="32" style="border-radius: 8px; vertical-align: middle;" loading="lazy">
               <span class="footer-brand dynamic-store-name" data-i18n="footer.brand">المتجر الإلكتروني</span>
             </div>
             <p class="footer-tagline" data-i18n="footer.tagline">وجهتك الموثوقة للتسوق الإلكتروني في الجزائر، منتجات عالية الجودة، شحن سريع لـ 58 ولاية، وضمان الدفع عند الاستلام.</p>
@@ -151,7 +151,7 @@
             <h3 data-i18n="footer.contact">خدمة العملاء والتواصل</h3>
             <ul class="footer-contact-list">
               <li><i class="fas fa-map-pin text-primary"></i> <span data-i18n="footer.address" class="footer-address">الجزائر العاصمة، الجزائر</span></li>
-              <li><i class="fas fa-envelope text-primary"></i> <span class="footer-email">contact@rewaq.dz</span></li>
+              <li><i class="fas fa-envelope text-primary"></i> <span class="footer-email">contact@example.com</span></li>
               <li><i class="fas fa-clock text-primary"></i> <span data-i18n="footer.hours">السبت - الخميس: 9:00 ص - 6:00 م</span></li>
               <li><i class="fas fa-headset text-primary"></i> <span data-i18n="footer.tech_support">دعم فني واستفسارات مستمرة</span></li>
             </ul>
@@ -175,7 +175,7 @@
         </div>
 
         <div class="footer-bottom">
-          <p class="copyright-text">&copy; <span class="dynamic-year">2026</span> <span class="dynamic-store-name">متجر رواق</span>. <span data-i18n="common.rights_reserved">جميع الحقوق محفوظة.</span></p>
+          <p class="copyright-text">&copy; <span class="dynamic-year">2026</span> <span class="dynamic-store-name">متجر إيوان</span>. <span data-i18n="common.rights_reserved">جميع الحقوق محفوظة.</span></p>
           <div class="footer-bottom-trust">
             <span data-i18n="footer.made_in">صُمم بأعلى معايير الأمان والتجارة الإلكترونية في الجزائر 🇩🇿</span>
           </div>

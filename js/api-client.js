@@ -1,5 +1,5 @@
 /**
- * Rewaq API Client
+ * Iwan API Client
  * مشغّل طلبات الشبكة الموحد للـ Frontend مع إدارة التوكنات وCSRF والأخطاء
  */
 /**
@@ -79,7 +79,7 @@ class ApiClient {
 
         if (!headers['Authorization'] && !headers['authorization']) {
             try {
-                const demoToken = sessionStorage.getItem('rewaq_demo_token') || sessionStorage.getItem('token');
+                const demoToken = sessionStorage.getItem('iwan_demo_token') || sessionStorage.getItem('token');
                 if (demoToken) {
                     headers['Authorization'] = `Bearer ${demoToken}`;
                 }

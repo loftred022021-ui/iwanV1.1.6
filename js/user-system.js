@@ -57,7 +57,7 @@ function clearSessionAuthState() {
     localStorage.removeItem('currentUser');
     localStorage.removeItem('rememberedUser');
     sessionStorage.removeItem('token');
-    sessionStorage.removeItem('rewaq_demo_token');
+    sessionStorage.removeItem('iwan_demo_token');
     localStorage.removeItem('token');
     document.querySelectorAll('.user-icon').forEach(icon => {
         icon.innerHTML = '<i class="fas fa-user"></i>';
@@ -109,7 +109,7 @@ async function fetchJson(url, options = {}) {
 
     if (!headers['Authorization'] && !headers['authorization']) {
         try {
-            const demoToken = sessionStorage.getItem('rewaq_demo_token') || sessionStorage.getItem('token');
+            const demoToken = sessionStorage.getItem('iwan_demo_token') || sessionStorage.getItem('token');
             if (demoToken) {
                 headers['Authorization'] = `Bearer ${demoToken}`;
             }
@@ -833,7 +833,7 @@ async function handleLogin() {
         if (response.ok) {
             saveSessionUser(data.user, rememberMe);
             if (data.demoToken) {
-                sessionStorage.setItem('rewaq_demo_token', data.demoToken);
+                sessionStorage.setItem('iwan_demo_token', data.demoToken);
             }
 
             closeAuthModalElement();
@@ -911,7 +911,7 @@ async function handleSignup() {
 
         if (response.ok) {
             if (data.demoToken) {
-                sessionStorage.setItem('rewaq_demo_token', data.demoToken);
+                sessionStorage.setItem('iwan_demo_token', data.demoToken);
             }
             if (data.user) {
                 saveSessionUser(data.user);

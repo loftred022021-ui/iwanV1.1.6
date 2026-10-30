@@ -150,7 +150,7 @@ function getWishlist() {
     return window.WishlistManager.getLocalItems().map(p => Number(p.id));
   }
   try {
-    const raw = localStorage.getItem('rewaq_wishlist') || localStorage.getItem('wishlist');
+    const raw = localStorage.getItem('iwan_wishlist') || localStorage.getItem('wishlist');
     const parsed = raw ? JSON.parse(raw) : [];
     if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === 'object') {
       return parsed.map(p => Number(p.id));
@@ -349,7 +349,7 @@ function initBackToTop() {
 function initNewsletter() {
   // Clear any persistent VIP card override so page reload always returns to the normal state
   try {
-    localStorage.removeItem('rewaq_vip_club');
+    localStorage.removeItem('iwan_vip_club');
   } catch (e) {}
 
   const forms = document.querySelectorAll('form[data-newsletter], .newsletter-form, footer form');
@@ -690,13 +690,15 @@ function initMobileNavigation() {
 
 function getLocalizedStoreName(rawName) {
   const trimmed = String(rawName || '').trim();
-  const isDefault = !trimmed || trimmed.toLowerCase() === 'rewaq' || trimmed === '\u0631\u0648\u0627\u0642' || trimmed === '\u0645\u062a\u062c\u0631 \u0631\u0648\u0627\u0642';
+  // Default brand names (current + names used before v1.1.3, so existing databases keep working).
+  const defaultNames = ['iwan', 'rewaq', '\u0625\u064a\u0648\u0627\u0646', '\u0645\u062a\u062c\u0631 \u0625\u064a\u0648\u0627\u0646', '\u0631\u0648\u0627\u0642', '\u0645\u062a\u062c\u0631 \u0631\u0648\u0627\u0642'];
+  const isDefault = !trimmed || defaultNames.includes(trimmed.toLowerCase());
   if (isDefault) {
     if (window.I18n && typeof window.I18n.t === 'function') {
       const translated = window.I18n.t('common.store_brand_title');
       if (translated && translated !== 'common.store_brand_title') return translated;
     }
-    return (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t('common.store_brand_title', 'متجر رواق') : 'Rewaq';
+    return (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t('common.store_brand_title', 'متجر إيوان') : 'Iwan';
   }
   return rawName;
 }
@@ -721,12 +723,13 @@ function applyGlobalStoreSettings(settings) {
   const localizedStoreName = getLocalizedStoreName(settings.store_name);
 
   if (localizedStoreName) {
-    // Update document title suffix safely without removing the page name
+    // Keep the page-specific part of the title; only swap the default brand for the configured store name
     const currentTitle = document.title;
-    if (currentTitle.includes('-')) {
-        document.title = currentTitle.split('-')[0] + '- ' + localizedStoreName;
-    } else {
+    const defaultBrand = (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t('common.store_brand_title') : '';
+    if (!currentTitle) {
         document.title = localizedStoreName;
+    } else if (defaultBrand && defaultBrand !== 'common.store_brand_title' && currentTitle.includes(defaultBrand)) {
+        document.title = currentTitle.split(defaultBrand).join(localizedStoreName);
     }
 
     // Update footer brand or other hardcoded store names

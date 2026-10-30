@@ -21,8 +21,8 @@
         "logout": "Déconnexion"
     },
     "common": {
-        "store_name": "Boutique Rewaq",
-        "store_brand_title": "Boutique Rewaq",
+        "store_name": "Boutique Iwan",
+        "store_brand_title": "Boutique Iwan",
         "search": "Recherche...",
         "search_placeholder": "Rechercher des vêtements, électronique, parfums, maison...",
         "search_placeholder_short": "Rechercher un produit...",
@@ -87,8 +87,8 @@
         "empty_title": "La liste de souhaits est vide",
         "empty_desc": "Vous n'avez encore ajouté aucun produit à vos favoris. Parcourez la boutique et enregistrez vos produits préférés ici.",
         "explore_btn": "Explorer la boutique",
-        "meta_title": "Favoris | Boutique Rewaq - Produits Sauvegardés",
-        "meta_description": "Consultez votre liste d'envies et vos produits favoris enregistrés sur la boutique Rewaq. Achetez vos articles préférés en toute simplicité.",
+        "meta_title": "Favoris | Boutique Iwan - Produits Sauvegardés",
+        "meta_description": "Consultez votre liste d'envies et vos produits favoris enregistrés sur la boutique Iwan. Achetez vos articles préférés en toute simplicité.",
         "page_title": "Liste de souhaits (Favoris)",
         "empty_btn": "Parcourir la boutique maintenant",
         "remove_btn": "Retirer des favoris",
@@ -110,8 +110,8 @@
         "total": "Montant Total",
         "proceed_checkout": "Passer au paiement sécurisé 🔒",
         "continue_shopping": "Retourner aux produits",
-        "meta_title": "Panier d'Achat | Boutique Rewaq",
-        "meta_description": "Consultez et gérez les articles ajoutés à votre panier sur la boutique Rewaq. Finalisez votre commande dès maintenant pour profiter des meilleurs produits.",
+        "meta_title": "Panier d'Achat | Boutique Iwan",
+        "meta_description": "Consultez et gérez les articles ajoutés à votre panier sur la boutique Iwan. Finalisez votre commande dès maintenant pour profiter des meilleurs produits.",
         "added_products": "Produits ajoutés",
         "empty_desc": "Vous n'avez encore ajouté aucun produit à votre panier. Explorez notre large collection et commencez vos achats dès maintenant.",
         "browse_shop": "Parcourir la boutique",
@@ -144,7 +144,7 @@
         "cod": "Paiement à la livraison (COD)",
         "chargily": "Paiement en ligne EDAHABIA / CIB (Chargily Pay)",
         "confirm_order": "Confirmer et finaliser la commande ⚡",
-        "meta_title": "Commander | Boutique Rewaq - Achat Sécurisé",
+        "meta_title": "Commander | Boutique Iwan - Achat Sécurisé",
         "shipping_info": "Informations d'expédition et de livraison",
         "name_placeholder": "Entrez votre nom complet",
         "phone_label": "Numéro de téléphone (Algérie)",
@@ -192,7 +192,7 @@
         "footer_links": "Liens importants",
         "footer_support": "Support de commande",
         "footer_protection": "Protection totale des données et des commandes",
-        "footer_copyright": "© 2026 Boutique Rewaq. Tous droits réservés.",
+        "footer_copyright": "© 2026 Boutique Iwan. Tous droits réservés.",
         "select_wilaya_58": "-- Sélectionnez votre Wilaya (58 Wilayas) --",
         "price_prefix": "Prix:",
         "wilaya_fallback": "Wilaya",
@@ -273,7 +273,7 @@
         "details": "Détails",
         "add_to_cart": "Ajouter au panier",
         "order_now_offer": "Commander avec l'offre et bénéficier de la remise",
-        "meta_title": "Détails du Produit | Boutique Rewaq",
+        "meta_title": "Détails du Produit | Boutique Iwan",
         "page_title": "Détails du produit",
         "main_image_alt": "Produit principal",
         "color_label": "Couleur:",
@@ -324,7 +324,7 @@
         "lightbox_image_alt": "Image du produit en taille réelle"
     },
     "account": {
-        "title": "Mon Compte | Boutique Rewaq",
+        "title": "Mon Compte | Boutique Iwan",
         "profile": "Profil personnel",
         "orders": "Historique des commandes",
         "addresses": "Mes adresses de livraison",
@@ -411,11 +411,11 @@
     },
     "home": {
         "meta": {
-            "title": "Boutique Rewaq - Boutique E-Commerce Complète et Multi-Catégories",
+            "title": "Boutique Iwan - Boutique E-Commerce Complète et Multi-Catégories",
             "description": "Script e-commerce moderne et complet avec paiement à la livraison, panier d'achat, favoris et suivi des commandes.",
-            "og_title": "Boutique Rewaq - Boutique E-Commerce Complète et Multi-Catégories",
+            "og_title": "Boutique Iwan - Boutique E-Commerce Complète et Multi-Catégories",
             "og_desc": "Achetez les meilleurs produits aux meilleurs prix.",
-            "twitter_title": "Boutique Rewaq - Boutique E-Commerce Complète et Multi-Catégories",
+            "twitter_title": "Boutique Iwan - Boutique E-Commerce Complète et Multi-Catégories",
             "twitter_desc": "Achetez les meilleurs produits aux meilleurs prix."
         },
         "trusted_badge": "🇩🇿 La boutique de confiance en Algérie",
@@ -494,7 +494,7 @@
         "exclusive_offer": "Offre exclusive"
     },
     "footer": {
-        "brand": "Rewaq",
+        "brand": "Iwan",
         "tagline": "Votre destination de confiance pour les achats en ligne en Algérie, produits de haute qualité, livraison rapide vers 58 wilayas et paiement à la livraison garanti.",
         "description": "Votre première destination d'achat en ligne en Algérie. Des milliers de produits de qualité avec livraison rapide vers 58 wilayas et paiement à la livraison.",
         "badge_wilayas": "58 Wilayas",
@@ -519,7 +519,6 @@
         "data_protected": "Données cryptées et protégées",
         "reliable_shopping": "Expérience d'achat 100% fiable",
         "important_links": "Liens importants",
-        "rewaq_pro": "Obtenez une boutique comme celle-ci (Boutique Rewaq Pro)",
         "newsletter_success": "Merci pour votre inscription à la newsletter! 🎉 Vous recevrez bientôt nos offres.",
         "newsletter_invalid": "Veuillez entrer une adresse e-mail valide",
         "newsletter_error": "Une erreur est survenue lors de l'inscription. Veuillez réessayer ultérieurement.",
@@ -593,8 +592,8 @@
         "delete_error": "Erreur lors de la suppression"
     },
     "shop": {
-        "meta_title": "Boutique | Boutique Rewaq - Parcourir les Produits",
-        "meta_description": "Achetez les meilleurs produits avec Boutique Rewaq. Profitez d'offres exclusives et d'une livraison rapide dans 58 wilayas avec paiement à la livraison.",
+        "meta_title": "Boutique | Boutique Iwan - Parcourir les Produits",
+        "meta_description": "Achetez les meilleurs produits avec Boutique Iwan. Profitez d'offres exclusives et d'une livraison rapide dans 58 wilayas avec paiement à la livraison.",
         "search_label": "Rechercher des produits par nom",
         "price_range_label": "Fourchette de prix maximum",
         "sort_label": "Trier les produits par",
@@ -659,7 +658,7 @@
         "algiers_16": "16 - Alger"
     },
     "track": {
-        "meta_title": "Suivi de Commande | Boutique Rewaq - Statut de Livraison",
+        "meta_title": "Suivi de Commande | Boutique Iwan - Statut de Livraison",
         "page_title": "Suivre l'état de la commande",
         "form_desc": "Entrez votre numéro de commande et votre numéro de téléphone pour vérifier l'état de votre expédition.",
         "order_id_label": "Numéro de commande (ex: 1234 ou DZ-2026-1234)",
@@ -685,7 +684,7 @@
         "footer_fast_delivery": "Livraison rapide vers 58 wilayas"
     },
     "conf": {
-        "meta_title": "Confirmation de Commande | Boutique Rewaq",
+        "meta_title": "Confirmation de Commande | Boutique Iwan",
         "success_title": "Commande confirmée avec succès !",
         "success_desc": "Merci pour vos achats. Nous traiterons votre commande sous peu et notre livreur vous contactera.",
         "order_number": "Numéro de commande:",
@@ -712,8 +711,8 @@
     "invoice": {
         "meta_title": "Facture de commande - E-Store",
         "store_tagline": "Service d'achat fiable en Algérie",
-        "store_contact": "Tél: 0550000000 | Email: contact@rewaq.dz",
-        "title": "Facture | Boutique Rewaq",
+        "store_contact": "Tél: 0550000000 | Email: contact@example.com",
+        "title": "Facture | Boutique Iwan",
         "invoice_num": "Numéro de facture:",
         "order_num": "Numéro de commande:",
         "date": "Date:",
@@ -928,7 +927,7 @@
         "WISHLIST_CHECK_FAILED": "Échec de vérification du statut des favoris"
     },
     "terms": {
-        "meta_title": "Conditions Générales | Boutique Rewaq",
+        "meta_title": "Conditions Générales | Boutique Iwan",
         "meta_description": "Découvrez les conditions générales régissant l'utilisation de notre boutique en ligne, les achats, la garantie, l'expédition et la livraison en Algérie.",
         "badge": "Document légal et réglementaire",
         "page_title": "Conditions Générales d'Utilisation et de Vente",
@@ -987,7 +986,7 @@
         "address_label": "Adresse :"
     },
     "privacy": {
-        "meta_title": "Politique de Confidentialité | Boutique Rewaq",
+        "meta_title": "Politique de Confidentialité | Boutique Iwan",
         "meta_description": "Découvrez comment vos données personnelles sont collectées, utilisées et protégées dans notre boutique selon les normes les plus strictes.",
         "badge": "Protection des données et confidentialité",
         "page_title": "Politique de Confidentialité et Protection des Données",
@@ -1051,8 +1050,8 @@
         "address_label": "Adresse :"
     },
     "track": {
-        "meta_title": "Suivi de Commande | Boutique Rewaq - Suivez votre colis étape par étape",
-        "meta_description": "Suivez l'acheminement de votre commande en temps réel en saisissant votre numéro de commande et votre téléphone sur Rewaq Algérie.",
+        "meta_title": "Suivi de Commande | Boutique Iwan - Suivez votre colis étape par étape",
+        "meta_description": "Suivez l'acheminement de votre commande en temps réel en saisissant votre numéro de commande et votre téléphone sur Iwan Algérie.",
         "page_title": "Suivi de votre colis",
         "form_desc": "Saisissez votre numéro de commande et votre numéro de téléphone pour suivre l'état de livraison",
         "section_title": "Informations de suivi de colis",

@@ -21,8 +21,8 @@
         "logout": "Logout"
     },
     "common": {
-        "store_name": "Rewaq Store",
-        "store_brand_title": "Rewaq Store",
+        "store_name": "Iwan Store",
+        "store_brand_title": "Iwan Store",
         "search": "Search...",
         "search_placeholder": "Search for clothing, electronics, perfumes, home goods...",
         "search_placeholder_short": "Search products...",
@@ -87,8 +87,8 @@
         "empty_title": "Wishlist is empty",
         "empty_desc": "You haven't added any products to your wishlist yet. Browse the store and save your favorite products here.",
         "explore_btn": "Explore Products Now",
-        "meta_title": "Wishlist | Rewaq Store - Saved Favorites",
-        "meta_description": "Browse your wishlist and favorite saved products on Rewaq Store. Shop your favorite fashion and items easily now.",
+        "meta_title": "Wishlist | Iwan Store - Saved Favorites",
+        "meta_description": "Browse your wishlist and favorite saved products on Iwan Store. Shop your favorite fashion and items easily now.",
         "page_title": "Wishlist",
         "empty_btn": "Browse Store Now",
         "remove_btn": "Remove from Wishlist",
@@ -110,8 +110,8 @@
         "total": "Total Amount",
         "proceed_checkout": "Proceed to Secure Checkout 🔒",
         "continue_shopping": "Continue Browsing Products",
-        "meta_title": "Shopping Cart | Rewaq Store",
-        "meta_description": "View and manage items added to your shopping cart on Rewaq Store. Proceed to checkout now for the best products.",
+        "meta_title": "Shopping Cart | Iwan Store",
+        "meta_description": "View and manage items added to your shopping cart on Iwan Store. Proceed to checkout now for the best products.",
         "added_products": "Added Products",
         "empty_desc": "You haven't added any products to your cart yet. Explore our wide collection and start shopping now.",
         "browse_shop": "Browse Products Shop",
@@ -144,7 +144,7 @@
         "cod": "Cash on Delivery (COD)",
         "chargily": "Online Payment EDAHABIA / CIB (Chargily Pay)",
         "confirm_order": "Confirm Order & Complete Purchase ⚡",
-        "meta_title": "Checkout | Rewaq Store - Secure Ordering",
+        "meta_title": "Checkout | Iwan Store - Secure Ordering",
         "shipping_info": "Shipping & Delivery Information",
         "name_placeholder": "Enter your full name",
         "phone_label": "Phone Number (Algeria)",
@@ -192,7 +192,7 @@
         "footer_links": "Important Links",
         "footer_support": "Order Support",
         "footer_protection": "Full data and order protection",
-        "footer_copyright": "© 2026 Rewaq Store. All rights reserved.",
+        "footer_copyright": "© 2026 Iwan Store. All rights reserved.",
         "select_wilaya_58": "-- Select your Wilaya (58 Wilayas) --",
         "price_prefix": "Price:",
         "wilaya_fallback": "Wilaya",
@@ -273,7 +273,7 @@
         "details": "Details",
         "add_to_cart": "Add to Cart",
         "order_now_offer": "Order Now with Discount",
-        "meta_title": "Product Details | Rewaq Store",
+        "meta_title": "Product Details | Iwan Store",
         "page_title": "Product Details",
         "main_image_alt": "Main Product",
         "color_label": "Color:",
@@ -324,7 +324,7 @@
         "lightbox_image_alt": "Product image full size"
     },
     "account": {
-        "title": "My Account | Rewaq Store",
+        "title": "My Account | Iwan Store",
         "profile": "Personal Profile",
         "orders": "Order History",
         "addresses": "Shipping Addresses",
@@ -411,11 +411,11 @@
     },
     "home": {
         "meta": {
-            "title": "Rewaq Store - Professional Multi-Category E-Commerce Store",
+            "title": "Iwan Store - Professional Multi-Category E-Commerce Store",
             "description": "Modern and complete Arabic & multi-language e-commerce script featuring cash on delivery, wishlist, and real-time tracking.",
-            "og_title": "Rewaq Store - Professional Multi-Category E-Commerce Store",
+            "og_title": "Iwan Store - Professional Multi-Category E-Commerce Store",
             "og_desc": "Shop the best and latest products at the best prices.",
-            "twitter_title": "Rewaq Store - Professional Multi-Category E-Commerce Store",
+            "twitter_title": "Iwan Store - Professional Multi-Category E-Commerce Store",
             "twitter_desc": "Shop the best and latest products at the best prices."
         },
         "trusted_badge": "🇩🇿 The trusted e-store in Algeria",
@@ -494,7 +494,7 @@
         "exclusive_offer": "Exclusive Offer"
     },
     "footer": {
-        "brand": "Rewaq",
+        "brand": "Iwan",
         "tagline": "Your trusted destination for online shopping in Algeria, high-quality products, fast shipping to 58 wilayas, and guaranteed cash on delivery.",
         "description": "Your premier e-commerce shopping destination in Algeria. Thousands of quality products with fast delivery across 58 wilayas and cash on delivery.",
         "badge_wilayas": "58 Wilayas",
@@ -519,7 +519,6 @@
         "data_protected": "Data encrypted and protected",
         "reliable_shopping": "100% reliable shopping experience",
         "important_links": "Important Links",
-        "rewaq_pro": "Get a store like this (Rewaq Store Pro)",
         "newsletter_success": "Thank you for subscribing to our newsletter! 🎉 You will receive our offers soon.",
         "newsletter_invalid": "Please enter a valid email address",
         "newsletter_error": "An error occurred while subscribing. Please try again later.",
@@ -593,8 +592,8 @@
         "delete_error": "Error deleting"
     },
     "shop": {
-        "meta_title": "Shop | Rewaq Store - Browse Products and Categories",
-        "meta_description": "Shop top products with Rewaq Store. Enjoy exclusive deals, guaranteed quality, and fast shipping to 58 provinces with cash on delivery.",
+        "meta_title": "Shop | Iwan Store - Browse Products and Categories",
+        "meta_description": "Shop top products with Iwan Store. Enjoy exclusive deals, guaranteed quality, and fast shipping to 58 provinces with cash on delivery.",
         "search_label": "Search products by name",
         "price_range_label": "Maximum price range",
         "sort_label": "Sort products by",
@@ -659,7 +658,7 @@
         "algiers_16": "16 - Algiers (Alger)"
     },
     "track": {
-        "meta_title": "Order Tracking | Rewaq Store - Track Your Shipment",
+        "meta_title": "Order Tracking | Iwan Store - Track Your Shipment",
         "page_title": "Track Order Status",
         "form_desc": "Enter your order number and phone number to check your shipment status.",
         "order_id_label": "Order Number (e.g. 1234 or DZ-2026-1234)",
@@ -685,7 +684,7 @@
         "footer_fast_delivery": "Fast delivery to 58 wilayas"
     },
     "conf": {
-        "meta_title": "Order Confirmation | Rewaq Store",
+        "meta_title": "Order Confirmation | Iwan Store",
         "success_title": "Order Confirmed Successfully!",
         "success_desc": "Thank you for shopping with us. We will process your order soon and our delivery agent will contact you.",
         "order_number": "Order Number:",
@@ -712,8 +711,8 @@
     "invoice": {
         "meta_title": "Order Invoice - E-Store",
         "store_tagline": "Reliable shopping service in Algeria",
-        "store_contact": "Phone: 0550000000 | Email: contact@rewaq.dz",
-        "title": "Invoice | Rewaq Store",
+        "store_contact": "Phone: 0550000000 | Email: contact@example.com",
+        "title": "Invoice | Iwan Store",
         "invoice_num": "Invoice Number:",
         "order_num": "Order Number:",
         "date": "Date:",
@@ -928,7 +927,7 @@
         "WISHLIST_CHECK_FAILED": "Failed to check wishlist status"
     },
     "terms": {
-        "meta_title": "Terms and Conditions | Rewaq Store",
+        "meta_title": "Terms and Conditions | Iwan Store",
         "meta_description": "Learn about the terms and conditions governing the use of our online store, orders, warranty, shipping, and delivery across Algeria.",
         "badge": "Legal & Regulatory Document",
         "page_title": "Terms and Conditions",
@@ -987,7 +986,7 @@
         "address_label": "Address:"
     },
     "privacy": {
-        "meta_title": "Privacy Policy | Rewaq Store",
+        "meta_title": "Privacy Policy | Iwan Store",
         "meta_description": "Learn how your personal data is collected, used, and protected in our store following the highest security and transparency standards.",
         "badge": "Data Protection & Privacy",
         "page_title": "Privacy Policy & Data Protection",
@@ -1051,8 +1050,8 @@
         "address_label": "Address:"
     },
     "track": {
-        "meta_title": "Track Order | Rewaq Store - Step by step parcel tracking",
-        "meta_description": "Track your order status and delivery updates in real-time by entering your order ID and phone number on Rewaq Algeria.",
+        "meta_title": "Track Order | Iwan Store - Step by step parcel tracking",
+        "meta_description": "Track your order status and delivery updates in real-time by entering your order ID and phone number on Iwan Algeria.",
         "page_title": "Track Your Order",
         "form_desc": "Enter your order ID and registered phone number to track your shipment status",
         "section_title": "Shipment Tracking Information",

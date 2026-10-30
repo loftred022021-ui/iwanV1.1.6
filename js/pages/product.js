@@ -301,7 +301,7 @@ function getThumbSrcset(imgUrl) {
             const dc = document.getElementById('description-content');
             if (dc) dc.innerHTML = `<p>${safeDescription}</p>`;
 
-            const storeName = window.I18n ? window.I18n.t('common.store_name', 'متجر رواق') : 'متجر رواق';
+            const storeName = window.I18n ? window.I18n.t('common.store_name', 'متجر إيوان') : 'متجر إيوان';
             document.title = `${locP.name} - ${storeName}`;
 
             const metaDesc = document.querySelector('meta[name="description"]');

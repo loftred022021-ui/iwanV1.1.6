@@ -5,10 +5,10 @@
 require('dotenv').config();
 
 const storeConfig = {
-    storeName: process.env.STORE_NAME || 'متجر رواق',
+    storeName: process.env.STORE_NAME || 'متجر إيوان',
     storeTagline: process.env.STORE_TAGLINE || 'متجرك الموثوق للتسوق في الجزائر',
     storePhone: process.env.STORE_PHONE || '0550 00 00 00',
-    storeEmail: process.env.STORE_EMAIL || 'contact@rewaq.dz',
+    storeEmail: process.env.STORE_EMAIL || 'contact@example.com',
     storeAddress: process.env.STORE_ADDRESS || 'الجزائر العاصمة، الجزائر',
     storeLogoUrl: process.env.STORE_LOGO_URL || '/images/logo.png',
     currencySymbol: process.env.CURRENCY_SYMBOL || 'دج',
@@ -21,7 +21,7 @@ const storeConfig = {
         port: Number(process.env.EMAIL_PORT) || 587,
         user: process.env.EMAIL_USER || '',
         pass: process.env.EMAIL_PASS || '',
-        from: process.env.EMAIL_FROM || `"${process.env.STORE_NAME || 'متجر رواق'}" <${process.env.STORE_EMAIL || 'contact@rewaq.dz'}>`
+        from: process.env.EMAIL_FROM || `"${process.env.STORE_NAME || 'متجر إيوان'}" <${process.env.STORE_EMAIL || 'contact@example.com'}>`
     },
     
     // Chargily Pay V2 Configuration

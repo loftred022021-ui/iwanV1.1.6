@@ -148,7 +148,7 @@
                 const order = await orderRes.json();
 
                 // Get store identity — API → localStorage cache → hardcoded fallback
-                let storeName = 'متجر رواق';
+                let storeName = 'متجر إيوان';
                 let storeTagline = 'خدمة التوصيل السريع لـ 58 ولاية';
                 if (settingsRes && settingsRes.ok) {
                     const s = await settingsRes.json();
@@ -521,7 +521,7 @@
             }
 
             const greeting = customerName ? `الأستاذ(ة) ${customerName}` : 'عزيزي العميل';
-            let sName = 'متجر رواق';
+            let sName = 'متجر إيوان';
             try {
                 const cached = localStorage.getItem('store_settings_cache');
                 if (cached) {

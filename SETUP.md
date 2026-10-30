@@ -24,8 +24,8 @@ cp .env.example .env
 | `PORT` | منفذ الخادم | `3000` |
 | `DB_HOST` | مضيف قاعدة البيانات | `127.0.0.1` أو `mysql` |
 | `DB_PORT` | منفذ MySQL | `3306` |
-| `DB_NAME` | اسم قاعدة البيانات | `rewaq_db` |
-| `DB_USER` | اسم المستخدم | `rewaq_user` |
+| `DB_NAME` | اسم قاعدة البيانات | `iwan_db` |
+| `DB_USER` | اسم المستخدم | `iwan_user` |
 | `DB_PASSWORD` | كلمة مرور قوية لقاعدة البيانات | *كلمة مرور فريدة ومعقدة* |
 | `JWT_SECRET` | مفتاح توثيق JWT (64 حرفاً عشوائياً) | *مفتاح سري مشفر* |
 | `COOKIE_SECRET` | مفتاح تشفير الجلسات والكوكيز | *مفتاح سري مشفر* |
@@ -37,7 +37,7 @@ cp .env.example .env
 | `CLOUDINARY_CLOUD_NAME` | اسم سحابة Cloudinary لتخزين الصور | `your-cloud-name` |
 | `CLOUDINARY_API_KEY` | المفتاح العام لـ Cloudinary | `your-api-key` |
 | `CLOUDINARY_API_SECRET` | المفتاح السري لـ Cloudinary | `your-api-secret` |
-| `BASE_URL` | النطاق الرسمي للإنتاج | `https://rewaq.dz` |
+| `BASE_URL` | النطاق الرسمي للإنتاج | `https://example.com` |
 
 > 🔑 **توليد مفاتيح سرية قوية**:
 > ```bash
@@ -50,7 +50,7 @@ cp .env.example .env
 
 1. قم بإنشاء قاعدة البيانات في MySQL 8:
 ```sql
-CREATE DATABASE rewaq_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE iwan_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 2. تشغيل الـ Migrations الآلية لإنشاء الجداول والبيانات الأولية:
@@ -90,7 +90,7 @@ npm ci --only=production
 
 # 2. تشغيل الخادم عبر PM2 للإدارة وإعادة التشغيل التلقائي
 npm install -g pm2
-pm2 start server.js --name "rewaq" --env production
+pm2 start server.js --name "iwan" --env production
 pm2 save
 ```
 
@@ -101,18 +101,18 @@ pm2 save
 ### 1. أخذ نسخة احتياطية كاملة (Backup with Schema, Data & Triggers):
 ```bash
 # استخراج نسخة احتياطية مضغوطة وآمنة
-mysqldump -h 127.0.0.1 -P 3306 -u rewaq_user -p --single-transaction --quick --routines --triggers rewaq_db > backup_rewaq_$(date +%Y%m%d_%H%M%S).sql
+mysqldump -h 127.0.0.1 -P 3306 -u iwan_user -p --single-transaction --quick --routines --triggers iwan_db > backup_iwan_$(date +%Y%m%d_%H%M%S).sql
 ```
 
 ### 2. استعادة النسخة الاحتياطية (Restore):
 ```bash
-mysql -h 127.0.0.1 -P 3306 -u rewaq_user -p rewaq_db < backup_file.sql
+mysql -h 127.0.0.1 -P 3306 -u iwan_user -p iwan_db < backup_file.sql
 ```
 
 ### 3. جدولة النسخ الاحتياطي التلقائي (Cron Job):
 ```bash
 # تشغيل النسخ الاحتياطي يومياً في الساعة 02:00 صباحاً
-0 2 * * * mysqldump -u rewaq_user -p'YOUR_PASSWORD' rewaq_db | gzip > /backups/rewaq_$(date +\%F).sql.gz
+0 2 * * * mysqldump -u iwan_user -p'YOUR_PASSWORD' iwan_db | gzip > /backups/iwan_$(date +\%F).sql.gz
 ```
 
 ---

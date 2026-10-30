@@ -1,5 +1,5 @@
 /**
- * Rewaq Admin Dashboard Centralized Architecture
+ * Iwan Admin Dashboard Centralized Architecture
  * Unifies Security Guards, Shared Utilities, UI Notifications & Modals
  */
 
@@ -39,7 +39,7 @@ const AdminAuth = {
         if (token) {
             headers['X-CSRF-Token'] = token;
         }
-        const demoToken = sessionStorage.getItem('rewaq_demo_token') || sessionStorage.getItem('token');
+        const demoToken = sessionStorage.getItem('iwan_demo_token') || sessionStorage.getItem('token');
         if (demoToken) {
             headers['Authorization'] = `Bearer ${demoToken}`;
         }
