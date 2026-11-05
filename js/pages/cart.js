@@ -231,8 +231,11 @@ function renderCart() {
   grid.innerHTML = cartItems.map((item, index) => {
     const itemKey = item.cartKey || (item.variant_id ? `${item.product_id || item.id}_v${item.variant_id}` : String(item.product_id || item.id));
     const prodId = item.product_id || item.id;
-    const safeName = window.escapeHtml ? window.escapeHtml(item.name) : item.name;
-    const safeCat = window.escapeHtml ? window.escapeHtml(item.category || (window.I18n ? window.I18n.t('categories.general', 'عام') : 'عام')) : (item.category || 'عام');
+    const locName = (window.ProductI18n ? window.ProductI18n.localize({ id: item.product_id || item.id, name: item.name }).name : item.name);
+    const safeName = window.escapeHtml ? window.escapeHtml(locName) : locName;
+    const rawCat = item.category || (window.I18n ? window.I18n.t('categories.general', 'عام') : 'عام');
+    const locCat = window.ProductI18n ? window.ProductI18n.category(rawCat) : rawCat;
+    const safeCat = window.escapeHtml ? window.escapeHtml(locCat) : locCat;
     const safeImg = window.escapeHtml ? window.escapeHtml(item.image_url || '/images/product-placeholder.jpg') : (item.image_url || '/images/product-placeholder.jpg');
     const priceNum = Number(item.price) || 0;
     const qtyNum = Number(item.quantity) || 1;
@@ -247,7 +250,7 @@ function renderCart() {
       </a>
       <div class="item-details">
         <a href="product.html?id=${prodId}" class="item-title-link">
-          <h3>${safeName}</h3>
+          <h3 dir="auto">${safeName}</h3>
         </a>
         <span class="item-category-tag">${safeCat}</span>
       </div>

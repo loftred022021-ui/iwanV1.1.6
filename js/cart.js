@@ -151,7 +151,8 @@ function updateCartUI() {
 }
 
 function createCartItemHTML(item) {
-    const safeName = window.escapeHtml ? window.escapeHtml(item.name) : item.name;
+    const locName = (window.ProductI18n ? window.ProductI18n.localize({ id: item.product_id || item.id, name: item.name }).name : item.name);
+    const safeName = window.escapeHtml ? window.escapeHtml(locName) : locName;
     const safeImg = window.escapeHtml ? window.escapeHtml(item.image || '/images/product-placeholder.jpg') : (item.image || '/images/product-placeholder.jpg');
     const currency = window.I18n ? window.I18n.t('common.currency', 'دج') : 'دج';
     const priceNum = Number(item.price) || 0;
@@ -161,7 +162,7 @@ function createCartItemHTML(item) {
         <div class="cart-item" data-id="${item.id}">
             <div class="item-image"><img src="${safeImg}" alt="${safeName}" width="85" height="85" loading="lazy"></div>
             <div class="item-details">
-                <h3>${safeName}</h3>
+                <h3 dir="auto">${safeName}</h3>
             </div>
             <div class="item-quantity">
                 <button class="quantity-btn decrease" data-id="${item.id}">-</button>

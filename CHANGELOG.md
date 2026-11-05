@@ -2,6 +2,16 @@
 
 All notable changes to the Iwan e-commerce platform are documented in this file.
 
+## [1.1.4] - 2026-11-02
+
+### Fixes (Picalica review round 2)
+- **Text direction (French / English)**: the footer no longer keeps a right-to-left alignment; hard-coded `text-align: right` rules now follow the page direction, RTL-first margins/offsets use logical properties, directional icons (chevrons/arrows) flip in LTR, and phone inputs align with the page direction.
+- **Announcement bar**: the store setting used to replace the whole bar (removing its container, icon and tracking link). Only the message text is updated now, and the default message is translated in French and English.
+- **Shop filters**: redesigned the filter header (title on one line, clear "reset" pill button, close button only on mobile; it was wrongly visible on desktop).
+- **Responsive**: featured-product categories and product tabs wrap instead of hiding behind an invisible horizontal scroller (not all categories were reachable on small and medium screens); featured products use 3 comfortable columns between 700px and 1199px (6 cards, no orphan row) and 4 columns from 1200px.
+- **Localization**: product names, descriptions and category labels of the demo catalogue are translated on all cards (home, shop, wishlist, cart, checkout, similar products) through the shared `ProductI18n` module; product names use `dir="auto"` so owner-written Arabic text aligns correctly on LTR pages; fixed a bug that left stray Arabic letters in translated colour options (e.g. "Blanc ml ...").
+- Added regression tests for text direction, wrapping tabs and the filter close button.
+
 ## [1.1.3] - 2026-10-30
 
 ### Changed

@@ -458,8 +458,10 @@ try {
       const buildShopProductCard = (product, index = 0) => {
         const isFav = wishlistIds.includes(product.id);
         const stockNum = Number(product.stock) || 0;
-        const safeName = window.escapeHtml ? window.escapeHtml(product.name) : product.name;
-        const safeCat = window.escapeHtml ? window.escapeHtml(product.category || product.category_name || '') : (product.category || product.category_name || '');
+        const locName = window.ProductI18n ? window.ProductI18n.localize(product).name : product.name;
+        const locCat = window.ProductI18n ? window.ProductI18n.category(product.category || product.category_name || '') : (product.category || product.category_name || '');
+        const safeName = window.escapeHtml ? window.escapeHtml(locName) : locName;
+        const safeCat = window.escapeHtml ? window.escapeHtml(locCat) : locCat;
         const hasDiscount = product.old_price && Number(product.old_price) > Number(product.price);
         const discountPct = hasDiscount ? Math.round((1 - Number(product.price) / Number(product.old_price)) * 100) : null;
         const imgUrl = transformProductImage(product.image_url);
@@ -490,8 +492,8 @@ try {
             </a>
           </div>
           <div class="product-info">
-            ${safeCat ? `<span class="product-category">${safeCat}</span>` : ''}
-            <h3 class="product-name">
+            ${safeCat ? `<span class="product-category" dir="auto">${safeCat}</span>` : ''}
+            <h3 class="product-name" dir="auto">
               <a href="product.html?id=${product.id}" title="${safeName}">${safeName}</a>
             </h3>
             <div class="product-rating" aria-label="${rating} / 5">

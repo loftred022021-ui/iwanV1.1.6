@@ -731,7 +731,7 @@ body.dark-mode .search-bar input {
     padding: 6px 0 !important;
     display: none;
     z-index: 9999 !important;
-    text-align: right !important;
+    text-align: start !important;
     overflow: hidden !important;
 }
 
@@ -2273,7 +2273,7 @@ html[dir="rtl"] footer {
     grid-template-columns: 1.4fr 1fr 1.2fr 1.2fr;
     gap: 32px;
     margin-bottom: 36px;
-    text-align: right;
+    text-align: start;
 }
 
 @media (max-width: 992px) {
@@ -2291,7 +2291,7 @@ html[dir="rtl"] footer {
 }
 
 .footer-col {
-    text-align: right;
+    text-align: start;
 }
 
 .footer-col h3 {
@@ -2301,7 +2301,7 @@ html[dir="rtl"] footer {
     position: relative;
     padding-bottom: 12px;
     color: #ffffff;
-    text-align: right;
+    text-align: start;
 }
 
 .footer-col h3:after {
@@ -2331,7 +2331,7 @@ html[dir="ltr"] .footer-col h3:after,
     font-size: 0.92rem;
     line-height: 1.7;
     margin-bottom: 15px;
-    text-align: right;
+    text-align: start;
 }
 
 .footer-col ul {
@@ -2348,7 +2348,7 @@ html[dir="ltr"] .footer-col h3:after,
     align-items: center;
     gap: 12px;
     margin-bottom: 0;
-    text-align: right;
+    text-align: start;
     justify-content: flex-start;
     color: #cbd5e1;
 }
@@ -2470,7 +2470,7 @@ html[dir="ltr"] .footer-col ul li a:hover i,
 }
 
 .sort-options label {
-    margin-right: 10px;
+    margin-inline-start: 10px;
 }
 
 .sort-options select {
@@ -2575,12 +2575,12 @@ html[dir="ltr"] .footer-col ul li a:hover i,
 
 .product-rating i {
     color: #f39c12;
-    margin-right: 5px;
+    margin-inline-start: 5px;
 }
 
 .product-rating span {
     color: var(--light-text);
-    margin-right: 10px;
+    margin-inline-start: 10px;
 }
 
 .product-price {
@@ -2676,7 +2676,7 @@ html[dir="ltr"] .footer-col ul li a:hover i,
     align-items: center;
     border: 1px solid #ddd;
     border-radius: var(--border-radius);
-    margin-right: 15px;
+    margin-inline-start: 15px;
 }
 
 .quantity-btn {
@@ -2726,7 +2726,7 @@ html[dir="ltr"] .footer-col ul li a:hover i,
     background-color: var(--card-bg, #ffffff);
     border: 1px solid #ddd;
     border-radius: var(--border-radius);
-    margin-left: 10px;
+    margin-inline-end: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2889,7 +2889,7 @@ body.dark-mode .review-content p {
 }
 
 .rating-input span {
-    margin-right: 10px;
+    margin-inline-start: 10px;
 }
 
 .stars {
@@ -2898,7 +2898,7 @@ body.dark-mode .review-content p {
 
 .stars i {
     color: #ddd;
-    margin-right: 5px;
+    margin-inline-start: 5px;
     cursor: pointer;
     transition: var(--transition);
 }
@@ -3549,7 +3549,7 @@ body.dark-mode .review-content p {
 
 .bank-detail .label {
     font-weight: bold;
-    margin-right: 10px;
+    margin-inline-start: 10px;
     color: var(--light-text);
 }
 
@@ -3593,7 +3593,7 @@ body.dark-mode .review-content p {
 
 .order-details {
     margin-bottom: 40px;
-    text-align: right;
+    text-align: start;
 }
 
 .order-details h3 {
@@ -3607,7 +3607,7 @@ body.dark-mode .review-content p {
     content: "";
     position: absolute;
     bottom: 0;
-    right: 0;
+    inset-inline-start: 0;
     width: 50px;
     height: 2px;
     background-color: var(--primary-solid);
@@ -3787,7 +3787,7 @@ body.dark-mode .review-content p {
 }
 
 .action-buttons .btn i {
-    margin-left: 8px;
+    margin-inline-end: 8px;
 }
 
 .contact-support {
@@ -3828,7 +3828,7 @@ body.dark-mode .review-content p {
 }
 
 .contact-method i {
-    margin-left: 10px;
+    margin-inline-end: 10px;
     color: var(--primary-color);
 }
 
@@ -3922,7 +3922,7 @@ body.dark-mode .review-content p {
     content: "";
     position: absolute;
     bottom: 0;
-    right: 0;
+    inset-inline-start: 0;
     width: 50px;
     height: 2px;
     background-color: var(--primary-solid);
@@ -3938,7 +3938,7 @@ body.dark-mode .review-content p {
 .products-table th {
     background-color: #f9f9f9;
     padding: 12px;
-    text-align: right;
+    text-align: start;
     font-weight: bold;
     border-bottom: 2px solid #ddd;
 }
@@ -4036,7 +4036,7 @@ body.dark-mode .review-content p {
 .orders-table th {
     background-color: #f9f9f9;
     padding: 12px;
-    text-align: right;
+    text-align: start;
     font-weight: bold;
     border-bottom: 2px solid #ddd;
 }
@@ -4181,12 +4181,12 @@ body.dark-mode .review-content p {
     }
 
     .dashboard-card {
-        text-align: left;
+        text-align: start;
     }
 
     .dashboard-card i {
         margin-bottom: 0;
-        margin-right: 15px;
+        margin-inline-start: 15px;
     }
 
     .products-table,
@@ -4383,7 +4383,7 @@ body.dark-mode .skeleton {
     border-radius: 10px;
     background: var(--card-bg, #ffffff);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
-    border-right: 5px solid #2ecc71;
+    border-inline-start: 5px solid #2ecc71;
     color: #1e293b;
     font-family: inherit;
     font-size: 0.95rem;
@@ -4405,7 +4405,7 @@ body.dark-mode .skeleton {
 }
 
 .toast-item.toast-success {
-    border-right-color: #2ecc71;
+    border-inline-start-color: #2ecc71;
 }
 
 .toast-item.toast-success .toast-icon {
@@ -4413,7 +4413,7 @@ body.dark-mode .skeleton {
 }
 
 .toast-item.toast-error {
-    border-right-color: #e74c3c;
+    border-inline-start-color: #e74c3c;
 }
 
 .toast-item.toast-error .toast-icon {
@@ -4421,7 +4421,7 @@ body.dark-mode .skeleton {
 }
 
 .toast-item.toast-warning {
-    border-right-color: #f39c12;
+    border-inline-start-color: #f39c12;
 }
 
 .toast-item.toast-warning .toast-icon {
@@ -4429,7 +4429,7 @@ body.dark-mode .skeleton {
 }
 
 .toast-item.toast-info {
-    border-right-color: #3498db;
+    border-inline-start-color: #3498db;
 }
 
 .toast-item.toast-info .toast-icon {
@@ -4538,7 +4538,7 @@ body.dark-mode .skeleton {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    margin-left: 15px;
+    margin-inline-end: 15px;
     transition: opacity 0.3s ease, visibility 0.3s ease;
     outline: none;
 }
@@ -5859,9 +5859,17 @@ body.dark-mode .theme-toggle-btn {
 
 /* Fix phone number input alignment */
 input[type="tel"] {
-    text-align: right;
+    text-align: start;
     direction: ltr;
 }
+html[dir="rtl"] input[type="tel"] {
+    text-align: right;
+}
+
+html[dir="ltr"] input[type="tel"] {
+    text-align: left;
+}
+
 
 /* ==========================================================================
    📱 شاشات التابلت والهواتف (Mobile & Tablet Responsiveness Overhaul)
@@ -6812,7 +6820,7 @@ input[type="tel"] {
 
     .reset-filters-btn {
         min-height: 44px;
-        padding: 10px 8px;
+        padding: 8px 18px;
         display: inline-flex;
         align-items: center;
     }
@@ -8071,12 +8079,30 @@ input[type="checkbox"]:checked {
 }
 
 .sidebar-header {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "title close"
+        "reset reset";
     align-items: center;
-    padding-bottom: 15px;
+    gap: 10px 12px;
+    padding-bottom: 16px;
     margin-bottom: 20px;
     border-bottom: 2px solid var(--border-color, #f1f5f9);
+}
+
+.sidebar-header .sidebar-title {
+    grid-area: title;
+    min-width: 0;
+}
+
+.sidebar-header .filters-close-btn {
+    grid-area: close;
+}
+
+.sidebar-header .reset-filters-btn {
+    grid-area: reset;
+    justify-self: start;
 }
 
 .sidebar-header h2,
@@ -8091,21 +8117,31 @@ input[type="checkbox"]:checked {
 }
 
 .reset-filters-btn {
-    background: none;
-    border: none;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 999px;
     color: var(--danger-color);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
-    transition: opacity 0.2s;
-    min-height: 44px;
+    transition: background-color 0.2s, border-color 0.2s;
+    min-height: 40px;
+    padding: 6px 16px;
+    gap: 8px;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    white-space: nowrap;
 }
 
 .reset-filters-btn:hover {
-    opacity: 0.8;
-    text-decoration: underline;
+    background: rgba(239, 68, 68, 0.15);
+    border-color: var(--danger-color);
+}
+
+.reset-filters-btn:focus-visible {
+    outline: 2px solid var(--danger-color);
+    outline-offset: 2px;
 }
 
 .filter-group {
@@ -8405,7 +8441,6 @@ input[type="checkbox"]:checked {
     cursor: pointer;
     background: var(--light-color, #f1f5f9);
     color: var(--text-color, #334155);
-    display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: 0 0 44px;
@@ -9868,7 +9903,7 @@ body.dark-mode .empty-cart-box .empty-state-icon i {
     color: var(--text-color, #1e293b);
     font-size: 0.98rem;
     font-weight: 500;
-    text-align: right;
+    text-align: start;
     cursor: pointer;
     transition: var(--transition);
 }
@@ -11067,8 +11102,8 @@ body.dark-mode .order-items-table .product-cell span {
     max-width: 75%;
     position: absolute;
     top: 23px;
-    right: 12.5%;
-    left: auto;
+    inset-inline-start: 12.5%;
+    inset-inline-end: auto;
     height: 4px;
     background: var(--success-color);
     z-index: 2;
@@ -12016,7 +12051,7 @@ body.dark-mode .product-card .product-image-container {
     background: var(--card-bg, #ffffff);
     overflow: hidden;
     height: 48px;
-    margin-right: 0 !important;
+    margin-inline-start: 0 !important;
 }
 
 .product-actions .quantity-btn {
@@ -12082,7 +12117,7 @@ body.dark-mode .product-card .product-image-container {
     justify-content: center;
     cursor: pointer;
     font-size: 1.15rem;
-    margin-left: 0 !important;
+    margin-inline-end: 0 !important;
     transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
@@ -12832,4 +12867,63 @@ body.dark-mode .checkbox-group input[type="checkbox"]:not(:checked) {
     display: inline-block;
     padding-block: 8px;
     margin-block: -8px;
+}
+
+
+/* ==========================================================================
+   LTR support (French / English): footer, directional icons
+   ========================================================================== */
+html[dir="ltr"] footer {
+    text-align: left;
+    direction: ltr;
+}
+
+html[dir="ltr"] :is(.fa-chevron-left, .fa-chevron-right, .fa-arrow-left, .fa-arrow-right, .fa-angle-left, .fa-angle-right,
+                    .fa-long-arrow-alt-left, .fa-long-arrow-alt-right, .fa-caret-left, .fa-caret-right) {
+    display: inline-block;
+    transform: scaleX(-1);
+}
+
+/* ==========================================================================
+   Responsive: never hide categories / tabs behind an invisible scroller
+   ========================================================================== */
+.category-pills-wrap {
+    flex-wrap: wrap;
+    overflow: visible;
+    padding: 8px 0;
+}
+
+.category-pills-wrap .category-pill {
+    flex: 0 1 auto;
+    max-width: 100%;
+}
+
+.product-tabs .tabs-header {
+    flex-wrap: wrap;
+    overflow: visible;
+}
+
+.product-tabs .tab-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    white-space: normal;
+}
+
+@media (max-width: 576px) {
+    .product-tabs .tab-btn {
+        padding: 8px 12px;
+        font-size: 0.88rem;
+    }
+}
+
+/* Home featured products on medium screens (700-1199px): 3 comfortable columns.
+   Only 6 of the 8 cards are shown in this range so the grid never ends with an orphan row. */
+@media (min-width: 700px) and (max-width: 1199px) {
+    #featured-products.products-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    #featured-products.products-grid > :nth-child(n + 7) {
+        display: none !important;
+    }
 }

@@ -119,8 +119,10 @@ function getProductSrcset(imgUrl) {
 
                 const buildProductCardHtml = (p, wishlistIds, isOffer = false, index = 0) => {
                     const isFav = wishlistIds.includes(p.id);
-                    const safeName = window.escapeHtml ? window.escapeHtml(p.name) : p.name;
-                    const safeCat = window.escapeHtml ? window.escapeHtml(p.category || p.category_name || '') : (p.category || p.category_name || '');
+                    const locName = window.ProductI18n ? window.ProductI18n.localize(p).name : p.name;
+                    const locCat = window.ProductI18n ? window.ProductI18n.category(p.category || p.category_name || '') : (p.category || p.category_name || '');
+                    const safeName = window.escapeHtml ? window.escapeHtml(locName) : locName;
+                    const safeCat = window.escapeHtml ? window.escapeHtml(locCat) : locCat;
                     const hasDiscount = p.old_price && Number(p.old_price) > Number(p.price);
                     const discountPct = hasDiscount ? Math.round((1 - Number(p.price) / Number(p.old_price)) * 100) : null;
                     const cardClass = isOffer ? 'product-card offer-card' : 'product-card';
@@ -164,8 +166,8 @@ function getProductSrcset(imgUrl) {
                             </a>
                         </div>
                         <div class="product-info">
-                            ${safeCat ? `<span class="product-category">${safeCat}</span>` : ''}
-                            <h3 class="product-name">
+                            ${safeCat ? `<span class="product-category" dir="auto">${safeCat}</span>` : ''}
+                            <h3 class="product-name" dir="auto">
                                 <a href="product.html?id=${p.id}" title="${safeName}">${safeName}</a>
                             </h3>
                             <div class="product-rating" aria-label="${rating} / 5">

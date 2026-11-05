@@ -78,103 +78,11 @@ function getThumbSrcset(imgUrl) {
     return '';
 }
 
-        const demoProductTranslations = {
-            1: {
-                fr: {
-                    name: "Chemise homme décontractée en lin haut de gamme",
-                    description: "Chemise d'été élégante pour homme, confectionnée en lin 100% naturel de haute qualité. Coupe confortable idéale pour le travail, les sorties et les occasions spéciales, avec une excellente aération et des boutons résistants."
-                },
-                en: {
-                    name: "Men's Casual Premium Linen Shirt",
-                    description: "Elegant summer men's shirt made of 100% natural high-quality linen. Comfortable fit suitable for everyday wear, work, and events, featuring excellent breathability and durable buttons."
-                }
-            },
-            2: {
-                fr: {
-                    name: "Robe d'été élégante au design moderne et fluide",
-                    description: "Robe midi pour femme avec de délicats motifs floraux et un tissu en mousseline doux et léger. Dotée d'une ceinture élégante et d'une coupe attrayante offrant un confort absolu pour toutes vos occasions."
-                },
-                en: {
-                    name: "Elegant Summer Floral Midi Dress",
-                    description: "Women's midi dress with delicate floral prints in soft, lightweight chiffon fabric. Features an elegant waist belt and flattering cut for absolute comfort and a radiant look on any occasion."
-                }
-            },
-            3: {
-                fr: {
-                    name: "Chaussures de sport confortables pour la course et la marche",
-                    description: "Sneakers légères dotées de la technologie d'amorti à coussin d'air et d'un tissu en maille respirant, spécialement conçues pour un confort quotidien optimal et de longues séances de marche."
-                },
-                en: {
-                    name: "Comfortable Running & Walking Sneakers",
-                    description: "Lightweight sneakers featuring shock-absorbing air cushion technology and breathable mesh fabric, designed for daily comfort and long athletic sessions."
-                }
-            },
-            4: {
-                fr: {
-                    name: "Montre pour homme classique avec bracelet en cuir véritable",
-                    description: "Montre chronographe mécanique de luxe avec boîtier en acier inoxydable poli, cadran bleu marine royal, bracelet en cuir véritable, verre saphir inrayable et étanchéité."
-                },
-                en: {
-                    name: "Men's Classic Chronograph Leather Watch",
-                    description: "Luxury mechanical chronograph watch with polished stainless steel case, royal navy blue dial, genuine leather strap, scratch-resistant sapphire crystal, and water resistance."
-                }
-            },
-            5: {
-                fr: {
-                    name: "Parfum de luxe aux notes d'Oud et d'Ambre 100ml",
-                    description: "Parfum oriental d'exception en concentration Eau de Parfum longue tenue (+24h). Une formule unique associant bois d'oud noble, ambre royal et touches délicates de vanille veloutée."
-                },
-                en: {
-                    name: "Luxury Oud & Amber Royal Perfume 100ml",
-                    description: "Premium oriental Eau de Parfum with lasting power over 24 hours. A unique blend of aged oud wood, royal amber, and soft velvety vanilla accents."
-                }
-            },
-            6: {
-                fr: {
-                    name: "Batterie de cuisine en granit antiadhésif (4 pièces)",
-                    description: "Ensemble d'ustensiles de cuisine turcs haut de gamme avec revêtement en granit sain antiadhésif et inrayable (sans PFOA), poignées isolantes et couvercles en verre à vapeur."
-                },
-                en: {
-                    name: "Non-Stick Granite Cookware Set (4 Pieces)",
-                    description: "Premium Turkish granite cookware set with scratch-resistant, PFOA-free non-stick coating, heat-insulated handles, and tempered steam-vented glass lids."
-                }
-            },
-            100: {
-                fr: {
-                    name: "Ordinateur portable haute performance pour professionnels et développeurs",
-                    description: "Ordinateur portable ultra-rapide avec processeur puissant, écran antireflet haute définition, autonomie longue durée et châssis fin et élégant, idéal pour le travail et la programmation."
-                },
-                en: {
-                    name: "High-Performance Business & Coding Laptop",
-                    description: "Ultra-fast laptop featuring a powerful processor, anti-glare high-resolution display, extended battery life, and sleek lightweight chassis perfect for office work, coding, and study."
-                }
-            },
-            101: {
-                fr: {
-                    name: "Appareil photo numérique professionnel 4K pour photographie",
-                    description: "Appareil photo numérique professionnel avec capteur avancé et objectif haute résolution, enregistrement vidéo 4K, autofocus ultra-rapide et écran orientable pour la création de contenu."
-                },
-                en: {
-                    name: "Professional 4K Digital Camera for Photography",
-                    description: "Professional digital camera equipped with advanced sensor, high-resolution lens, 4K video recording, ultra-fast autofocus, and articulating screen for superior content creation."
-                }
-            }
-        };
-
         function getLocalizedProduct(prod, lang) {
             if (!prod) return { name: '', description: '' };
-            const currentLang = lang || (window.I18n ? window.I18n.currentLang : 'ar');
-            if (currentLang === 'ar') {
-                return {
-                    name: prod.name || '',
-                    description: prod.description || ''
-                };
-            }
-            const trans = demoProductTranslations[Number(prod.id)]?.[currentLang];
-            return {
-                name: (trans && trans.name) ? trans.name : (prod.name || ''),
-                description: (trans && trans.description) ? trans.description : (prod.description || '')
-            };
+            // Shared localization (demo product names/descriptions) lives in i18n.js -> window.ProductI18n
+            if (window.ProductI18n) return window.ProductI18n.localize(prod, lang);
+            return { name: prod.name || '', description: prod.description || '' };
         }
 
         function formatVariantName(rawName, lang) {
@@ -251,14 +159,15 @@ function getThumbSrcset(imgUrl) {
             text = text.replace(/الحجم\s*:\s*/gi, `${volumeLabel}: `)
                        .replace(/حجم\s*:\s*/gi, `${volumeLabel}: `);
 
-            text = text.replace(/مل/g, 'ml');
-
+            // Colours first (so compound names such as "white royal" are matched), then the volume unit after digits only
             const dict = colorMap[currentLang] || colorMap.fr;
             for (const [arColor, translatedColor] of Object.entries(dict)) {
                 if (text.includes(arColor)) {
                     text = text.replace(new RegExp(arColor, 'g'), translatedColor);
                 }
             }
+
+            text = text.replace(/(\d)\s*مل/g, '$1 ml');
 
             return text;
         }
@@ -972,7 +881,8 @@ function getThumbSrcset(imgUrl) {
                     const locP = getLocalizedProduct(p);
                     const safeName = window.escapeHtml ? window.escapeHtml(locP.name) : locP.name;
                     const simCatRaw = (locP.category && locP.category !== 'عام') ? locP.category : (p.category_name || category || '');
-                    const safeCat = window.escapeHtml ? window.escapeHtml(simCatRaw) : simCatRaw;
+                    const simCatLoc = window.ProductI18n ? window.ProductI18n.category(simCatRaw) : simCatRaw;
+                    const safeCat = window.escapeHtml ? window.escapeHtml(simCatLoc) : simCatLoc;
                     const hasDiscount = p.old_price && Number(p.old_price) > Number(p.price);
                     const discountPct = hasDiscount ? Math.round((1 - Number(p.price) / Number(p.old_price)) * 100) : null;
                     const stockNum = Number(p.stock) || 0;
@@ -995,8 +905,8 @@ function getThumbSrcset(imgUrl) {
                             </a>
                         </div>
                         <div class="product-info">
-                            ${safeCat ? `<span class="product-category">${safeCat}</span>` : ''}
-                            <h3 class="product-name"><a href="product.html?id=${p.id}" title="${safeName}">${safeName}</a></h3>
+                            ${safeCat ? `<span class="product-category" dir="auto">${safeCat}</span>` : ''}
+                            <h3 class="product-name" dir="auto"><a href="product.html?id=${p.id}" title="${safeName}">${safeName}</a></h3>
                             <div class="product-rating" aria-label="${rating} / 5">
                                 <div class="rating-stars">${starsHtml}</div>
                                 <span class="rating-count">(${rating.toFixed(1)})</span>

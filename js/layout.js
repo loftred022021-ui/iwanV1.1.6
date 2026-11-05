@@ -39,7 +39,7 @@
       <div class="container top-announcement-container">
         <div class="announcement-text">
           <i class="fas fa-truck-fast"></i>
-          <span data-i18n="home.trusted_badge">🇩🇿 توصيل سريع وموثوق لـ 58 ولاية مع إمكانية الدفع عند الاستلام</span>
+          <span data-i18n="home.announcement_bar">توصيل سريع متوفر لـ 58 ولاية والدفع عند الاستلام!</span>
           ${isDemoMode() ? `<span class="demo-mode-badge" style="display:inline-flex;align-items:center;gap:4px;background:rgba(234,179,8,0.18);color:#ca8a04;border:1px solid rgba(202,138,4,0.3);padding:2px 8px;border-radius:12px;font-size:0.75rem;font-weight:700;margin-inline-start:10px;"><i class="fas fa-flask"></i> <span data-i18n="common.demo_badge">نسخة تجريبية</span></span>` : ''}
         </div>
         <div class="top-bar-actions">

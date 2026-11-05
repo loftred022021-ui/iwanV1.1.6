@@ -56,3 +56,4 @@ require('./security.test.js');
 require('./session_ttl.test.js');
 require('./terms_privacy.test.js');
 require('./image_pipeline.test.js');
+require('./rtl_ltr_responsive.test.js');

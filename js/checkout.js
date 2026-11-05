@@ -189,7 +189,8 @@ function renderReviewItems() {
     try { cart = JSON.parse(localStorage.getItem('cart') || '[]'); } catch (e) {}
 
     container.innerHTML = cart.map((item, index) => {
-        const safeName = window.escapeHtml ? window.escapeHtml(item.name) : item.name;
+        const locName = (window.ProductI18n ? window.ProductI18n.localize({ id: item.product_id || item.id, name: item.name }).name : item.name);
+        const safeName = window.escapeHtml ? window.escapeHtml(locName) : locName;
         const safeImg = window.escapeHtml ? window.escapeHtml(item.image || item.image_url || '/images/product-placeholder.jpg') : (item.image || item.image_url || '/images/product-placeholder.jpg');
         return `
         <div class="order-item" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-color);">

@@ -790,7 +790,20 @@ function applyGlobalStoreSettings(settings) {
   // 3. Update Announcement Bar if present
   const announcementEl = document.querySelector('.top-announcement-bar') || document.getElementById('announcement-bar');
   if (announcementEl && settings.announcement_bar_text) {
-    announcementEl.textContent = settings.announcement_bar_text;
+    const customText = String(settings.announcement_bar_text).trim();
+    const textEl = announcementEl.querySelector('.announcement-text [data-i18n]');
+    // The store's default Arabic message is shown through the active language's translation;
+    // a message customised by the owner is shown as written. Only the text node is updated,
+    // so the bar keeps its container, icon, demo badge and tracking link.
+    const isDefaultMessage = /58/.test(customText) && customText.includes('\u062a\u0648\u0635\u064a\u0644') && customText.includes('\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645');
+    if (textEl) {
+      if (!isDefaultMessage) {
+        textEl.removeAttribute('data-i18n');
+        textEl.textContent = customText;
+      }
+    } else {
+      announcementEl.textContent = customText;
+    }
   }
 
   // 4. Update Footer Contact Info & Social Links

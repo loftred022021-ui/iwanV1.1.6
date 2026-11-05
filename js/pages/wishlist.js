@@ -87,8 +87,10 @@ async function renderWishlist() {
         <div class="wishlist-grid">
             ${wishlistProducts.map((p, index) => {
                 const isOutOfStock = Number(p.stock) === 0;
-                const safeName = window.escapeHtml ? window.escapeHtml(p.name) : p.name;
-                const safeCat = window.escapeHtml ? window.escapeHtml(p.category || generalCat) : (p.category || generalCat);
+                const locName = window.ProductI18n ? window.ProductI18n.localize(p).name : p.name;
+                const locCat = window.ProductI18n ? window.ProductI18n.category(p.category || generalCat) : (p.category || generalCat);
+                const safeName = window.escapeHtml ? window.escapeHtml(locName) : locName;
+                const safeCat = window.escapeHtml ? window.escapeHtml(locCat) : locCat;
                 const optimizedImg = transformProductImage(p.image_url || p.image, 200);
                 const srcset = getWishlistSrcset(p.image_url || p.image);
                 return `
@@ -100,9 +102,9 @@ async function renderWishlist() {
                             </button>
                         </div>
                         <div class="card-body">
-                            <span class="card-category">${safeCat}</span>
+                            <span class="card-category" dir="auto">${safeCat}</span>
                             <a href="product.html?id=${p.id}" style="text-decoration: none;">
-                                <h3 class="card-title">${safeName}</h3>
+                                <h3 class="card-title" dir="auto">${safeName}</h3>
                             </a>
                             <div class="card-price">${Number(p.price).toLocaleString()} <span data-i18n="common.currency">${currencyText}</span></div>
                             <div class="card-actions">

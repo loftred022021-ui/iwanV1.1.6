@@ -304,3 +304,150 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 });
+
+
+/**
+ * ProductI18n - shared localization helpers for demo catalogue data.
+ * Product names/descriptions of the demo catalogue and the category labels are translated here,
+ * so cards on the home page, shop, wishlist and cart match the language selected by the visitor.
+ * Products added by the store owner (not in the table) keep their original text.
+ */
+window.ProductI18n = (function () {
+    const translations = {
+        1: {
+            fr: {
+                name: "Chemise homme décontractée en lin haut de gamme",
+                description: "Chemise d'été élégante pour homme, confectionnée en lin 100% naturel de haute qualité. Coupe confortable idéale pour le travail, les sorties et les occasions spéciales, avec une excellente aération et des boutons résistants."
+            },
+            en: {
+                name: "Men's Casual Premium Linen Shirt",
+                description: "Elegant summer men's shirt made of 100% natural high-quality linen. Comfortable fit suitable for everyday wear, work, and events, featuring excellent breathability and durable buttons."
+            }
+        },
+        2: {
+            fr: {
+                name: "Robe d'été élégante au design moderne et fluide",
+                description: "Robe midi pour femme avec de délicats motifs floraux et un tissu en mousseline doux et léger. Dotée d'une ceinture élégante et d'une coupe attrayante offrant un confort absolu pour toutes vos occasions."
+            },
+            en: {
+                name: "Elegant Summer Floral Midi Dress",
+                description: "Women's midi dress with delicate floral prints in soft, lightweight chiffon fabric. Features an elegant waist belt and flattering cut for absolute comfort and a radiant look on any occasion."
+            }
+        },
+        3: {
+            fr: {
+                name: "Chaussures de sport confortables pour la course et la marche",
+                description: "Sneakers légères dotées de la technologie d'amorti à coussin d'air et d'un tissu en maille respirant, spécialement conçues pour un confort quotidien optimal et de longues séances de marche."
+            },
+            en: {
+                name: "Comfortable Running & Walking Sneakers",
+                description: "Lightweight sneakers featuring shock-absorbing air cushion technology and breathable mesh fabric, designed for daily comfort and long athletic sessions."
+            }
+        },
+        4: {
+            fr: {
+                name: "Montre pour homme classique avec bracelet en cuir véritable",
+                description: "Montre chronographe mécanique de luxe avec boîtier en acier inoxydable poli, cadran bleu marine royal, bracelet en cuir véritable, verre saphir inrayable et étanchéité."
+            },
+            en: {
+                name: "Men's Classic Chronograph Leather Watch",
+                description: "Luxury mechanical chronograph watch with polished stainless steel case, royal navy blue dial, genuine leather strap, scratch-resistant sapphire crystal, and water resistance."
+            }
+        },
+        5: {
+            fr: {
+                name: "Parfum de luxe aux notes d'Oud et d'Ambre 100ml",
+                description: "Parfum oriental d'exception en concentration Eau de Parfum longue tenue (+24h). Une formule unique associant bois d'oud noble, ambre royal et touches délicates de vanille veloutée."
+            },
+            en: {
+                name: "Luxury Oud & Amber Royal Perfume 100ml",
+                description: "Premium oriental Eau de Parfum with lasting power over 24 hours. A unique blend of aged oud wood, royal amber, and soft velvety vanilla accents."
+            }
+        },
+        6: {
+            fr: {
+                name: "Batterie de cuisine en granit antiadhésif (4 pièces)",
+                description: "Ensemble d'ustensiles de cuisine turcs haut de gamme avec revêtement en granit sain antiadhésif et inrayable (sans PFOA), poignées isolantes et couvercles en verre à vapeur."
+            },
+            en: {
+                name: "Non-Stick Granite Cookware Set (4 Pieces)",
+                description: "Premium Turkish granite cookware set with scratch-resistant, PFOA-free non-stick coating, heat-insulated handles, and tempered steam-vented glass lids."
+            }
+        },
+        100: {
+            fr: {
+                name: "Ordinateur portable haute performance pour professionnels et développeurs",
+                description: "Ordinateur portable ultra-rapide avec processeur puissant, écran antireflet haute définition, autonomie longue durée et châssis fin et élégant, idéal pour le travail et la programmation."
+            },
+            en: {
+                name: "High-Performance Business & Coding Laptop",
+                description: "Ultra-fast laptop featuring a powerful processor, anti-glare high-resolution display, extended battery life, and sleek lightweight chassis perfect for office work, coding, and study."
+            }
+        },
+        101: {
+            fr: {
+                name: "Appareil photo numérique professionnel 4K pour photographie",
+                description: "Appareil photo numérique professionnel avec capteur avancé et objectif haute résolution, enregistrement vidéo 4K, autofocus ultra-rapide et écran orientable pour la création de contenu."
+            },
+            en: {
+                name: "Professional 4K Digital Camera for Photography",
+                description: "Professional digital camera equipped with advanced sensor, high-resolution lens, 4K video recording, ultra-fast autofocus, and articulating screen for superior content creation."
+            }
+        }
+    };
+
+    const CATEGORY_ALIASES = {
+        fashion: ['أزياء وملابس', 'ازياء وملابس', 'ملابس', 'أزياء', 'ازياء', 'ملابس وأحذية', 'fashion', 'mode'],
+        watches: ['ساعات وإكسسوارات', 'ساعات واكسسوارات', 'ساعات', 'إكسسوارات', 'اكسسوارات', 'watches', 'montres'],
+        beauty: ['عطور ومستحضرات تجميل', 'عطور وتجميل', 'عطور', 'تجميل', 'perfumes', 'beauty', 'parfums'],
+        home: ['منزل وديكور', 'منزل', 'ديكور', 'أدوات منزلية', 'ادوات منزلية', 'مطبخ', 'home', 'maison'],
+        electronics: ['هواتف وإلكترونيات', 'هواتف والكترونيات', 'إلكترونيات', 'الكترونيات', 'هواتف', 'electronics', 'electronique']
+    };
+
+    const norm = (s) => String(s || '').trim().toLowerCase()
+        .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ');
+
+    const aliasIndex = {};
+    Object.keys(CATEGORY_ALIASES).forEach((key) => {
+        CATEGORY_ALIASES[key].forEach((alias) => { aliasIndex[norm(alias)] = key; });
+    });
+
+    function currentLang(lang) {
+        return lang || (window.I18n ? window.I18n.currentLang : 'ar');
+    }
+
+    function localize(prod, lang) {
+        if (!prod) return { name: '', description: '' };
+        const l = currentLang(lang);
+        if (l === 'ar') return { name: prod.name || '', description: prod.description || '' };
+        const trans = translations[Number(prod.id)] && translations[Number(prod.id)][l];
+        return {
+            name: (trans && trans.name) ? trans.name : (prod.name || ''),
+            description: (trans && trans.description) ? trans.description : (prod.description || '')
+        };
+    }
+
+    // Fallback labels so cards rendered before the locale file finishes loading are still translated
+    const CATEGORY_FALLBACK = {
+        fashion: { fr: 'Mode & Vêtements', en: 'Fashion & Clothing' },
+        watches: { fr: 'Montres & Accessoires', en: 'Watches & Accessories' },
+        beauty: { fr: 'Parfums & Beauté', en: 'Perfumes & Beauty' },
+        home: { fr: 'Maison & Décoration', en: 'Home & Kitchen' },
+        electronics: { fr: 'Électronique', en: 'Electronics' }
+    };
+
+    function category(rawName, lang) {
+        const raw = rawName || '';
+        const l = currentLang(lang);
+        if (!raw || l === 'ar') return raw;
+        const key = aliasIndex[norm(raw)];
+        if (!key) return raw;
+        if (window.I18n && typeof window.I18n.t === 'function') {
+            const label = window.I18n.t('categories.' + key);
+            if (label && label !== 'categories.' + key) return label;
+        }
+        return (CATEGORY_FALLBACK[key] && CATEGORY_FALLBACK[key][l]) || raw;
+    }
+
+    return { translations, localize, category };
+})();
