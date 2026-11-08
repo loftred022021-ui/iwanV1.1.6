@@ -46,6 +46,17 @@ describe('RTL / LTR support (French & English)', () => {
         assert.ok(src.includes('window.ProductI18n'));
         assert.ok(src.includes('function category('));
     });
+
+    test('Back-to-top button aligns correctly in LTR and RTL across screen sizes', () => {
+        assert.ok(/html\[dir="ltr"\]\s*\.back-to-top-btn[^{]*\{[^}]*right:\s*16px/.test(css), 'LTR mobile back-to-top button should anchor right');
+        assert.ok(/html\[dir="rtl"\]\s*\.back-to-top-btn[^{]*\{[^}]*left:\s*16px/.test(css), 'RTL mobile back-to-top button should anchor left');
+        assert.ok(/html\[dir="ltr"\]\s*\.back-to-top-btn[^{]*\{[^}]*right:\s*20px/.test(css), 'LTR tablet/medium back-to-top button should anchor right');
+        assert.ok(/html\[dir="rtl"\]\s*\.back-to-top-btn[^{]*\{[^}]*left:\s*20px/.test(css), 'RTL tablet/medium back-to-top button should anchor left');
+    });
+
+    test('Back-to-top button clears mobile bottom nav bar with safe-area fallback', () => {
+        assert.ok(/bottom:\s*calc\(86px\s*\+\s*env\(safe-area-inset-bottom,\s*0px\)\)/.test(css), 'Mobile back-to-top button must have clearance above nav bar with 0px fallback');
+    });
 });
 
 describe('Responsive layout safeguards', () => {

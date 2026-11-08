@@ -1,4 +1,4 @@
-const CACHE_NAME = 'iwan-pwa-vc188bf6acf';
+const CACHE_NAME = 'iwan-pwa-va0a62b51ec';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

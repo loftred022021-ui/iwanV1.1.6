@@ -4809,7 +4809,8 @@ body.dark-mode .skeleton {
 .back-to-top-btn {
     position: fixed;
     bottom: 30px;
-    inset-inline-start: 30px;
+    right: 30px;
+    left: auto;
     width: 46px;
     height: 46px;
     border-radius: 50%;
@@ -4825,8 +4826,39 @@ body.dark-mode .skeleton {
     opacity: 0;
     visibility: hidden;
     transform: translateY(20px);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    z-index: 999;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, visibility 0.3s ease;
+    z-index: 9999;
+}
+
+html[dir="ltr"] .back-to-top-btn,
+body[dir="ltr"] .back-to-top-btn {
+    right: 30px;
+    left: auto;
+}
+
+html[dir="rtl"] .back-to-top-btn,
+body[dir="rtl"] .back-to-top-btn {
+    left: 30px;
+    right: auto;
+}
+
+@media (max-width: 992px) {
+    .back-to-top-btn {
+        width: 44px;
+        height: 44px;
+        bottom: 24px;
+        z-index: 9999;
+    }
+    html[dir="ltr"] .back-to-top-btn,
+    body[dir="ltr"] .back-to-top-btn {
+        right: 20px;
+        left: auto;
+    }
+    html[dir="rtl"] .back-to-top-btn,
+    body[dir="rtl"] .back-to-top-btn {
+        left: 20px;
+        right: auto;
+    }
 }
 
 .back-to-top-btn.visible {
@@ -5281,21 +5313,35 @@ body.dark-mode .mobile-nav-item.active {
     }
 
     .back-to-top-btn {
-        width: 38px !important;
-        height: 38px !important;
+        width: 42px !important;
+        height: 42px !important;
         font-size: 0.95rem !important;
-        bottom: calc(76px + env(safe-area-inset-bottom)) !important;
-        inset-inline-start: auto !important;
-        inset-inline-end: 14px !important;
+        bottom: 86px !important;
+        bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+        /* Reset all physical properties to avoid conflicts */
         left: auto !important;
         right: auto !important;
-        z-index: 9990 !important;
+        inset-inline-start: auto !important;
+        inset-inline-end: 16px !important;
+        z-index: 9999 !important;
     }
 
+    /* LTR pages (French / English): anchor to right edge */
+    html[dir="ltr"] .back-to-top-btn,
+    body[dir="ltr"] .back-to-top-btn {
+        right: 16px !important;
+        left: auto !important;
+        inset-inline-end: 16px !important;
+        inset-inline-start: auto !important;
+    }
+
+    /* RTL pages (Arabic): anchor to left edge */
     html[dir="rtl"] .back-to-top-btn,
     body[dir="rtl"] .back-to-top-btn {
-        left: 14px !important;
+        left: 16px !important;
         right: auto !important;
+        inset-inline-end: 16px !important;
+        inset-inline-start: auto !important;
     }
 
     /* Mobile Header Layout: Prevents Horizontal Overflow & Button Clipping */
@@ -7909,9 +7955,25 @@ input[type="checkbox"]:checked {
     .back-to-top-btn {
         width: 42px !important;
         height: 42px !important;
-        bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+        bottom: 86px !important;
+        bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+        left: auto !important;
+        right: auto !important;
+        inset-inline-start: auto !important;
         inset-inline-end: 16px !important;
-        z-index: 9990 !important;
+        z-index: 9999 !important;
+    }
+
+    html[dir="ltr"] .back-to-top-btn,
+    body[dir="ltr"] .back-to-top-btn {
+        right: 16px !important;
+        left: auto !important;
+    }
+
+    html[dir="rtl"] .back-to-top-btn,
+    body[dir="rtl"] .back-to-top-btn {
+        left: 16px !important;
+        right: auto !important;
     }
 
     .back-to-top-btn.visible {
