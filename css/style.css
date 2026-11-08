@@ -4851,7 +4851,7 @@ body[dir="rtl"] .back-to-top-btn {
     .back-to-top-btn {
         width: 44px;
         height: 44px;
-        bottom: 24px;
+        bottom: 30px;
         z-index: 9999;
     }
     html[dir="ltr"] .back-to-top-btn,
@@ -5321,31 +5321,31 @@ body.dark-mode .mobile-nav-item.active {
         width: 42px !important;
         height: 42px !important;
         font-size: 0.95rem !important;
-        bottom: 86px !important;
-        bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+        bottom: 104px !important;
+        bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
         /* Reset all physical properties to avoid conflicts */
         left: auto !important;
         right: auto !important;
         inset-inline-start: auto !important;
-        inset-inline-end: 16px !important;
+        inset-inline-end: 20px !important;
         z-index: 9999 !important;
     }
 
     /* LTR pages (French / English): anchor to right edge */
     html[dir="ltr"] .back-to-top-btn,
     body[dir="ltr"] .back-to-top-btn {
-        right: 16px !important;
+        right: 20px !important;
         left: auto !important;
-        inset-inline-end: 16px !important;
+        inset-inline-end: 20px !important;
         inset-inline-start: auto !important;
     }
 
     /* RTL pages (Arabic): anchor to left edge */
     html[dir="rtl"] .back-to-top-btn,
     body[dir="rtl"] .back-to-top-btn {
-        left: 16px !important;
+        left: 20px !important;
         right: auto !important;
-        inset-inline-end: 16px !important;
+        inset-inline-end: 20px !important;
         inset-inline-start: auto !important;
     }
 
@@ -7954,24 +7954,24 @@ input[type="checkbox"]:checked {
     .back-to-top-btn {
         width: 42px !important;
         height: 42px !important;
-        bottom: 86px !important;
-        bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+        bottom: 104px !important;
+        bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
         left: auto !important;
         right: auto !important;
         inset-inline-start: auto !important;
-        inset-inline-end: 16px !important;
+        inset-inline-end: 20px !important;
         z-index: 9999 !important;
     }
 
     html[dir="ltr"] .back-to-top-btn,
     body[dir="ltr"] .back-to-top-btn {
-        right: 16px !important;
+        right: 20px !important;
         left: auto !important;
     }
 
     html[dir="rtl"] .back-to-top-btn,
     body[dir="rtl"] .back-to-top-btn {
-        left: 16px !important;
+        left: 20px !important;
         right: auto !important;
     }
 
@@ -11553,7 +11553,7 @@ footer {
     footer#site-footer,
     footer.site-footer,
     footer {
-        padding-bottom: 88px !important;
+        padding-bottom: 96px !important;
     }
 }
 
@@ -11568,7 +11568,7 @@ footer {
     footer#site-footer,
     footer.site-footer,
     footer {
-        padding-bottom: calc(84px + 72px + env(safe-area-inset-bottom, 0px)) !important;
+        padding-bottom: calc(104px + 72px + env(safe-area-inset-bottom, 0px)) !important;
     }
 }
 
