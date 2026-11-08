@@ -2428,8 +2428,13 @@ html[dir="ltr"] .footer-col ul li a:hover i,
 .footer-bottom {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding-top: 20px;
+    padding-inline: 20px;
     text-align: center;
     color: #ccc;
+}
+
+.footer-bottom .copyright-text {
+    margin-bottom: 0;
 }
 
 /* صفحة التسوق */
@@ -11543,6 +11548,15 @@ footer {
     margin-top: auto !important;
 }
 
+@media (min-width: 769px) and (max-width: 992px) {
+    footer#main-footer,
+    footer#site-footer,
+    footer.site-footer,
+    footer {
+        padding-bottom: 88px !important;
+    }
+}
+
 @media (max-width: 768px) {
     body:has(footer.site-footer),
     body:has(#main-footer),
@@ -11554,7 +11568,7 @@ footer {
     footer#site-footer,
     footer.site-footer,
     footer {
-        padding-bottom: calc(32px + 72px + env(safe-area-inset-bottom, 0px)) !important;
+        padding-bottom: calc(84px + 72px + env(safe-area-inset-bottom, 0px)) !important;
     }
 }
 
