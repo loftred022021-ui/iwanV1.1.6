@@ -176,9 +176,6 @@
 
         <div class="footer-bottom">
           <p class="copyright-text">&copy; <span class="dynamic-year">2026</span> <span class="dynamic-store-name">متجر إيوان</span>. <span data-i18n="common.rights_reserved">جميع الحقوق محفوظة.</span></p>
-          <div class="footer-bottom-trust">
-            <span data-i18n="footer.made_in">صُمم بأعلى معايير الأمان والتجارة الإلكترونية في الجزائر 🇩🇿</span>
-          </div>
         </div>
       </div>
     </footer>

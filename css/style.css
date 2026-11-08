@@ -7723,8 +7723,7 @@ footer p,
 .footer-contact-list li,
 .footer-contact-list li span,
 .footer-bottom,
-.copyright-text,
-.footer-bottom-trust {
+.copyright-text {
     color: #cbd5e1 !important;
 }
 
@@ -7840,11 +7839,6 @@ footer p,
 
 .social-links a {
     color: #fff;
-}
-
-.footer-bottom-trust {
-    margin-top: 8px;
-    font-size: .85rem;
 }
 
 /* C) Product card actions secondary buttons */
