@@ -456,3 +456,9 @@ document.addEventListener('change', e => {
     const action = actionEl.dataset.action;
     if (typeof window[action] === 'function') window[action]();
 });
+
+// تحديث مراجعة الطلب فورياً عند تغيير اللغة
+document.addEventListener('languageChanged', () => {
+    renderReviewItems();
+    updateOrderSummary();
+});

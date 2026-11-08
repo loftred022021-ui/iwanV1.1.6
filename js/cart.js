@@ -321,6 +321,13 @@ function clearCart() {
     if (summaryContainer) updateOrderSummary();
 }
 
+// Update cart contents immediately when language changes
+document.addEventListener('languageChanged', () => {
+    updateCartUI();
+    const summaryContainer = document.querySelector('.cart-summary');
+    if (summaryContainer) updateOrderSummary();
+});
+
 // Global Exports
 window.cart = cart;
 window.initCart = initCart;

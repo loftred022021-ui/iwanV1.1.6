@@ -614,6 +614,9 @@ if (document.readyState === 'loading') {
   loadCart();
 }
 
+// تحديث سلة الصفحة فورياً عند تغيير اللغة
+document.addEventListener('languageChanged', loadCart);
+
 // تصدير الدوال على window لضمان التوافق الكامل مع أي استدعاءات خارجية
 window.loadCart = loadCart;
 window.changeQuantity = changeQuantity;

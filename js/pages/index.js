@@ -90,6 +90,103 @@ function getProductSrcset(imgUrl) {
             return `<span class="product-stock-note"><i class="fas fa-check-circle" style="color:var(--success-color, #10b981);"></i> ${window.I18n ? window.I18n.t('common.in_stock', 'متوفر في المخزون') : 'متوفر في المخزون'}</span>`;
         }
 
+        function buildProductCardHtml(p, wishlistIds, isOffer = false, index = 0) {
+            const isFav = wishlistIds.includes(p.id);
+            const locName = window.ProductI18n ? window.ProductI18n.localize(p).name : p.name;
+            const locCat = window.ProductI18n ? window.ProductI18n.category(p.category || p.category_name || '') : (p.category || p.category_name || '');
+            const safeName = window.escapeHtml ? window.escapeHtml(locName) : locName;
+            const safeCat = window.escapeHtml ? window.escapeHtml(locCat) : locCat;
+            const hasDiscount = p.old_price && Number(p.old_price) > Number(p.price);
+            const discountPct = hasDiscount ? Math.round((1 - Number(p.price) / Number(p.old_price)) * 100) : null;
+            const cardClass = isOffer ? 'product-card offer-card' : 'product-card';
+            const cardId = isOffer ? `offer-card-${p.id}` : `product-card-${p.id}`;
+            const btnTextKey = isOffer ? 'product.order_now_offer' : 'product.add_to_cart';
+            const btnDefaultText = isOffer ? 'أضف للسلة الآن' : 'أضف للسلة';
+            const btnAria = window.escapeHtml ? window.escapeHtml(window.I18n ? window.I18n.t(btnTextKey, btnDefaultText) : btnDefaultText) : btnDefaultText;
+            const rating = Number(p.rating) || 5;
+            const fullStars = Math.min(5, Math.max(1, Math.round(rating)));
+            const starsHtml = '<i class="fas fa-star"></i>'.repeat(fullStars) + '<i class="far fa-star"></i>'.repeat(5 - fullStars);
+            // Products are below the fold on mobile/tablet; lazy load all to avoid bandwidth contention with Hero LCP
+            const loadingVal = 'lazy';
+            const fetchPriorityAttr = '';
+            const placeholderImg = '/images/product-placeholder.jpg';
+            const safeImg = p.image_url || placeholderImg;
+            const thumbImg = (function(url) {
+                if (!url || typeof url !== 'string') return placeholderImg;
+                if (url.includes('res.cloudinary.com')) return url.replace('/upload/', '/upload/w_200,c_fill,f_auto,q_auto/');
+                const m = url.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
+                if (m) {
+                    const base = m[1].replace(/-(150|200|400|800)$/, '');
+                    if (base.startsWith('/images/prod_')) {
+                        return `${base}-200.webp`;
+                    }
+                    return `${base}-200${m[2]}`;
+                }
+                return url;
+            })(safeImg);
+            const realSrcset = getProductSrcset(safeImg);
+            const srcsetAttr = realSrcset ? `srcset="${realSrcset}" sizes="(max-width: 600px) 100px, (max-width: 992px) 250px, 350px"` : '';
+
+            return `
+            <div class="${cardClass}" id="${cardId}">
+                <div class="product-image-container">
+                    ${hasDiscount ? `<span class="product-badge">-${discountPct}%</span>` : ''}
+                    <button type="button" class="product-wishlist ${isFav ? 'active' : ''}" data-wishlist-id="${p.id}" data-action="handleHomeToggleWishlist" data-id="${p.id}" data-i18n-title="common.wishlist" data-i18n-aria-label="common.wishlist" aria-label="المفضلة">
+                        <i class="${isFav ? 'fas fa-heart text-danger' : 'far fa-heart'}"></i>
+                    </button>
+                    <a href="product.html?id=${p.id}" class="product-image">
+                        <img src="${thumbImg}" ${srcsetAttr} width="166" height="166" alt="${safeName}" loading="${loadingVal}" ${fetchPriorityAttr} decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/images/product-placeholder.jpg';">
+                    </a>
+                </div>
+                <div class="product-info">
+                    ${safeCat ? `<span class="product-category" dir="auto">${safeCat}</span>` : ''}
+                    <h3 class="product-name" dir="auto">
+                        <a href="product.html?id=${p.id}" title="${safeName}">${safeName}</a>
+                    </h3>
+                    <div class="product-rating" aria-label="${rating} / 5">
+                        <div class="rating-stars">${starsHtml}</div>
+                        <span class="rating-count">(${rating.toFixed(1)})</span>
+                    </div>
+                    <div class="product-price-row">
+                        <div class="price-group">
+                            <span class="product-price">${Number(p.price).toLocaleString()} <small data-i18n="common.currency">دج</small></span>
+                            ${hasDiscount ? `<span class="product-old-price">${Number(p.old_price).toLocaleString()} <small data-i18n="common.currency">دج</small></span>` : ''}
+                        </div>
+                    </div>
+                    <div class="product-card-actions">
+                        <button type="button" data-action="quickAddToCart" data-id="${p.id}" aria-label="${btnAria} ${safeName}" class="btn btn-primary" ${p.stock <= 0 ? 'disabled' : ''}>
+                            <i class="fas fa-cart-plus"></i> <span data-i18n="${btnTextKey}">${btnDefaultText}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderHomeProducts(products) {
+            const featuredContainer = document.getElementById('featured-products');
+            const offersContainer = document.getElementById('special-offers') || document.getElementById('offers-products');
+            if (!products || !products.length) return;
+
+            const wishlistIds = window.getWishlist ? window.getWishlist() : [];
+
+            if (featuredContainer) {
+                featuredContainer.innerHTML = products.map((p, i) => buildProductCardHtml(p, wishlistIds, false, i)).join('');
+                if (window.I18n && window.I18n.currentLang !== 'ar') window.I18n.translatePage(featuredContainer);
+            }
+
+            const discountedProducts = products.filter(p => p.old_price && Number(p.old_price) > Number(p.price));
+            const offersSection = offersContainer ? offersContainer.closest('.special-offers') : null;
+
+            if (offersSection) {
+                offersSection.style.display = discountedProducts.length < 2 ? 'none' : '';
+            }
+
+            if (offersContainer && discountedProducts.length >= 2) {
+                offersContainer.innerHTML = discountedProducts.slice(0, 8).map((p, i) => buildProductCardHtml(p, wishlistIds, true, i)).join('');
+                if (window.I18n && window.I18n.currentLang !== 'ar') window.I18n.translatePage(offersContainer);
+            }
+        }
+
         async function loadHomeProducts() {
             const featuredContainer = document.getElementById('featured-products');
             const offersContainer = document.getElementById('special-offers') || document.getElementById('offers-products');
@@ -108,122 +205,7 @@ function getProductSrcset(imgUrl) {
                 const data = await response.json();
                 const products = Array.isArray(data) ? data : (Array.isArray(data && data.products) ? data.products : []);
                 homeProductsList = products;
-                
-                const yieldToMain = () => new Promise(resolve => {
-                    if (window.scheduler && typeof window.scheduler.yield === 'function') {
-                        window.scheduler.yield().then(resolve);
-                    } else {
-                        setTimeout(resolve, 0);
-                    }
-                });
-
-                const buildProductCardHtml = (p, wishlistIds, isOffer = false, index = 0) => {
-                    const isFav = wishlistIds.includes(p.id);
-                    const locName = window.ProductI18n ? window.ProductI18n.localize(p).name : p.name;
-                    const locCat = window.ProductI18n ? window.ProductI18n.category(p.category || p.category_name || '') : (p.category || p.category_name || '');
-                    const safeName = window.escapeHtml ? window.escapeHtml(locName) : locName;
-                    const safeCat = window.escapeHtml ? window.escapeHtml(locCat) : locCat;
-                    const hasDiscount = p.old_price && Number(p.old_price) > Number(p.price);
-                    const discountPct = hasDiscount ? Math.round((1 - Number(p.price) / Number(p.old_price)) * 100) : null;
-                    const cardClass = isOffer ? 'product-card offer-card' : 'product-card';
-                    const cardId = isOffer ? `offer-card-${p.id}` : `product-card-${p.id}`;
-                    const btnTextKey = isOffer ? 'product.order_now_offer' : 'product.add_to_cart';
-                    const btnDefaultText = isOffer ? 'أضف للسلة الآن' : 'أضف للسلة';
-                    const btnAria = window.escapeHtml ? window.escapeHtml(window.I18n ? window.I18n.t(btnTextKey, btnDefaultText) : btnDefaultText) : btnDefaultText;
-                    const rating = Number(p.rating) || 5;
-                    const fullStars = Math.min(5, Math.max(1, Math.round(rating)));
-                    const starsHtml = '<i class="fas fa-star"></i>'.repeat(fullStars) + '<i class="far fa-star"></i>'.repeat(5 - fullStars);
-                    // Products are below the fold on mobile/tablet; lazy load all to avoid bandwidth contention with Hero LCP
-                    const loadingVal = 'lazy';
-                    const fetchPriorityAttr = '';
-                    const placeholderImg = '/images/product-placeholder.jpg';
-                    const safeImg = p.image_url || placeholderImg;
-                    const thumbImg = (function(url) {
-                        if (!url || typeof url !== 'string') return placeholderImg;
-                        if (url.includes('res.cloudinary.com')) return url.replace('/upload/', '/upload/w_200,c_fill,f_auto,q_auto/');
-                        const m = url.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
-                        if (m) {
-                            const base = m[1].replace(/-(150|200|400|800)$/, '');
-                            if (base.startsWith('/images/prod_')) {
-                                return `${base}-200.webp`;
-                            }
-                            return `${base}-200${m[2]}`;
-                        }
-                        return url;
-                    })(safeImg);
-                    const realSrcset = getProductSrcset(safeImg);
-                    const srcsetAttr = realSrcset ? `srcset="${realSrcset}" sizes="(max-width: 600px) 100px, (max-width: 992px) 250px, 350px"` : '';
-
-                    return `
-                    <div class="${cardClass}" id="${cardId}">
-                        <div class="product-image-container">
-                            ${hasDiscount ? `<span class="product-badge">-${discountPct}%</span>` : ''}
-                            <button type="button" class="product-wishlist ${isFav ? 'active' : ''}" data-wishlist-id="${p.id}" data-action="handleHomeToggleWishlist" data-id="${p.id}" data-i18n-title="common.wishlist" data-i18n-aria-label="common.wishlist" aria-label="المفضلة">
-                                <i class="${isFav ? 'fas fa-heart text-danger' : 'far fa-heart'}"></i>
-                            </button>
-                            <a href="product.html?id=${p.id}" class="product-image">
-                                <img src="${thumbImg}" ${srcsetAttr} width="166" height="166" alt="${safeName}" loading="${loadingVal}" ${fetchPriorityAttr} decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/images/product-placeholder.jpg';">
-                            </a>
-                        </div>
-                        <div class="product-info">
-                            ${safeCat ? `<span class="product-category" dir="auto">${safeCat}</span>` : ''}
-                            <h3 class="product-name" dir="auto">
-                                <a href="product.html?id=${p.id}" title="${safeName}">${safeName}</a>
-                            </h3>
-                            <div class="product-rating" aria-label="${rating} / 5">
-                                <div class="rating-stars">${starsHtml}</div>
-                                <span class="rating-count">(${rating.toFixed(1)})</span>
-                            </div>
-                            <div class="product-price-row">
-                                <div class="price-group">
-                                    <span class="product-price">${Number(p.price).toLocaleString()} <small data-i18n="common.currency">دج</small></span>
-                                    ${hasDiscount ? `<span class="product-old-price">${Number(p.old_price).toLocaleString()} <small data-i18n="common.currency">دج</small></span>` : ''}
-                                </div>
-                            </div>
-                            <div class="product-card-actions">
-                                <button type="button" data-action="quickAddToCart" data-id="${p.id}" aria-label="${btnAria} ${safeName}" class="btn btn-primary" ${p.stock <= 0 ? 'disabled' : ''}>
-                                    <i class="fas fa-cart-plus"></i> <span data-i18n="${btnTextKey}">${btnDefaultText}</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>`;
-                };
-
-                if (featuredContainer && Array.isArray(products) && products.length > 0) {
-                    const wishlistIds = window.getWishlist ? window.getWishlist() : [];
-                    // Render first 4 products immediately to satisfy first contentful viewport
-                    const initialBatch = products.slice(0, 4);
-                    featuredContainer.innerHTML = initialBatch.map((p, i) => buildProductCardHtml(p, wishlistIds, false, i)).join('');
-
-                    if (products.length > 4) {
-                        // Yield to main thread to prevent Long Tasks (TBT)
-                        yieldToMain().then(() => {
-                            const remaining = products.slice(4);
-                            const fragment = document.createRange().createContextualFragment(remaining.map((p, i) => buildProductCardHtml(p, wishlistIds, false, i + 4)).join(''));
-                            featuredContainer.appendChild(fragment);
-                            if (window.I18n && window.I18n.currentLang !== 'ar') window.I18n.translatePage(featuredContainer);
-                        });
-                    }
-                }
-
-                const discountedProducts = products.filter(p => p.old_price && Number(p.old_price) > Number(p.price));
-                const offersSection = offersContainer ? offersContainer.closest('.special-offers') : null;
-
-                if (offersSection) {
-                    if (discountedProducts.length < 2) {
-                        offersSection.style.display = 'none';
-                    } else {
-                        offersSection.style.display = '';
-                    }
-                }
-
-                if (offersContainer && discountedProducts.length >= 2) {
-                    yieldToMain().then(() => {
-                        const wishlistIds = window.getWishlist ? window.getWishlist() : [];
-                        offersContainer.innerHTML = discountedProducts.slice(0, 8).map((p, i) => buildProductCardHtml(p, wishlistIds, true, i)).join('');
-                        if (window.I18n && window.I18n.currentLang !== 'ar') window.I18n.translatePage(offersContainer);
-                    });
-                }
+                renderHomeProducts(homeProductsList);
             } catch (error) {
                 console.error('Error loading home products:', error);
                 if (featuredContainer) {
@@ -299,6 +281,12 @@ function getProductSrcset(imgUrl) {
             initCountdownTimer();
         });
 
+        document.addEventListener('languageChanged', () => {
+            if (homeProductsList && homeProductsList.length) {
+                renderHomeProducts(homeProductsList);
+            }
+        });
+
 // Event Delegation
 document.addEventListener('click', (e) => {
     const actionEl = e.target.closest('[data-action]');
@@ -331,6 +319,7 @@ document.addEventListener('error', function(e) {
 window.handleHomeToggleWishlist = handleHomeToggleWishlist;
 window.quickAddToCart = quickAddToCart;
 window.loadHomeProducts = loadHomeProducts;
+window.renderHomeProducts = renderHomeProducts;
 
 // Schedule loading of secondary interactive modules on idle or first interaction to minimize TBT
 (function scheduleSecondaryModules() {
