@@ -29,7 +29,29 @@ async function loadOrderConfirmation() {
                 // Fill details
                 document.getElementById('confOrderNumber').textContent = order.order_number || `#${order.id}`;
                 document.getElementById('confOrderDate').textContent = window.I18n ? window.I18n.formatDate(order.created_at || Date.now()) : new Date(order.created_at || Date.now()).toLocaleDateString();
-                document.getElementById('confPaymentMethod').textContent = order.payment_method === 'chargily' ? t('conf.epay', 'دفع إلكتروني (بطاقة ذهبية / CIB)') : t('features.cod_title', 'الدفع عند الاستلام') + ' (COD)';
+                const confPay = document.getElementById('confPaymentMethod');
+                // bind the label to the real payment method key so a late translation pass can never restore "cash on delivery"
+                confPay.setAttribute('data-i18n', window.getPaymentMethodKey(order.payment_method));
+                confPay.textContent = window.getPaymentMethodLabel(order.payment_method);
+
+                // Payment notices (demo simulation / gateway unavailable) are shown once the translations are ready
+                let paymentNoticeShown = false;
+                const showPaymentNotice = () => {
+                    if (paymentNoticeShown || typeof window.showNotification !== 'function') return;
+                    if (urlParams.get('simulation') === 'chargily_test_mode') {
+                        paymentNoticeShown = true;
+                        window.showNotification(t('messages.payment_demo_notice', 'وضع تجريبي: لم تُنفَّذ أي عملية دفع فعلية، وتبقى حالة الدفع قيد الانتظار.'), 'warning');
+                    } else if (urlParams.get('payment') === 'unavailable') {
+                        paymentNoticeShown = true;
+                        window.showNotification(t('messages.payment_gateway_unavailable', 'تعذّر الاتصال ببوابة الدفع. تم حفظ طلبك وسنتواصل معك لإتمام الدفع.'), 'error');
+                    }
+                };
+                if (window.I18n && window.I18n.cache && window.I18n.cache[window.I18n.currentLang]) {
+                    showPaymentNotice();
+                } else {
+                    window.addEventListener('languageChanged', showPaymentNotice, { once: true });
+                    window.addEventListener('i18nLoaded', showPaymentNotice, { once: true });
+                }
                 document.getElementById('confCustomerName').textContent = order.shipping_full_name || t('product.store_customer', 'عميل المتجر');
                 document.getElementById('confWilaya').textContent = `${order.wilaya_name || order.city || t('wilayas.algiers', 'الجزائر')} (${order.delivery_type === 'desk' ? t('checkout.desk_delivery', 'مكتب') : t('checkout.home_delivery', 'منزل')})`;
 

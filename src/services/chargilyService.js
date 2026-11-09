@@ -13,9 +13,10 @@ class ChargilyService {
     /**
      * Create a checkout session on Chargily Pay V2
      */
-    async createCheckout({ orderId, orderNumber, amount, customerName, customerEmail, customerPhone }) {
-        const successUrl = `${storeConfig.baseUrl}/order-confirmation.html?id=${orderId}&payment=success`;
-        const failureUrl = `${storeConfig.baseUrl}/checkout.html?id=${orderId}&payment=failed`;
+    async createCheckout({ orderId, orderNumber, amount, customerName, customerEmail, customerPhone, baseUrl }) {
+        const siteUrl = baseUrl || storeConfig.baseUrl;
+        const successUrl = `${siteUrl}/order-confirmation.html?id=${orderId}&payment=success`;
+        const failureUrl = `${siteUrl}/checkout.html?id=${orderId}&payment=failed`;
 
         // If secret key is configured, invoke Chargily API V2
         if (this.config.secretKey) {

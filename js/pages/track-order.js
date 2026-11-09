@@ -79,7 +79,8 @@ async function submitTrack() {
         document.getElementById('resOrderNumber').textContent = order.order_number || `#${order.id}`;
         document.getElementById('resOrderDate').textContent = window.I18n ? window.I18n.formatDate(order.created_at) : new Date(order.created_at).toLocaleDateString();
         document.getElementById('resWilaya').textContent = `${order.wilaya_name || order.city || (window.I18n ? window.I18n.t('wilayas.algiers', 'الجزائر') : 'الجزائر')} (${order.delivery_type === 'desk' ? (window.I18n ? window.I18n.t('invoice.desk_pickup', 'استلام من المكتب') : 'استلام من المكتب') : (window.I18n ? window.I18n.t('invoice.home_delivery', 'توصيل للمنزل') : 'توصيل للمنزل')})`;
-        document.getElementById('resPaymentMethod').textContent = order.payment_method === 'chargily' ? (window.I18n ? window.I18n.t('conf.epay', 'دفع إلكتروني (بطاقة ذهبية / CIB)') : 'دفع إلكتروني (بطاقة ذهبية / CIB)') : (window.I18n ? window.I18n.t('features.cod_title', 'الدفع عند الاستلام') + ' (COD)' : 'الدفع عند الاستلام (COD)');
+        document.getElementById('resPaymentMethod').setAttribute('data-i18n', window.getPaymentMethodKey(order.payment_method));
+        document.getElementById('resPaymentMethod').textContent = window.getPaymentMethodLabel(order.payment_method);
         document.getElementById('resOrderTotal').textContent = `${window.I18n ? window.I18n.formatNumber(order.total) : Number(order.total).toLocaleString()} ${window.I18n ? window.I18n.t('common.currency', 'د.ج') : 'د.ج'}`;
 
         // Status Badge & Stepper

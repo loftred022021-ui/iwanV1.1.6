@@ -87,7 +87,7 @@ class TelegramService {
             const phone = order.phone || '-';
             const wilaya = order.wilaya_name || order.city || 'الجزائر';
             const deliveryType = order.delivery_type === 'desk' ? '🏢 مكتب (Stop Desk)' : '🏠 منزلي';
-            const paymentMethod = order.payment_method === 'chargily' ? '💳 بطاقة بنكية (Chargily)' : '💵 عند الاستلام (COD)';
+            const paymentMethod = order.payment_method === 'chargily' ? '💳 بطاقة بنكية (Chargily)' : (order.payment_method === 'bank-transfer' ? '🏦 تحويل بريدي / بنكي' : '💵 عند الاستلام (COD)');
             const total = Number(order.total || 0).toLocaleString();
 
             let itemsSummary = '';

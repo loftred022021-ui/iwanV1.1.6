@@ -567,6 +567,8 @@
         "offline_error": "Sorry, you are currently offline. An active internet connection is required to confirm the order and pay.",
         "confirming_order_full": "Confirming and registering order...",
         "create_order_fail": "Failed to create order",
+        "payment_gateway_unavailable": "The payment gateway could not be reached. Your order is saved and we will contact you to complete the payment.",
+        "payment_demo_notice": "Demo mode: no real payment was made and the payment status stays pending.",
         "promo_success_10": "10% discount applied successfully! 🎉",
         "promo_success_20": "20% discount applied successfully! 🎉",
         "load_orders_error": "Could not fetch orders. Please refresh the page.",
@@ -744,6 +746,8 @@
         "home_delivery": "Home Delivery",
         "status_paid": "Fully paid online ✅",
         "status_unpaid": "To be collected in cash on delivery 📦",
+        "status_pending_epay": "Awaiting online payment confirmation",
+        "status_pending_bank": "Awaiting bank transfer",
         "error_loading": "Error loading invoice: {error}",
         "back_to_shop": "Back to Store",
         "print_btn": "Print / Download PDF"

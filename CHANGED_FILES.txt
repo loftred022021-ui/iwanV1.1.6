@@ -1,0 +1,64 @@
+Files changed between iwanV1.1.3 (your last upload) and v1.1.5.
+Copy them over your repository keeping the same paths.
+
+## NEW (4)
+src/utils/baseUrl.js
+src/utils/paymentMethods.js
+test/payment_flow.test.js
+test/rtl_ltr_responsive.test.js
+
+## MODIFIED (51)
+CHANGELOG.md
+HANDOVER.md
+admin/css/dashboard.css
+admin/css/dashboard.min.css
+admin/js/pages/orders.js
+css/style.css
+css/style.min.css
+documentation/index.html
+js/cart.js
+js/cart.min.js
+js/checkout.js
+js/checkout.min.js
+js/i18n.js
+js/i18n.min.js
+js/layout.js
+js/layout.min.js
+js/main.js
+js/main.min.js
+js/pages/cart.js
+js/pages/cart.min.js
+js/pages/index.js
+js/pages/index.min.js
+js/pages/invoice.js
+js/pages/invoice.min.js
+js/pages/order-confirmation.js
+js/pages/order-confirmation.min.js
+js/pages/product.js
+js/pages/product.min.js
+js/pages/shop.js
+js/pages/shop.min.js
+js/pages/track-order.js
+js/pages/track-order.min.js
+js/pages/wishlist.js
+js/pages/wishlist.min.js
+locales/ar.json
+locales/en.json
+locales/fr.json
+package-lock.json
+package.json
+src/app.js
+src/config/storeConfig.js
+src/controllers/adminController.js
+src/controllers/orderController.js
+src/controllers/paymentController.js
+src/data/repositories/mysql-repository.js
+src/services/chargilyService.js
+src/services/mailService.js
+src/services/telegramService.js
+sw.js
+test/all.test.js
+test/public_settings.test.js
+
+## DELETE FROM REPOSITORY (if present) (0)
+(none)

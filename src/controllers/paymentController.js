@@ -1,5 +1,6 @@
 const db = require('../data/db-connection.js');
 const chargilyService = require('../services/chargilyService');
+const { resolveBaseUrl } = require('../utils/baseUrl');
 const mailService = require('../services/mailService');
 const { parseUserFromReq } = require('../utils/tokenUtils');
 const { validateId } = require('../utils/helpers');
@@ -50,7 +51,8 @@ async function createChargilyCheckout(req, res) {
             amount: order.total,
             customerName: order.shipping_full_name,
             customerEmail: order.email,
-            customerPhone: order.phone
+            customerPhone: order.phone,
+            baseUrl: resolveBaseUrl(req)
         });
 
         res.json(checkout);

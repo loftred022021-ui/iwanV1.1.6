@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
+const { normalizePaymentMethod } = require('../../utils/paymentMethods');
 const fs = require('fs');
 const path = require('path');
 
@@ -1209,7 +1210,7 @@ class MysqlRepository {
       const orderNumber = `DZ-${new Date().getFullYear()}-${randomSuffix}`;
       const trackingToken = crypto.randomBytes(24).toString('hex');
 
-      const paymentMethod = (shippingInfo.paymentMethod === 'chargily' || orderData.paymentMethod === 'chargily') ? 'chargily' : 'cod';
+      const paymentMethod = normalizePaymentMethod(orderData.paymentMethod, shippingInfo.paymentMethod);
       const paymentStatus = 'pending'; // MUST ALWAYS BE PENDING ON CREATION
 
       const [orderResult] = await connection.query(
@@ -2568,7 +2569,7 @@ function createFallbackRepository() {
         user_id: userId,
         total: finalTotal,
         status: 'pending',
-        payment_method: orderData.paymentMethod || shippingInfo.paymentMethod || 'cod',
+        payment_method: normalizePaymentMethod(orderData.paymentMethod, shippingInfo.paymentMethod),
         payment_status: 'pending',
         shipping_full_name: shippingInfo.fullName || '',
         phone: shippingInfo.phone || '',

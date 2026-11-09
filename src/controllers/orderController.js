@@ -298,7 +298,7 @@ async function exportOrders(req, res) {
             escapeCsv(o.delivery_type === 'desk' ? 'مكتب' : 'منزل'),
             escapeCsv(o.shipping_cost || 0),
             escapeCsv(o.total || 0),
-            escapeCsv(o.payment_method === 'chargily' ? 'إلكتروني' : 'عند الاستلام'),
+            escapeCsv(o.payment_method === 'chargily' ? 'إلكتروني' : (o.payment_method === 'bank-transfer' ? 'تحويل بريدي / بنكي' : 'عند الاستلام')),
             escapeCsv(o.payment_status || 'pending'),
             escapeCsv(o.status || 'pending'),
             escapeCsv(new Date(o.created_at || Date.now()).toLocaleDateString('ar-DZ'))

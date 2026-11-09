@@ -567,6 +567,8 @@
         "offline_error": "Désolé, vous êtes actuellement hors ligne. Une connexion Internet active est requise pour confirmer la commande et payer.",
         "confirming_order_full": "Confirmation et enregistrement de la commande...",
         "create_order_fail": "Échec de la création de la commande",
+        "payment_gateway_unavailable": "Impossible de joindre la passerelle de paiement. Votre commande est enregistrée et nous vous contacterons pour finaliser le paiement.",
+        "payment_demo_notice": "Mode démo : aucun paiement réel n'a été effectué, le statut du paiement reste en attente.",
         "promo_success_10": "Réduction de 10% appliquée avec succès ! 🎉",
         "promo_success_20": "Réduction de 20% appliquée avec succès ! 🎉",
         "load_orders_error": "Impossible de récupérer les commandes. Veuillez rafraîchir la page.",
@@ -744,6 +746,8 @@
         "home_delivery": "Livraison à domicile",
         "status_paid": "Entièrement payé en ligne ✅",
         "status_unpaid": "A encaisser en espèces à la livraison 📦",
+        "status_pending_epay": "En attente de confirmation du paiement en ligne",
+        "status_pending_bank": "En attente de réception du virement",
         "error_loading": "Erreur de chargement de la facture: {error}",
         "back_to_shop": "Retour à la boutique",
         "print_btn": "Imprimer / Télécharger le PDF"

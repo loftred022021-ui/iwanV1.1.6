@@ -13,7 +13,7 @@ const storeConfig = {
     storeLogoUrl: process.env.STORE_LOGO_URL || '/images/logo.png',
     currencySymbol: process.env.CURRENCY_SYMBOL || 'دج',
     currencyCode: process.env.CURRENCY_CODE || 'DZD',
-    baseUrl: process.env.BASE_URL || 'http://localhost:3000',
+    baseUrl: (process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000').replace(/\/+$/, ''),
     
     // Email (SMTP)
     email: {

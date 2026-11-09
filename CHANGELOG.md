@@ -2,6 +2,17 @@
 
 All notable changes to the Iwan e-commerce platform are documented in this file.
 
+## [1.1.5] - 2026-11-06
+
+### Fixes (payment flow)
+- **Online payment (Edahabia gold card / CIB)**: the request that creates the Chargily payment session was sent without the CSRF token, so the server always answered 403 and the visitor was silently sent to the confirmation page as if nothing happened. The token is now sent; if the gateway cannot be reached the order stays saved and the confirmation page explains it.
+- **Return URLs**: Chargily success/failure links were built from a hard-coded `http://localhost:3000` when `BASE_URL` was not set. They now use `BASE_URL`, then `RENDER_EXTERNAL_URL`, then the host of the request.
+- **Payment method shown correctly**: the confirmation page always showed "Cash on delivery" because the translation pass overwrote the label. Confirmation, tracking, invoice, admin orders, e-mail, Telegram and CSV export now show the real method (cash, online payment, or CCP/BaridiMob transfer).
+- **Bank transfer orders** were stored as cash on delivery by the MySQL repository; they are now stored as `bank-transfer`. Unknown methods still fall back to cash.
+- **Invoice payment status** reads "awaiting online payment confirmation" / "awaiting bank transfer" instead of "to be collected in cash".
+- **Demo mode**: a clear notice is shown after an online payment in simulation mode (no real charge, status stays pending).
+- Documented the whole payment flow in `HANDOVER.md` and added regression tests.
+
 ## [1.1.4] - 2026-11-02
 
 ### Fixes (Picalica review round 2)
@@ -9,9 +20,8 @@ All notable changes to the Iwan e-commerce platform are documented in this file.
 - **Announcement bar**: the store setting used to replace the whole bar (removing its container, icon and tracking link). Only the message text is updated now, and the default message is translated in French and English.
 - **Shop filters**: redesigned the filter header (title on one line, clear "reset" pill button, close button only on mobile; it was wrongly visible on desktop).
 - **Responsive**: featured-product categories and product tabs wrap instead of hiding behind an invisible horizontal scroller (not all categories were reachable on small and medium screens); featured products use 3 comfortable columns between 700px and 1199px (6 cards, no orphan row) and 4 columns from 1200px.
-- **Localization**: product names, descriptions and category labels of the demo catalogue are translated on all cards (home, shop, wishlist, cart, checkout, similar products) through the shared `ProductI18n` module; product names use `dir="auto"` so owner-written Arabic text aligns correctly on LTR pages; fixed a bug that left stray Arabic letters in translated colour options (e.g. "Blanc ml ..."); pages and the cart drawer listen to `languageChanged` to update product titles and categories immediately upon language switch without needing a page refresh.
-- **Back-to-top button**: fixed vertical clipping on small screens above the mobile navigation bar with safe-area fallback; ensured correct anchoring for LTR (French/English) and RTL (Arabic) on small and medium viewports.
-- Added regression tests for text direction, wrapping tabs, filter close button, and back-to-top responsive positioning.
+- **Localization**: product names, descriptions and category labels of the demo catalogue are translated on all cards (home, shop, wishlist, cart, checkout, similar products) through the shared `ProductI18n` module; product names use `dir="auto"` so owner-written Arabic text aligns correctly on LTR pages; fixed a bug that left stray Arabic letters in translated colour options (e.g. "Blanc ml ...").
+- Added regression tests for text direction, wrapping tabs and the filter close button.
 
 ## [1.1.3] - 2026-10-30
 

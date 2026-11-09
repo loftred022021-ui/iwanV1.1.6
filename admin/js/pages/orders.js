@@ -104,7 +104,9 @@
                     <td data-label="طريقة الدفع" style="padding: 12px 10px;">
                         ${order.payment_method === 'chargily'
                             ? '<span class="pay-badge pay-card"><i class="fas fa-credit-card"></i> بطاقة ذهبية/CIB</span>'
-                            : '<span class="pay-badge pay-cod"><i class="fas fa-hand-holding-usd"></i> الدفع عند الاستلام</span>'}
+                            : (order.payment_method === 'bank-transfer'
+                                ? '<span class="pay-badge pay-bank"><i class="fas fa-university"></i> تحويل بريدي/بنكي</span>'
+                                : '<span class="pay-badge pay-cod"><i class="fas fa-hand-holding-usd"></i> الدفع عند الاستلام</span>')}
                     </td>
                     <td data-label="التاريخ" style="padding: 12px 10px; font-size: 0.9rem; color: var(--light-text, #64748b);">
                         ${new Date(order.created_at).toLocaleDateString('ar-DZ')}
@@ -480,7 +482,7 @@
 
                     <div class="summary-box-success" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-radius: 6px;">
                         <div>
-                            <span style="font-size: 0.9rem;"><strong>طريقة الدفع:</strong> ${order.payment_method === 'chargily' ? '<span class="pay-badge pay-card"><i class="fas fa-credit-card"></i> بطاقة بنكية (Chargily)</span>' : '<span class="pay-badge pay-cod"><i class="fas fa-hand-holding-usd"></i> الدفع عند الاستلام (COD)</span>'}</span>
+                            <span style="font-size: 0.9rem;"><strong>طريقة الدفع:</strong> ${order.payment_method === 'chargily' ? '<span class="pay-badge pay-card"><i class="fas fa-credit-card"></i> بطاقة بنكية (Chargily)</span>' : (order.payment_method === 'bank-transfer' ? '<span class="pay-badge pay-bank"><i class="fas fa-university"></i> تحويل بريدي / بنكي</span>' : '<span class="pay-badge pay-cod"><i class="fas fa-hand-holding-usd"></i> الدفع عند الاستلام (COD)</span>')}</span>
                         </div>
                         <div>
                             <strong style="font-size: 1.15rem;">الإجمالي الكلي: ${Number(order.total).toLocaleString()} دج</strong>

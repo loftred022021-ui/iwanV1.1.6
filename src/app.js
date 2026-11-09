@@ -8,6 +8,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const morgan = require('morgan');
 const rfs = require('rotating-file-stream');
+const { resolveBaseUrl } = require('./utils/baseUrl');
 const config = require('./config/database');
 const { requireCsrf } = require('./middlewares/csrfMiddleware');
 const apiRoutes = require('./routes/index');
@@ -365,11 +366,7 @@ app.use('/fonts', express.static(path.join(rootDir, 'fonts'), staticOptions));
 app.use('/vendor', express.static(path.join(rootDir, 'vendor'), staticOptions));
 
 // Base URL used in SEO tags / sitemap / robots (never a hardcoded placeholder domain)
-const getBaseUrl = (req) => {
-    const configured = process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL;
-    if (configured) return configured.replace(/\/+$/, '');
-    return `${req.protocol}://${req.get('host')}`;
-};
+const getBaseUrl = resolveBaseUrl;
 const templateCache = new Map();
 const sendWithBaseUrl = (fileName, contentType) => (req, res, next) => {
     try {

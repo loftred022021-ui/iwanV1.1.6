@@ -371,11 +371,14 @@ async function placeOrderNow() {
         localStorage.setItem('lastOrderPhone', phone);
         localStorage.setItem('lastOrderToken', trackingToken);
 
+        let gatewayUnavailable = false;
+
         // If Chargily Pay selected: Redirect to payment gateway
         if (paymentMethod === 'chargily') {
             try {
                 const payHeaders = { 'Content-Type': 'application/json' };
                 if (trackingToken) payHeaders['X-Tracking-Token'] = trackingToken;
+                if (headers['X-CSRF-Token']) payHeaders['X-CSRF-Token'] = headers['X-CSRF-Token'];
 
                 const payRes = await fetch('/api/payments/chargily/checkout', {
                     method: 'POST',
@@ -393,14 +396,16 @@ async function placeOrderNow() {
                     return;
                 } else if (!payRes.ok) {
                     console.error('Chargily checkout creation failed:', payData.error);
+                    gatewayUnavailable = true;
                 }
             } catch (payErr) {
                 console.error('Chargily redirect error:', payErr);
+                gatewayUnavailable = true;
             }
         }
 
-        // Direct Confirmation
-        window.location.href = `order-confirmation.html?id=${orderId}&token=${trackingToken}&phone=${encodeURIComponent(phone)}`;
+        // Direct Confirmation (the order is saved; the confirmation page explains if the online payment could not start)
+        window.location.href = `order-confirmation.html?id=${orderId}&token=${trackingToken}&phone=${encodeURIComponent(phone)}` + (gatewayUnavailable ? '&payment=unavailable' : '');
     } catch (error) {
         showNotification(getErrorMessage(error, 'messages.create_order_fail'), 'error');
         if (btn) {

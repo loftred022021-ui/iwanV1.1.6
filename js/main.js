@@ -871,7 +871,9 @@ function applyGlobalStoreSettings(settings) {
       'bank-transfer': settings.enable_ccp
     };
     paymentRadios.forEach(radio => {
-      const off = enabledFlags[radio.value] === 'false';
+      // the online-payment (gold card) option also needs Chargily keys on live stores; it stays visible in demo mode
+      const noGateway = radio.value === 'chargily' && settings.chargily_configured === false && !settings.demo_mode;
+      const off = enabledFlags[radio.value] === 'false' || noGateway;
       const box = radio.closest('.payment-option') || radio.parentElement;
       if (box) box.style.display = off ? 'none' : '';
       radio.disabled = off;
@@ -1240,3 +1242,17 @@ document.addEventListener('error', function(e) {
   }
 }, true);
 
+// Translation key of a payment method (used so the label is re-translated if the locale loads late)
+window.getPaymentMethodKey = function (method) {
+  if (method === 'chargily') return 'conf.epay';
+  if (method === 'bank-transfer') return 'checkout.ccp_title';
+  return 'conf.cod';
+};
+
+// Human-readable payment method label shared by confirmation, tracking and invoice pages
+window.getPaymentMethodLabel = function (method) {
+  const t = (key, fallback) => (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(key, fallback) : fallback;
+  if (method === 'chargily') return t('conf.epay', 'دفع إلكتروني (بطاقة ذهبية / CIB)');
+  if (method === 'bank-transfer') return t('checkout.ccp_title', 'تحويل بريدي / بنكي (CCP / BaridiMob)');
+  return t('conf.cod', 'الدفع عند الاستلام');
+};

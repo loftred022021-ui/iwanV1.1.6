@@ -139,9 +139,20 @@ async function loadInvoiceStoreIdentity() {
                 document.getElementById('custDeliveryType').textContent = order.delivery_type === 'desk' ? t('invoice.desk_pickup', 'استلام من مكتب التوصيل') : t('invoice.home_delivery', 'توصيل للمنزل');
 
                 // Payment info
-                document.getElementById('invPayMethod').textContent = order.payment_method === 'chargily' ? t('conf.epay', 'دفع إلكتروني (بطاقة ذهبية / CIB)') : t('features.cod_title', 'الدفع عند الاستلام') + ' (COD)';
+                document.getElementById('invPayMethod').setAttribute('data-i18n', window.getPaymentMethodKey(order.payment_method));
+                document.getElementById('invPayMethod').textContent = window.getPaymentMethodLabel(order.payment_method);
                 document.getElementById('invPayStatus').style.color = order.payment_status === 'paid' ? '#15803d' : '#b45309';
-                document.getElementById('invPayStatus').textContent = order.payment_status === 'paid' ? t('invoice.status_paid', 'مدفوع إلكترونياً بالكامل ✅') : t('invoice.status_unpaid', 'قيد التحصيل نقداً عند الاستلام 📦');
+                let invStatusText;
+                if (order.payment_status === 'paid') {
+                    invStatusText = t('invoice.status_paid', 'مدفوع إلكترونياً بالكامل ✅');
+                } else if (order.payment_method === 'chargily') {
+                    invStatusText = t('invoice.status_pending_epay', 'بانتظار تأكيد الدفع الإلكتروني');
+                } else if (order.payment_method === 'bank-transfer') {
+                    invStatusText = t('invoice.status_pending_bank', 'بانتظار استلام التحويل');
+                } else {
+                    invStatusText = t('invoice.status_unpaid', 'قيد التحصيل نقداً عند الاستلام 📦');
+                }
+                document.getElementById('invPayStatus').textContent = invStatusText;
 
                 // Items list
                 if (!items || !items.length) {

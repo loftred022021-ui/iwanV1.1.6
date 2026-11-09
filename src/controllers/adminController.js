@@ -209,6 +209,8 @@ async function getPublicStoreSettings(req, res) {
             if (Object.prototype.hasOwnProperty.call(all, key)) publicSettings[key] = all[key];
         }
         publicSettings.demo_mode = process.env.DEMO_MODE === 'true';
+        // true only when Chargily API keys are configured: live stores hide the card option otherwise
+        publicSettings.chargily_configured = Boolean(storeConfig.chargily.secretKey);
         res.json(publicSettings);
     } catch (error) {
         console.error('Error fetching public store settings:', error);

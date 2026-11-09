@@ -88,7 +88,7 @@ class MailService {
                     <p style="margin: 5px 0;"><strong>تكلفة الشحن:</strong> ${Number(order.shipping_cost || 0).toLocaleString()} ${storeConfig.currencySymbol}</p>
                     <p style="margin: 5px 0; font-size: 1.1em; color: var(--primary-color);"><strong>المجموع الإجمالي:</strong> ${Number(order.total).toLocaleString()} ${storeConfig.currencySymbol}</p>
                     <p style="margin: 5px 0;"><strong>عنوان التوصيل:</strong> ${order.address || order.city || ''} (${order.wilaya_name || ''})</p>
-                    <p style="margin: 5px 0;"><strong>طريقة الدفع:</strong> ${order.payment_method === 'chargily' ? 'دفع إلكتروني (بطاقة ذهبية / CIB)' : 'الدفع عند الاستلام (COD)'}</p>
+                    <p style="margin: 5px 0;"><strong>طريقة الدفع:</strong> ${order.payment_method === 'chargily' ? 'دفع إلكتروني (بطاقة ذهبية / CIB)' : (order.payment_method === 'bank-transfer' ? 'تحويل بريدي / بنكي (CCP / BaridiMob)' : 'الدفع عند الاستلام (COD)')}</p>
                 </div>
 
                 <div style="text-align: center; margin: 30px 0;">
