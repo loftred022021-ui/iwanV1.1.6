@@ -65,7 +65,7 @@
         <div class="header-search">
           <form action="shop.html" method="GET" class="header-search-form">
             <i class="fas fa-search header-search-icon"></i>
-            <input type="text" name="search" data-i18n-placeholder="common.search_placeholder" placeholder="ابحث عن أزياء، إلكترونيات، عطور، مستلزمات المنزل..." autocomplete="off">
+            <input type="text" name="search" data-i18n-placeholder="common.search_placeholder" placeholder="..." autocomplete="off">
             <button type="submit" class="header-search-btn" data-i18n="common.search">بحث</button>
           </form>
         </div>
@@ -100,13 +100,13 @@
       <nav class="sub-nav">
         <div class="container sub-nav-container">
           <ul class="nav-links">
-            <li><a href="index.html" class="${active === 'home' ? 'active' : ''}"><i class="fas fa-house"></i> <span data-i18n="nav.home">الرئيسية</span></a></li>
-            <li><a href="shop.html" class="${active === 'shop' ? 'active' : ''}"><i class="fas fa-th-large"></i> <span data-i18n="categories.all">جميع المنتجات</span></a></li>
-            <li><a href="shop.html?category=أزياء وملابس"><span data-i18n="categories.fashion">أزياء وملابس</span></a></li>
-            <li><a href="shop.html?category=ساعات وإكسسوارات"><span data-i18n="categories.watches">ساعات وإكسسوارات</span></a></li>
-            <li><a href="shop.html?category=عطور ومستحضرات تجميل"><span data-i18n="categories.beauty">عطور وتجميل</span></a></li>
-            <li><a href="shop.html?category=منزل وديكور"><span data-i18n="categories.home">منزل وديكور</span></a></li>
-            <li><a href="shop.html?category=هواتف وإلكترونيات"><span data-i18n="categories.electronics">إلكترونيات</span></a></li>
+            <li><a href="index.html" data-nav-item="home" class="${active === 'home' ? 'active' : ''}"><i class="fas fa-house"></i> <span data-i18n="nav.home">الرئيسية</span></a></li>
+            <li><a href="shop.html" data-nav-item="all" class="${active === 'shop' ? 'active' : ''}"><i class="fas fa-th-large"></i> <span data-i18n="categories.all">جميع المنتجات</span></a></li>
+            <li><a href="shop.html?category=أزياء وملابس" data-nav-item="cat1"><span data-i18n="categories.fashion">أزياء وملابس</span></a></li>
+            <li><a href="shop.html?category=ساعات وإكسسوارات" data-nav-item="cat2"><span data-i18n="categories.watches">ساعات وإكسسوارات</span></a></li>
+            <li><a href="shop.html?category=عطور ومستحضرات تجميل" data-nav-item="cat3"><span data-i18n="categories.beauty">عطور وتجميل</span></a></li>
+            <li><a href="shop.html?category=منزل وديكور" data-nav-item="cat4"><span data-i18n="categories.home">منزل وديكور</span></a></li>
+            <li><a href="shop.html?category=هواتف وإلكترونيات" data-nav-item="cat5"><span data-i18n="categories.electronics">إلكترونيات</span></a></li>
           </ul>
         </div>
       </nav>
@@ -141,6 +141,7 @@
               <li><a href="cart.html"><i class="fas fa-angle-left"></i> <span data-i18n="footer.link_cart">سلة التسوق</span></a></li>
               <li><a href="wishlist.html"><i class="fas fa-angle-left"></i> <span data-i18n="footer.link_wishlist">قائمة المفضلة</span></a></li>
               <li><a href="track-order.html"><i class="fas fa-angle-left"></i> <span data-i18n="footer.link_track">تتبع طلبيتك</span></a></li>
+              <li><a href="#" data-action="openShippingRatesModal"><i class="fas fa-angle-left"></i> <span data-i18n="footer.link_shipping_rates">أسعار التوصيل للولايات</span></a></li>
               <li><a href="terms.html"><i class="fas fa-angle-left"></i> <span data-i18n="footer.link_terms">الشروط والأحكام</span></a></li>
               <li><a href="privacy.html"><i class="fas fa-angle-left"></i> <span data-i18n="footer.link_privacy">سياسة الخصوصية</span></a></li>
             </ul>
@@ -243,8 +244,8 @@
   function updateSearchPlaceholders() {
     const isMobile = window.matchMedia('(max-width: 480px)').matches;
     const targetKey = isMobile ? 'common.search_placeholder_short' : 'common.search_placeholder';
-    const shortText = window.I18n && typeof window.I18n.t === 'function' ? window.I18n.t('common.search_placeholder_short', 'ابحث عن منتج...') : 'ابحث عن منتج...';
-    const fullText = window.I18n && typeof window.I18n.t === 'function' ? window.I18n.t('common.search_placeholder', 'ابحث عن ملابس، إلكترونيات، عطور، أدوات منزلية...') : 'ابحث عن ملابس، إلكترونيات، عطور، أدوات منزلية...';
+    const shortText = window.I18n && typeof window.I18n.t === 'function' ? window.I18n.t('common.search_placeholder_short', '...') : '...';
+    const fullText = window.I18n && typeof window.I18n.t === 'function' ? window.I18n.t('common.search_placeholder', '...') : '...';
     const text = isMobile ? shortText : fullText;
 
     document.querySelectorAll('.header-search input[name="search"], .header-search-form input[type="text"]').forEach(input => {
@@ -297,6 +298,14 @@
     // Trigger i18n translation on newly injected layout elements only if language is not Arabic
     if (window.I18n && typeof window.I18n.translatePage === 'function' && window.I18n.currentLang !== 'ar') {
       window.I18n.translatePage().then(() => updateSearchPlaceholders()).catch(() => {});
+    }
+
+    // Re-apply cached/loaded store settings to newly injected header & footer
+    if (typeof window.applyGlobalStoreSettings === 'function') {
+      try {
+        const s = window.storeSettings || JSON.parse(localStorage.getItem('store_settings_cache') || 'null');
+        if (s) window.applyGlobalStoreSettings(s);
+      } catch (e) {}
     }
   }
 

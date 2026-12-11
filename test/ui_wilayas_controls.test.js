@@ -1,0 +1,119 @@
+const { describe, test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const db = require('../src/data/db-connection');
+const wilayaController = require('../src/controllers/wilayaController');
+const adminController = require('../src/controllers/adminController');
+
+function mockRes() {
+    return {
+        statusCode: 200,
+        body: null,
+        status(code) { this.statusCode = code; return this; },
+        json(payload) { this.body = payload; return this; }
+    };
+}
+
+describe('58 Wilayas Admin Controls & Storefront UI Customization', () => {
+    test.before(async () => {
+        await db.initializeDatabase();
+    });
+
+    test('PUT /api/wilayas/:id handler updates prices, duration, and active state', async () => {
+        const orig = await db.getWilayaById(16);
+        assert.ok(orig, 'Wilaya 16 must exist');
+
+        const res = mockRes();
+        await wilayaController.updateWilayaPrice({
+            params: { id: '16' },
+            body: {
+                home_delivery_price: 450,
+                desk_delivery_price: 280,
+                delivery_time_days: '24 ساعة',
+                is_active: false
+            }
+        }, res);
+
+        assert.strictEqual(res.statusCode, 200);
+        assert.strictEqual(res.body.wilaya.home_delivery_price, 450);
+        assert.strictEqual(res.body.wilaya.desk_delivery_price, 280);
+        assert.strictEqual(res.body.wilaya.delivery_time_days, '24 ساعة');
+        assert.strictEqual(res.body.wilaya.is_active, false);
+
+        // Disabled wilaya cannot accept orders
+        await assert.rejects(
+            () => db.createOrder({
+                cart: [{ id: 1, quantity: 1 }],
+                shippingInfo: { fullName: 'Test', phone: '0550112233', address: 'Test', wilayaId: 16, deliveryType: 'home' }
+            }),
+            /غير متاح/
+        );
+
+        // Restore original wilaya 16 values
+        const restoreRes = mockRes();
+        await wilayaController.updateWilayaPrice({
+            params: { id: '16' },
+            body: {
+                home_delivery_price: orig.home_delivery_price,
+                desk_delivery_price: orig.desk_delivery_price,
+                delivery_time_days: orig.delivery_time_days,
+                is_active: true
+            }
+        }, restoreRes);
+        assert.strictEqual(restoreRes.statusCode, 200);
+    });
+
+    test('PUT /api/wilayas/:id rejects negative prices or invalid active values with 400', async () => {
+        for (const badBody of [
+            { home_delivery_price: -100 },
+            { desk_delivery_price: 'abc' },
+            { delivery_time_days: '   ' },
+            { is_active: 'maybe' },
+            {}
+        ]) {
+            const res = mockRes();
+            await wilayaController.updateWilayaPrice({ params: { id: '16' }, body: badBody }, res);
+            assert.strictEqual(res.statusCode, 400, JSON.stringify(badBody));
+            assert.strictEqual(res.body.code, 'INVALID_WILAYA_DATA');
+        }
+    });
+
+    test('Hero banner & navigation bar customization keys are public and validate URLs', async () => {
+        const res = mockRes();
+        await adminController.updateStoreSettings({
+            body: {
+                hero_badge_text: 'عروض الصيف',
+                hero_title: 'تخفيضات كبرى على كل المنتجات',
+                hero_image_desktop: '/images/hero-banner-desktop.webp',
+                nav_cat_1_label: 'ملابس رجالية',
+                nav_cat_1_url: 'shop.html?category=أزياء وملابس',
+                nav_sync_category_cards: 'true'
+            }
+        }, res);
+        assert.strictEqual(res.statusCode, 200);
+
+        const pubRes = mockRes();
+        await adminController.getPublicStoreSettings({}, pubRes);
+        assert.strictEqual(pubRes.statusCode, 200);
+        assert.strictEqual(pubRes.body.hero_badge_text, 'عروض الصيف');
+        assert.strictEqual(pubRes.body.hero_title, 'تخفيضات كبرى على كل المنتجات');
+        assert.strictEqual(pubRes.body.nav_cat_1_label, 'ملابس رجالية');
+
+        const badRes = mockRes();
+        await adminController.updateStoreSettings({
+            body: { nav_cat_1_url: 'javascript:alert(1)' }
+        }, badRes);
+        assert.strictEqual(badRes.statusCode, 400);
+        assert.strictEqual(badRes.body.code, 'INVALID_SETTING_URL');
+    });
+
+    test('Search input placeholders contain only dots across all locales', () => {
+        for (const lang of ['ar', 'fr', 'en']) {
+            const dict = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', `${lang}.json`), 'utf8'));
+            assert.strictEqual(dict.common.search_placeholder, '...', `${lang} common.search_placeholder`);
+            assert.strictEqual(dict.common.search_placeholder_short, '...', `${lang} common.search_placeholder_short`);
+            assert.strictEqual(dict.shop.search_placeholder, '...', `${lang} shop.search_placeholder`);
+        }
+    });
+});

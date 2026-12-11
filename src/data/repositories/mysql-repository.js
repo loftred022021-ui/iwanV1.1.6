@@ -1053,8 +1053,10 @@ class MysqlRepository {
     }
 
     if (!updates.length) return false;
-    params.push(Number(id));
-    const [res] = await this.pool.query(`UPDATE wilayas SET ${updates.join(', ')} WHERE id = ?`, params);
+    const numId = Number(id) || 0;
+    const codeStr = String(id).padStart(2, '0');
+    params.push(numId, codeStr);
+    const [res] = await this.pool.query(`UPDATE wilayas SET ${updates.join(', ')} WHERE id = ? OR code = ?`, params);
     return res.affectedRows > 0;
   }
 
@@ -1163,10 +1165,13 @@ class MysqlRepository {
 
       if (wilayaId && Number.isInteger(wilayaId) && wilayaId >= 1 && wilayaId <= 58) {
         const [wilayaRows] = await connection.query(
-          'SELECT id, name_ar, home_delivery_price, desk_delivery_price FROM wilayas WHERE id = ? LIMIT 1',
+          'SELECT id, name_ar, home_delivery_price, desk_delivery_price, is_active FROM wilayas WHERE id = ? LIMIT 1',
           [wilayaId]
         );
         if (wilayaRows[0]) {
+          if (wilayaRows[0].is_active === 0 || wilayaRows[0].is_active === false) {
+            throw new Error('التوصيل غير متاح حالياً لهذه الولاية');
+          }
           finalWilayaName = wilayaRows[0].name_ar;
           serverShippingCost = deliveryType === 'desk' 
             ? Number(wilayaRows[0].desk_delivery_price) 
@@ -1948,6 +1953,34 @@ class MysqlRepository {
       ccp_rip: '00799999001234567890',
       ccp_account_holder: '',
       announcement_bar_text: 'توصيل سريع متوفر لـ 58 ولاية والدفع عند الاستلام!',
+      hero_badge_text: '',
+      hero_title: '',
+      hero_subtitle: '',
+      hero_primary_btn_text: '',
+      hero_primary_btn_url: '',
+      hero_secondary_btn_text: '',
+      hero_secondary_btn_url: '',
+      hero_image_desktop: '',
+      hero_image_mobile: '',
+      home_categories_title: '',
+      home_categories_subtitle: '',
+      home_featured_title: '',
+      home_featured_subtitle: '',
+      nav_home_label: '',
+      nav_home_url: '',
+      nav_all_label: '',
+      nav_all_url: '',
+      nav_cat_1_label: '',
+      nav_cat_1_url: '',
+      nav_cat_2_label: '',
+      nav_cat_2_url: '',
+      nav_cat_3_label: '',
+      nav_cat_3_url: '',
+      nav_cat_4_label: '',
+      nav_cat_4_url: '',
+      nav_cat_5_label: '',
+      nav_cat_5_url: '',
+      nav_sync_category_cards: 'true',
       facebook_pixel_id: '',
       tiktok_pixel_id: '',
       google_analytics_id: '',
@@ -2166,8 +2199,8 @@ function createFallbackRepository() {
   const adminPassword = process.env.ADMIN_PASSWORD || 'adminpassword';
 
   const state = {
-    products: [...DEFAULT_PRODUCTS],
-    wilayas: [...DEFAULT_WILAYAS],
+    products: DEFAULT_PRODUCTS.map(p => ({ ...p })),
+    wilayas: DEFAULT_WILAYAS.map(w => ({ ...w })),
     users: [
       {
         id: 1,
@@ -2534,6 +2567,9 @@ function createFallbackRepository() {
       if (wilayaId) {
         const wilaya = state.wilayas.find(w => w.id === wilayaId || w.code === String(wilayaId));
         if (wilaya) {
+          if (wilaya.is_active === false || wilaya.is_active === 0) {
+            throw new Error('التوصيل غير متاح حالياً لهذه الولاية');
+          }
           rawShippingCost = shippingInfo.deliveryType === 'desk' ? Number(wilaya.desk_delivery_price || 0) : Number(wilaya.home_delivery_price || 0);
         }
       }
@@ -3261,6 +3297,34 @@ function createFallbackRepository() {
           ccp_rip: '00799999001234567890',
           ccp_account_holder: '',
           announcement_bar_text: 'توصيل سريع متوفر لـ 58 ولاية والدفع عند الاستلام!',
+          hero_badge_text: '',
+          hero_title: '',
+          hero_subtitle: '',
+          hero_primary_btn_text: '',
+          hero_primary_btn_url: '',
+          hero_secondary_btn_text: '',
+          hero_secondary_btn_url: '',
+          hero_image_desktop: '',
+          hero_image_mobile: '',
+          home_categories_title: '',
+          home_categories_subtitle: '',
+          home_featured_title: '',
+          home_featured_subtitle: '',
+          nav_home_label: '',
+          nav_home_url: '',
+          nav_all_label: '',
+          nav_all_url: '',
+          nav_cat_1_label: '',
+          nav_cat_1_url: '',
+          nav_cat_2_label: '',
+          nav_cat_2_url: '',
+          nav_cat_3_label: '',
+          nav_cat_3_url: '',
+          nav_cat_4_label: '',
+          nav_cat_4_url: '',
+          nav_cat_5_label: '',
+          nav_cat_5_url: '',
+          nav_sync_category_cards: 'true',
           facebook_pixel_id: '',
           tiktok_pixel_id: '',
           google_analytics_id: '',

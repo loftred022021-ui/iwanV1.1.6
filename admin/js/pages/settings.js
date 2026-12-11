@@ -42,6 +42,20 @@
                             preview.style.display = 'block';
                         }
                     }
+                    if (settings.hero_image_desktop) {
+                        const preview = document.getElementById('heroDesktopPreview');
+                        if (preview) {
+                            preview.src = settings.hero_image_desktop;
+                            preview.style.display = 'block';
+                        }
+                    }
+                    if (settings.hero_image_mobile) {
+                        const preview = document.getElementById('heroMobilePreview');
+                        if (preview) {
+                            preview.src = settings.hero_image_mobile;
+                            preview.style.display = 'block';
+                        }
+                    }
                 }
             } catch (err) {
                 console.error('Error loading settings:', err);
@@ -114,6 +128,18 @@
                     uploadSingleMedia(this, 'setting_store_favicon', 'faviconPreview');
                 });
             }
+            const heroDesktopFileInput = document.getElementById('heroDesktopFileInput');
+            if (heroDesktopFileInput) {
+                heroDesktopFileInput.addEventListener('change', function() {
+                    uploadSingleMedia(this, 'setting_hero_image_desktop', 'heroDesktopPreview');
+                });
+            }
+            const heroMobileFileInput = document.getElementById('heroMobileFileInput');
+            if (heroMobileFileInput) {
+                heroMobileFileInput.addEventListener('change', function() {
+                    uploadSingleMedia(this, 'setting_hero_image_mobile', 'heroMobilePreview');
+                });
+            }
 
             // Keyboard support for upload labels (Enter / Space)
             document.querySelectorAll('.upload-btn[for]').forEach(lbl => {
@@ -170,6 +196,34 @@
                 ccp_rip: ccpValue('setting_ccp_rip'),
                 ccp_account_holder: document.getElementById('setting_ccp_account_holder').value.trim(),
                 announcement_bar_text: document.getElementById('setting_announcement_bar_text').value.trim(),
+                hero_badge_text: document.getElementById('setting_hero_badge_text').value.trim(),
+                hero_title: document.getElementById('setting_hero_title').value.trim(),
+                hero_subtitle: document.getElementById('setting_hero_subtitle').value.trim(),
+                hero_primary_btn_text: document.getElementById('setting_hero_primary_btn_text').value.trim(),
+                hero_primary_btn_url: document.getElementById('setting_hero_primary_btn_url').value.trim(),
+                hero_secondary_btn_text: document.getElementById('setting_hero_secondary_btn_text').value.trim(),
+                hero_secondary_btn_url: document.getElementById('setting_hero_secondary_btn_url').value.trim(),
+                hero_image_desktop: document.getElementById('setting_hero_image_desktop').value.trim(),
+                hero_image_mobile: document.getElementById('setting_hero_image_mobile').value.trim(),
+                home_categories_title: document.getElementById('setting_home_categories_title').value.trim(),
+                home_categories_subtitle: document.getElementById('setting_home_categories_subtitle').value.trim(),
+                home_featured_title: document.getElementById('setting_home_featured_title').value.trim(),
+                home_featured_subtitle: document.getElementById('setting_home_featured_subtitle').value.trim(),
+                nav_home_label: document.getElementById('setting_nav_home_label').value.trim(),
+                nav_home_url: document.getElementById('setting_nav_home_url').value.trim(),
+                nav_all_label: document.getElementById('setting_nav_all_label').value.trim(),
+                nav_all_url: document.getElementById('setting_nav_all_url').value.trim(),
+                nav_cat_1_label: document.getElementById('setting_nav_cat_1_label').value.trim(),
+                nav_cat_1_url: document.getElementById('setting_nav_cat_1_url').value.trim(),
+                nav_cat_2_label: document.getElementById('setting_nav_cat_2_label').value.trim(),
+                nav_cat_2_url: document.getElementById('setting_nav_cat_2_url').value.trim(),
+                nav_cat_3_label: document.getElementById('setting_nav_cat_3_label').value.trim(),
+                nav_cat_3_url: document.getElementById('setting_nav_cat_3_url').value.trim(),
+                nav_cat_4_label: document.getElementById('setting_nav_cat_4_label').value.trim(),
+                nav_cat_4_url: document.getElementById('setting_nav_cat_4_url').value.trim(),
+                nav_cat_5_label: document.getElementById('setting_nav_cat_5_label').value.trim(),
+                nav_cat_5_url: document.getElementById('setting_nav_cat_5_url').value.trim(),
+                nav_sync_category_cards: document.getElementById('setting_nav_sync_category_cards').checked ? 'true' : 'false',
                 facebook_pixel_id: document.getElementById('setting_facebook_pixel_id').value.trim(),
                 tiktok_pixel_id: document.getElementById('setting_tiktok_pixel_id').value.trim(),
                 google_analytics_id: document.getElementById('setting_google_analytics_id').value.trim(),
@@ -233,6 +287,38 @@
             }
         }
 
+        function resetStorefrontUiFields() {
+            const uiFieldIds = [
+                'setting_hero_badge_text', 'setting_hero_title', 'setting_hero_subtitle',
+                'setting_hero_primary_btn_text', 'setting_hero_primary_btn_url',
+                'setting_hero_secondary_btn_text', 'setting_hero_secondary_btn_url',
+                'setting_hero_image_desktop', 'setting_hero_image_mobile',
+                'setting_home_categories_title', 'setting_home_categories_subtitle',
+                'setting_home_featured_title', 'setting_home_featured_subtitle',
+                'setting_nav_home_label', 'setting_nav_home_url',
+                'setting_nav_all_label', 'setting_nav_all_url',
+                'setting_nav_cat_1_label', 'setting_nav_cat_1_url',
+                'setting_nav_cat_2_label', 'setting_nav_cat_2_url',
+                'setting_nav_cat_3_label', 'setting_nav_cat_3_url',
+                'setting_nav_cat_4_label', 'setting_nav_cat_4_url',
+                'setting_nav_cat_5_label', 'setting_nav_cat_5_url'
+            ];
+            uiFieldIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            ['heroDesktopPreview', 'heroMobilePreview'].forEach(id => {
+                const img = document.getElementById(id);
+                if (img) {
+                    img.src = '';
+                    img.style.display = 'none';
+                }
+            });
+            const syncCb = document.getElementById('setting_nav_sync_category_cards');
+            if (syncCb) syncCb.checked = true;
+            AdminUI.showToast('تم تفريغ الحقول لاستعادة النصوص الافتراضية. اضغط "حفظ كافة التغييرات" للتأكيد.', 'info');
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             loadSettings();
             initMediaUploaders();
@@ -243,3 +329,4 @@ window.loadSettings = loadSettings;
 window.uploadSingleMedia = uploadSingleMedia;
 window.saveSettings = saveSettings;
 window.testTelegramNotification = testTelegramNotification;
+window.resetStorefrontUiFields = resetStorefrontUiFields;

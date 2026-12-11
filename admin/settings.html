@@ -31,6 +31,7 @@
                     <li><a href="users.html">العملاء</a></li>
                     <li><a href="coupons.html">الكوبونات</a></li>
                     <li><a href="reviews.html">التقييمات</a></li>
+                    <li><a href="wilayas.html">الولايات والتوصيل</a></li>
                     <li><a href="settings.html" class="active">الإعدادات</a></li>
                     <li><a href="../documentation/index.html" target="_blank" class="text-indigo fw-600"><i class="fas fa-book-open"></i> التوثيق</a></li>
                 </ul>
@@ -61,6 +62,7 @@
                 <li><a href="users.html"><i class="fas fa-users"></i> إدارة المستخدمين</a></li>
                 <li><a href="coupons.html"><i class="fas fa-ticket-alt"></i> قسائم الخصم</a></li>
                 <li><a href="reviews.html"><i class="fas fa-star"></i> تقييمات المنتجات</a></li>
+                <li><a href="wilayas.html"><i class="fas fa-truck-fast"></i> أسعار التوصيل (58 ولاية)</a></li>
                 <li><a href="settings.html" class="active"><i class="fas fa-cog"></i> الإعدادات والبكسلات</a></li>
                 <li><a href="../index.html"><i class="fas fa-store"></i> واجهة المتجر</a></li>
                 <li class="sidebar-logout-item">
@@ -179,6 +181,213 @@
                             <label><i class="fas fa-certificate"></i> سياسة الضمان والجودة (Warranty Policy)</label>
                             <textarea id="setting_warranty_policy" rows="3"></textarea>
                         </div>
+                    </div>
+                </div>
+
+                <!-- 3b. Storefront Hero Banner & Homepage Controls -->
+                <div class="settings-section-card">
+                    <h3><i class="fas fa-image text-blue"></i> تخصيص البانر الرئيسي وعناوين الصفحة الرئيسية</h3>
+                    <p class="settings-desc-note">تحكم في نصوص وصور البانر الرئيسي وأقسام الصفحة الرئيسية. اترك أي حقل فارغاً للاحتفاظ بالنص أو الصورة الافتراضية.</p>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="setting_hero_badge_text">نص الشارة العلوية للبانر</label>
+                            <input type="text" id="setting_hero_badge_text" maxlength="120" placeholder="🇩🇿 المتجر الإلكتروني الموثوق في الجزائر">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting_hero_title">العنوان الرئيسي للبانر (H1)</label>
+                            <input type="text" id="setting_hero_title" maxlength="200" placeholder="تسوق أحدث المنتجات العصرية بأفضل الأسعار">
+                        </div>
+                    </div>
+
+                    <div class="form-group form-group-mt16">
+                        <label for="setting_hero_subtitle">النص الفرعي أسفل العنوان (اختياري)</label>
+                        <textarea id="setting_hero_subtitle" rows="2" maxlength="400" placeholder="وصف مختصر يظهر أسفل العنوان الرئيسي في البانر..."></textarea>
+                    </div>
+
+                    <div class="form-grid form-grid-mt16">
+                        <div class="form-group">
+                            <label for="setting_hero_primary_btn_text">نص الزر الرئيسي</label>
+                            <input type="text" id="setting_hero_primary_btn_text" maxlength="80" placeholder="ابدأ التسوق الآن">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting_hero_primary_btn_url">رابط الزر الرئيسي</label>
+                            <input type="text" id="setting_hero_primary_btn_url" maxlength="500" placeholder="shop.html" dir="ltr">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting_hero_secondary_btn_text">نص الزر الثانوي</label>
+                            <input type="text" id="setting_hero_secondary_btn_text" maxlength="80" placeholder="تتبع طلبك الحالي">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting_hero_secondary_btn_url">رابط الزر الثانوي</label>
+                            <input type="text" id="setting_hero_secondary_btn_url" maxlength="500" placeholder="track-order.html" dir="ltr">
+                        </div>
+                    </div>
+
+                    <div class="form-grid form-grid-mt16">
+                        <div class="form-group">
+                            <label for="heroDesktopFileInput">صورة البانر الرئيسي (سطح المكتب)</label>
+                            <div class="upload-field-row">
+                                <img id="heroDesktopPreview" class="media-preview-box" alt="Hero Desktop Preview" width="48" height="48">
+                                <input type="text" id="setting_hero_image_desktop" placeholder="/images/hero-banner-desktop.webp" class="relative-grow" dir="ltr">
+                                <label for="heroDesktopFileInput" class="upload-btn" role="button" tabindex="0" title="رفع صورة البانر للحاسوب">
+                                    <i class="fas fa-cloud-upload-alt"></i> <span>رفع صورة</span>
+                                </label>
+                                <input type="file" id="heroDesktopFileInput" accept="image/*" class="file-input-hidden">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="heroMobileFileInput">صورة البانر الرئيسي (الهاتف)</label>
+                            <div class="upload-field-row">
+                                <img id="heroMobilePreview" class="media-preview-box" alt="Hero Mobile Preview" width="48" height="48">
+                                <input type="text" id="setting_hero_image_mobile" placeholder="/images/hero-banner-mobile.webp" class="relative-grow" dir="ltr">
+                                <label for="heroMobileFileInput" class="upload-btn" role="button" tabindex="0" title="رفع صورة البانر للهاتف">
+                                    <i class="fas fa-cloud-upload-alt"></i> <span>رفع صورة</span>
+                                </label>
+                                <input type="file" id="heroMobileFileInput" accept="image/*" class="file-input-hidden">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid form-grid-mt16">
+                        <div class="form-group">
+                            <label for="setting_home_categories_title">عنوان قسم التصنيفات</label>
+                            <input type="text" id="setting_home_categories_title" maxlength="120" placeholder="تسوق حسب التصنيف">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting_home_categories_subtitle">وصف قسم التصنيفات</label>
+                            <input type="text" id="setting_home_categories_subtitle" maxlength="250" placeholder="استكشف تشكيلاتنا المتنوعة المختارة بعناية لأجود المنتجات">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting_home_featured_title">عنوان قسم المنتجات المميزة</label>
+                            <input type="text" id="setting_home_featured_title" maxlength="120" placeholder="المنتجات المميزة">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting_home_featured_subtitle">وصف قسم المنتجات المميزة</label>
+                            <input type="text" id="setting_home_featured_subtitle" maxlength="250" placeholder="اخترنا لك أفضل المنتجات ذات التقييمات العالية">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3c. Top Sub-Navigation Bar & Categories Menu Control -->
+                <div class="settings-section-card">
+                    <div class="settings-card-header-row">
+                        <h3><i class="fas fa-bars text-purple"></i> تخصيص شريط التنقل والأقسام العلوي</h3>
+                        <button type="button" data-action="resetStorefrontUiFields" data-args="" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-undo"></i> استعادة الافتراضي
+                        </button>
+                    </div>
+                    <p class="settings-desc-note">تحكم في أسماء وروابط القائمة العلوية في واجهة المتجر (الرئيسية، جميع المنتجات، والأقسام الخمسة). اترك أي حقل فارغاً لاستخدام النص والرابط الافتراضي.</p>
+
+                    <div class="nav-custom-grid">
+                        <div class="nav-custom-item">
+                            <span class="nav-item-badge">1</span>
+                            <div class="form-group">
+                                <label for="setting_nav_home_label">النص (افتراضي: الرئيسية)</label>
+                                <input type="text" id="setting_nav_home_label" maxlength="60" placeholder="الرئيسية">
+                            </div>
+                            <div class="form-group">
+                                <label for="setting_nav_home_url">الرابط</label>
+                                <input type="text" id="setting_nav_home_url" maxlength="500" placeholder="index.html" dir="ltr">
+                            </div>
+                        </div>
+
+                        <div class="nav-custom-item">
+                            <span class="nav-item-badge">2</span>
+                            <div class="form-group">
+                                <label for="setting_nav_all_label">النص (افتراضي: جميع المنتجات)</label>
+                                <input type="text" id="setting_nav_all_label" maxlength="60" placeholder="جميع المنتجات">
+                            </div>
+                            <div class="form-group">
+                                <label for="setting_nav_all_url">الرابط</label>
+                                <input type="text" id="setting_nav_all_url" maxlength="500" placeholder="shop.html" dir="ltr">
+                            </div>
+                        </div>
+
+                        <div class="nav-custom-item">
+                            <span class="nav-item-badge">3</span>
+                            <div class="form-group">
+                                <label for="setting_nav_cat_1_label">القسم 1 (افتراضي: أزياء وملابس)</label>
+                                <input type="text" id="setting_nav_cat_1_label" maxlength="60" placeholder="أزياء وملابس">
+                            </div>
+                            <div class="form-group">
+                                <label for="setting_nav_cat_1_url">الرابط</label>
+                                <input type="text" id="setting_nav_cat_1_url" maxlength="500" placeholder="shop.html?category=أزياء وملابس" dir="ltr">
+                            </div>
+                        </div>
+
+                        <div class="nav-custom-item">
+                            <span class="nav-item-badge">4</span>
+                            <div class="form-group">
+                                <label for="setting_nav_cat_2_label">القسم 2 (افتراضي: ساعات وإكسسوارات)</label>
+                                <input type="text" id="setting_nav_cat_2_label" maxlength="60" placeholder="ساعات وإكسسوارات">
+                            </div>
+                            <div class="form-group">
+                                <label for="setting_nav_cat_2_url">الرابط</label>
+                                <input type="text" id="setting_nav_cat_2_url" maxlength="500" placeholder="shop.html?category=ساعات وإكسسوارات" dir="ltr">
+                            </div>
+                        </div>
+
+                        <div class="nav-custom-item">
+                            <span class="nav-item-badge">5</span>
+                            <div class="form-group">
+                                <label for="setting_nav_cat_3_label">القسم 3 (افتراضي: عطور وتجميل)</label>
+                                <input type="text" id="setting_nav_cat_3_label" maxlength="60" placeholder="عطور وتجميل">
+                            </div>
+                            <div class="form-group">
+                                <label for="setting_nav_cat_3_url">الرابط</label>
+                                <input type="text" id="setting_nav_cat_3_url" maxlength="500" placeholder="shop.html?category=عطور ومستحضرات تجميل" dir="ltr">
+                            </div>
+                        </div>
+
+                        <div class="nav-custom-item">
+                            <span class="nav-item-badge">6</span>
+                            <div class="form-group">
+                                <label for="setting_nav_cat_4_label">القسم 4 (افتراضي: منزل وديكور)</label>
+                                <input type="text" id="setting_nav_cat_4_label" maxlength="60" placeholder="منزل وديكور">
+                            </div>
+                            <div class="form-group">
+                                <label for="setting_nav_cat_4_url">الرابط</label>
+                                <input type="text" id="setting_nav_cat_4_url" maxlength="500" placeholder="shop.html?category=منزل وديكور" dir="ltr">
+                            </div>
+                        </div>
+
+                        <div class="nav-custom-item">
+                            <span class="nav-item-badge">7</span>
+                            <div class="form-group">
+                                <label for="setting_nav_cat_5_label">القسم 5 (افتراضي: إلكترونيات)</label>
+                                <input type="text" id="setting_nav_cat_5_label" maxlength="60" placeholder="إلكترونيات">
+                            </div>
+                            <div class="form-group">
+                                <label for="setting_nav_cat_5_url">الرابط</label>
+                                <input type="text" id="setting_nav_cat_5_url" maxlength="500" placeholder="shop.html?category=هواتف وإلكترونيات" dir="ltr">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="toggle-switch-container form-group-mt16">
+                        <div>
+                            <strong class="text-slate-900 block"><i class="fas fa-sync-alt text-blue"></i> مزامنة أسماء وروابط الأقسام مع بطاقات وفلاتر المتجر</strong>
+                            <small class="text-slate">عند التفعيل، تتحدث بطاقات الأقسام في الصفحة الرئيسية وفلاتر المتجر تلقائياً لتطابق الأسماء المعدلة أعلاه</small>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="setting_nav_sync_category_cards" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 3d. Wilayas Delivery Pricing Shortcut -->
+                <div class="settings-section-card">
+                    <div class="settings-card-header-row">
+                        <div>
+                            <h3><i class="fas fa-truck-fast text-green"></i> أسعار التوصيل للـ 58 ولاية</h3>
+                            <p class="text-slate" style="margin: 4px 0 0;">تعديل أسعار التوصيل للمنزل والمكتب، مدة التوصيل، وتفعيل أو تعطيل الولايات مباشرة.</p>
+                        </div>
+                        <a href="wilayas.html" class="btn btn-primary">
+                            <i class="fas fa-map-marked-alt"></i> فتح إدارة أسعار الولايات
+                        </a>
                     </div>
                 </div>
 

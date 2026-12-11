@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <script src="/js/theme-init.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أسعار التوصيل للـ 58 ولاية - لوحة الإدارة</title>
+    <link rel="stylesheet" href="/fonts/fonts.css">
+    <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.min.css">
+    <link rel="stylesheet" href="css/dashboard.min.css">
+
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/images/logo.png">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo">
+                <a href="../index.html">متجر إيوان - لوحة الإدارة</a>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="../index.html" target="_blank" rel="noopener">معاينة المتجر ↗</a></li>
+                    <li><a href="index.html">لوحة التحكم</a></li>
+                    <li><a href="orders.html">الطلبات</a></li>
+                    <li><a href="products.html">المنتجات</a></li>
+                    <li><a href="users.html">العملاء</a></li>
+                    <li><a href="coupons.html">الكوبونات</a></li>
+                    <li><a href="reviews.html">التقييمات</a></li>
+                    <li><a href="wilayas.html" class="active">الولايات والتوصيل</a></li>
+                    <li><a href="settings.html">الإعدادات</a></li>
+                    <li><a href="../documentation/index.html" target="_blank" class="text-indigo fw-600"><i class="fas fa-book-open"></i> التوثيق</a></li>
+                </ul>
+            </nav>
+            <div class="user-actions admin-user-actions">
+                <a href="../account.html" class="user-icon" title="حساب الأدمن">
+                    <i class="fas fa-user-shield"></i>
+                </a>
+                <a href="#" class="admin-logout-btn text-danger" title="تسجيل الخروج">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Dashboard -->
+    <div class="admin-dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>لوحة الإدارة</h2>
+                <p id="adminUserTag">مدير النظام</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="index.html"><i class="fas fa-tachometer-alt"></i> الإحصائيات العامة</a></li>
+                <li><a href="orders.html"><i class="fas fa-shopping-bag"></i> إدارة الطلبات</a></li>
+                <li><a href="products.html"><i class="fas fa-box"></i> المنتجات والمخزون</a></li>
+                <li><a href="users.html"><i class="fas fa-users"></i> إدارة المستخدمين</a></li>
+                <li><a href="coupons.html"><i class="fas fa-ticket-alt"></i> قسائم الخصم</a></li>
+                <li><a href="reviews.html"><i class="fas fa-star"></i> تقييمات المنتجات</a></li>
+                <li><a href="wilayas.html" class="active"><i class="fas fa-truck-fast"></i> أسعار التوصيل (58 ولاية)</a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> الإعدادات والبكسلات</a></li>
+                <li><a href="../index.html"><i class="fas fa-store"></i> واجهة المتجر</a></li>
+                <li class="sidebar-logout-item">
+                    <a href="#" id="adminLogoutBtn" class="text-danger"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="dashboard-header dashboard-header-flex">
+                <div>
+                    <h1>🚚 إدارة أسعار التوصيل للـ 58 ولاية</h1>
+                    <p class="settings-subtitle">تعديل سعر التوصيل للمنزل، سعر الاستلام من المكتب، مدة التوصيل، وتفعيل أو تعطيل كل ولاية.</p>
+                </div>
+                <div class="page-header-actions">
+                    <button type="button" id="saveAllDirtyBtn" data-action="saveAllDirtyWilayas" data-args="" class="btn btn-success flex-btn-lg" disabled>
+                        <i class="fas fa-save"></i> حفظ التعديلات (<span id="dirtyCountBadge">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-container stats-container-flex">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="statTotalWilayas">58</h3>
+                        <p>إجمالي الولايات</p>
+                    </div>
+                    <div class="stat-icon blue">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="statActiveWilayas">0</h3>
+                        <p>الولايات المفعلة للتوصيل</p>
+                    </div>
+                    <div class="stat-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="statInactiveWilayas">0</h3>
+                        <p>الولايات المعطلة</p>
+                    </div>
+                    <div class="stat-icon orange">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="statAvgHomePrice">0 دج</h3>
+                        <p>متوسط سعر التوصيل للمنزل</p>
+                    </div>
+                    <div class="stat-icon purple">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters Bar -->
+            <div class="filters-bar surface-card">
+                <div class="relative-grow">
+                    <input type="text" id="wilayaSearchInput" placeholder="ابحث برقم الولاية أو اسمها (مثال: 16 أو الجزائر أو Alger)..." class="admin-input">
+                </div>
+                <div>
+                    <select id="wilayaStatusFilter" class="admin-select">
+                        <option value="all">جميع الولايات (58)</option>
+                        <option value="active">الولايات المفعلة فقط</option>
+                        <option value="inactive">الولايات المعطلة فقط</option>
+                    </select>
+                </div>
+                <div class="page-header-actions">
+                    <button type="button" data-action="resetWilayaFilters" data-args="" class="btn btn-secondary">
+                        <i class="fas fa-undo"></i> إعادة تعيين
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bulk Update Card -->
+            <div class="settings-section-card wilayas-bulk-card">
+                <h3><i class="fas fa-sliders-h text-blue"></i> تعديل جماعي سريع</h3>
+                <p class="text-slate wilayas-bulk-hint">طبّق سعراً أو مدة توصيل موحدة على الولايات المحددة (أو على جميع الولايات الظاهرة في الجدول إذا لم تحدد صفوفاً).</p>
+                <div class="wilayas-bulk-grid">
+                    <div class="form-group">
+                        <label for="bulkHomePrice">سعر المنزل (دج)</label>
+                        <input type="number" id="bulkHomePrice" min="0" step="50" placeholder="اتركه فارغاً للتجاهل" class="admin-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="bulkDeskPrice">سعر المكتب (دج)</label>
+                        <input type="number" id="bulkDeskPrice" min="0" step="50" placeholder="اتركه فارغاً للتجاهل" class="admin-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="bulkDeliveryTime">مدة التوصيل</label>
+                        <input type="text" id="bulkDeliveryTime" maxlength="50" placeholder="مثال: 2-4 أيام" class="admin-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="bulkStatus">الحالة</label>
+                        <select id="bulkStatus" class="admin-select">
+                            <option value="">بدون تغيير</option>
+                            <option value="active">تفعيل التوصيل</option>
+                            <option value="inactive">تعطيل التوصيل</option>
+                        </select>
+                    </div>
+                    <div class="wilayas-bulk-actions">
+                        <button type="button" id="applyBulkWilayasBtn" data-action="applyBulkWilayasUpdate" data-args="" class="btn btn-primary">
+                            <i class="fas fa-bolt"></i> تطبيق (<span id="bulkTargetCount">0</span>)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wilayas Table -->
+            <div class="table-responsive">
+                <table class="data-table cards-table wilayas-table">
+                    <thead>
+                        <tr class="table-header-row">
+                            <th class="th-center" style="width:44px;">
+                                <input type="checkbox" id="selectAllWilayasCheckbox" title="تحديد الكل" aria-label="تحديد جميع الولايات الظاهرة">
+                            </th>
+                            <th>الرمز</th>
+                            <th>الولاية</th>
+                            <th>سعر التوصيل للمنزل (دج)</th>
+                            <th>سعر المكتب (دج)</th>
+                            <th>مدة التوصيل</th>
+                            <th class="th-center">تفعيل / تعطيل</th>
+                            <th class="th-center">حفظ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="wilayas-tbody">
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 30px; color: var(--light-text, #64748b);">
+                                <i class="fas fa-spinner fa-spin"></i> جاري تحميل قائمة الولايات الـ 58...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api-client.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/pages/wilayas.js" defer></script>
+</body>
+</html>

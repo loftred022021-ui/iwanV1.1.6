@@ -40,6 +40,7 @@ const ADMIN_PAGES = [
     'admin/users.html',
     'admin/coupons.html',
     'admin/reviews.html',
+    'admin/wilayas.html',
     'admin/settings.html'
 ];
 

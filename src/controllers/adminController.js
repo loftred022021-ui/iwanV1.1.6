@@ -179,11 +179,58 @@ const PUBLIC_SETTING_KEYS = [
     'enable_cod', 'enable_chargily', 'enable_ccp',
     'ccp_account_number', 'ccp_account_key', 'ccp_rip', 'ccp_account_holder',
     'announcement_bar_text',
+    'hero_badge_text', 'hero_title', 'hero_subtitle',
+    'hero_primary_btn_text', 'hero_primary_btn_url',
+    'hero_secondary_btn_text', 'hero_secondary_btn_url',
+    'hero_image_desktop', 'hero_image_mobile',
+    'home_categories_title', 'home_categories_subtitle',
+    'home_featured_title', 'home_featured_subtitle',
+    'nav_home_label', 'nav_home_url',
+    'nav_all_label', 'nav_all_url',
+    'nav_cat_1_label', 'nav_cat_1_url',
+    'nav_cat_2_label', 'nav_cat_2_url',
+    'nav_cat_3_label', 'nav_cat_3_url',
+    'nav_cat_4_label', 'nav_cat_4_url',
+    'nav_cat_5_label', 'nav_cat_5_url',
+    'nav_sync_category_cards',
     'facebook_pixel_id', 'tiktok_pixel_id', 'google_analytics_id', 'snapchat_pixel_id', 'google_client_id'
 ];
 
 // CCP / BaridiMob account fields: digits only, bounded length.
 const CCP_DIGIT_FIELDS = { ccp_account_number: 20, ccp_account_key: 4, ccp_rip: 24 };
+
+const SETTING_URL_FIELDS = [
+    'store_logo', 'store_favicon', 'facebook_url', 'instagram_url', 'tiktok_url',
+    'hero_primary_btn_url', 'hero_secondary_btn_url', 'hero_image_desktop', 'hero_image_mobile',
+    'nav_home_url', 'nav_all_url',
+    'nav_cat_1_url', 'nav_cat_2_url', 'nav_cat_3_url', 'nav_cat_4_url', 'nav_cat_5_url'
+];
+
+const SETTING_TEXT_LIMITS = {
+    hero_badge_text: 120,
+    hero_title: 200,
+    hero_subtitle: 400,
+    hero_primary_btn_text: 80,
+    hero_secondary_btn_text: 80,
+    home_categories_title: 120,
+    home_categories_subtitle: 250,
+    home_featured_title: 120,
+    home_featured_subtitle: 250,
+    nav_home_label: 60,
+    nav_all_label: 60,
+    nav_cat_1_label: 60,
+    nav_cat_2_label: 60,
+    nav_cat_3_label: 60,
+    nav_cat_4_label: 60,
+    nav_cat_5_label: 60
+};
+
+function isUnsafeSettingUrl(raw) {
+    const val = String(raw || '').trim();
+    if (!val) return false;
+    const normalized = val.replace(/[\u0000-\u001F\u007F\s]+/g, '').toLowerCase();
+    return /^(javascript|vbscript|data:text\/html):/.test(normalized) || normalized.startsWith('javascript:') || normalized.startsWith('vbscript:') || normalized.startsWith('data:text/html');
+}
 
 function validateSettingsPayload(body) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -194,6 +241,18 @@ function validateSettingsPayload(body) {
         const value = String(body[key]).replace(/\s+/g, '');
         if (!/^\d+$/.test(value) || value.length > maxLen) return { error: 'INVALID_CCP_FIELD' };
         body[key] = value;
+    }
+    for (const key of SETTING_URL_FIELDS) {
+        if (body[key] === undefined || body[key] === null) continue;
+        const val = String(body[key]).trim();
+        if (isUnsafeSettingUrl(val)) {
+            return { error: 'INVALID_SETTING_URL' };
+        }
+        body[key] = val.slice(0, 500);
+    }
+    for (const [key, maxLen] of Object.entries(SETTING_TEXT_LIMITS)) {
+        if (body[key] === undefined || body[key] === null) continue;
+        body[key] = String(body[key]).trim().slice(0, maxLen);
     }
     if (body.ccp_account_holder !== undefined && body.ccp_account_holder !== null) {
         body.ccp_account_holder = String(body.ccp_account_holder).trim().slice(0, 80);

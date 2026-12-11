@@ -169,14 +169,15 @@
                     <div class="banner-inner">
                         <div class="hero-badge-pill">
                             <i class="fas fa-shield-halved"></i>
-                            <span data-i18n="home.trusted_badge">🇩🇿 المتجر الإلكتروني الموثوق في الجزائر</span>
+                            <span id="heroBadgeText" data-i18n="home.trusted_badge">🇩🇿 المتجر الإلكتروني الموثوق في الجزائر</span>
                         </div>
-                        <h1 data-i18n="home.hero_title">تسوق أحدث المنتجات العصرية بأفضل الأسعار</h1>
+                        <h1 id="heroTitleHeading" data-i18n="home.hero_title">تسوق أحدث المنتجات العصرية بأفضل الأسعار</h1>
+                        <p class="hero-subtitle" id="heroSubtitle" hidden></p>
                         <div class="hero-cta-group">
-                            <a href="shop.html" class="btn btn-hero-primary">
+                            <a href="shop.html" id="heroPrimaryBtn" class="btn btn-hero-primary">
                                 <i class="fas fa-bag-shopping"></i> <span data-i18n="home.start_shopping">ابدأ التسوق الآن</span>
                             </a>
-                            <a href="track-order.html" class="btn btn-hero-secondary">
+                            <a href="track-order.html" id="heroSecondaryBtn" class="btn btn-hero-secondary">
                                 <i class="fas fa-location-dot"></i> <span data-i18n="home.track_order_btn">تتبع طلبك الحالي</span>
                             </a>
                         </div>
@@ -204,6 +205,7 @@
                         </div>
                         <div class="trust-info">
                             <h2 data-i18n="features.delivery_title">توصيل 58 ولاية</h2>
+                            <a href="#" class="trust-rates-link" data-action="openShippingRatesModal" data-i18n="shipping_rates.view_btn">عرض أسعار التوصيل للولايات</a>
                         </div>
                     </div>
 
@@ -233,8 +235,8 @@
             <div class="container">
                 <div class="section-header-row">
                     <div>
-                        <h2 class="section-main-title" data-i18n="home.categories_title">تسوق حسب التصنيف</h2>
-                        <p class="section-sub-title" data-i18n="home.categories_subtitle">استكشف تشكيلاتنا المتنوعة المختارة بعناية لأجود المنتجات</p>
+                        <h2 id="homeCategoriesTitle" class="section-main-title" data-i18n="home.categories_title">تسوق حسب التصنيف</h2>
+                        <p id="homeCategoriesSubtitle" class="section-sub-title" data-i18n="home.categories_subtitle">استكشف تشكيلاتنا المتنوعة المختارة بعناية لأجود المنتجات</p>
                     </div>
                     <a href="shop.html" class="section-link">
                         <span data-i18n="home.view_all">عرض كل المنتجات</span> <i class="fas fa-chevron-left"></i>
@@ -242,31 +244,31 @@
                 </div>
 
                 <div class="categories-cards-grid">
-                    <a href="shop.html?category=fashion" class="category-card">
+                    <a href="shop.html?category=fashion" class="category-card" data-cat-card="cat1">
                         <div class="category-card-icon">
                             <i class="fas fa-shirt"></i>
                         </div>
                         <h3 data-i18n="categories.fashion">أزياء وملابس</h3>
                     </a>
-                    <a href="shop.html?category=watches" class="category-card">
+                    <a href="shop.html?category=watches" class="category-card" data-cat-card="cat2">
                         <div class="category-card-icon">
                             <i class="fas fa-clock"></i>
                         </div>
                         <h3 data-i18n="categories.watches">ساعات وإكسسوارات</h3>
                     </a>
-                    <a href="shop.html?category=beauty" class="category-card">
+                    <a href="shop.html?category=beauty" class="category-card" data-cat-card="cat3">
                         <div class="category-card-icon">
                             <i class="fas fa-spa"></i>
                         </div>
                         <h3 data-i18n="categories.beauty">عطور وتجميل</h3>
                     </a>
-                    <a href="shop.html?category=home" class="category-card">
+                    <a href="shop.html?category=home" class="category-card" data-cat-card="cat4">
                         <div class="category-card-icon">
                             <i class="fas fa-couch"></i>
                         </div>
                         <h3 data-i18n="categories.home">منزل وديكور</h3>
                     </a>
-                    <a href="shop.html?category=electronics" class="category-card">
+                    <a href="shop.html?category=electronics" class="category-card" data-cat-card="cat5">
                         <div class="category-card-icon">
                             <i class="fas fa-headphones"></i>
                         </div>
@@ -281,8 +283,8 @@
             <div class="container">
                 <div class="section-header-row">
                     <div>
-                        <h2 class="section-main-title" data-i18n="home.featured_title">المنتجات المميزة</h2>
-                        <p class="section-sub-title" data-i18n="home.featured_subtitle">اخترنا لك أفضل المنتجات ذات التقييمات العالية</p>
+                        <h2 id="homeFeaturedTitle" class="section-main-title" data-i18n="home.featured_title">المنتجات المميزة</h2>
+                        <p id="homeFeaturedSubtitle" class="section-sub-title" data-i18n="home.featured_subtitle">اخترنا لك أفضل المنتجات ذات التقييمات العالية</p>
                     </div>
                     <a href="shop.html" class="section-link">
                         <span data-i18n="home.view_all">عرض كل المنتجات</span> <i class="fas fa-chevron-left"></i>
@@ -291,12 +293,12 @@
 
                 <!-- Category Filter Pills Bar -->
                 <div class="category-pills-wrap">
-                    <a href="shop.html" class="category-pill active"><i class="fas fa-th-large"></i> <span data-i18n="categories.all">جميع المنتجات</span></a>
-                    <a href="shop.html?category=fashion" class="category-pill"><i class="fas fa-shirt"></i> <span data-i18n="categories.fashion">أزياء وملابس</span></a>
-                    <a href="shop.html?category=watches" class="category-pill"><i class="fas fa-clock"></i> <span data-i18n="categories.watches">ساعات وإكسسوارات</span></a>
-                    <a href="shop.html?category=beauty" class="category-pill"><i class="fas fa-spa"></i> <span data-i18n="categories.beauty">عطور وتجميل</span></a>
-                    <a href="shop.html?category=home" class="category-pill"><i class="fas fa-couch"></i> <span data-i18n="categories.home">منزل وديكور</span></a>
-                    <a href="shop.html?category=electronics" class="category-pill"><i class="fas fa-headphones"></i> <span data-i18n="categories.electronics">إلكترونيات</span></a>
+                    <a href="shop.html" class="category-pill active" data-cat-pill="all"><i class="fas fa-th-large"></i> <span data-i18n="categories.all">جميع المنتجات</span></a>
+                    <a href="shop.html?category=fashion" class="category-pill" data-cat-pill="cat1"><i class="fas fa-shirt"></i> <span data-i18n="categories.fashion">أزياء وملابس</span></a>
+                    <a href="shop.html?category=watches" class="category-pill" data-cat-pill="cat2"><i class="fas fa-clock"></i> <span data-i18n="categories.watches">ساعات وإكسسوارات</span></a>
+                    <a href="shop.html?category=beauty" class="category-pill" data-cat-pill="cat3"><i class="fas fa-spa"></i> <span data-i18n="categories.beauty">عطور وتجميل</span></a>
+                    <a href="shop.html?category=home" class="category-pill" data-cat-pill="cat4"><i class="fas fa-couch"></i> <span data-i18n="categories.home">منزل وديكور</span></a>
+                    <a href="shop.html?category=electronics" class="category-pill" data-cat-pill="cat5"><i class="fas fa-headphones"></i> <span data-i18n="categories.electronics">إلكترونيات</span></a>
                 </div>
 
                 <div class="products-grid" id="featured-products">
@@ -367,6 +369,7 @@
               <li><a href="cart.html"><i class="fas fa-angle-left"></i> <span data-i18n="footer.link_cart">سلة التسوق</span></a></li>
               <li><a href="wishlist.html"><i class="fas fa-angle-left"></i> <span data-i18n="footer.link_wishlist">قائمة المفضلة</span></a></li>
               <li><a href="track-order.html"><i class="fas fa-angle-left"></i> <span data-i18n="footer.link_track">تتبع طلبيتك</span></a></li>
+              <li><a href="#" data-action="openShippingRatesModal"><i class="fas fa-angle-left"></i> <span data-i18n="footer.link_shipping_rates">أسعار التوصيل للولايات</span></a></li>
               <li><a href="terms.html"><i class="fas fa-angle-left"></i> <span data-i18n="footer.link_terms">الشروط والأحكام</span></a></li>
               <li><a href="privacy.html"><i class="fas fa-angle-left"></i> <span data-i18n="footer.link_privacy">سياسة الخصوصية</span></a></li>
             </ul>

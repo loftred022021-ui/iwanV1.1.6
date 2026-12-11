@@ -703,8 +703,15 @@ function getLocalizedStoreName(rawName) {
   return rawName;
 }
 
+function isSafeStoreUrl(url) {
+  const val = String(url || '').trim();
+  if (!val) return false;
+  const cleaned = val.replace(/[\u0000-\u001F\u007F\s]+/g, '').toLowerCase();
+  return !/^(javascript|vbscript|data:text\/html):/.test(cleaned);
+}
+
 /**
- * Apply Global Dynamic Store Settings (Logo, Branding, Social, Policies, Announcement, Payment Toggles)
+ * Apply Global Dynamic Store Settings (Logo, Branding, Social, Policies, Announcement, Hero, Nav, Payment Toggles)
  */
 function applyGlobalStoreSettings(settings) {
   if (!settings) return;
@@ -898,7 +905,138 @@ function applyGlobalStoreSettings(settings) {
   setCcpField('ccp-account-key', settings.ccp_account_key);
   setCcpField('ccp-rip', settings.ccp_rip);
   setCcpField('ccp-account-holder', settings.ccp_account_holder || localizedStoreName);
+
+  // 7. Hero Banner Customization (Text, Buttons, and Images)
+  const heroSection = document.querySelector('.hero-section');
+  if (heroSection) {
+    const heroBadgeEl = document.getElementById('heroBadgeText') || heroSection.querySelector('.hero-badge-pill [data-i18n], .hero-badge-pill span');
+    if (heroBadgeEl && settings.hero_badge_text && String(settings.hero_badge_text).trim()) {
+      heroBadgeEl.removeAttribute('data-i18n');
+      heroBadgeEl.textContent = String(settings.hero_badge_text).trim();
+    }
+
+    const heroTitleEl = document.getElementById('heroTitleHeading') || heroSection.querySelector('.banner-inner h1');
+    if (heroTitleEl && settings.hero_title && String(settings.hero_title).trim()) {
+      heroTitleEl.removeAttribute('data-i18n');
+      heroTitleEl.textContent = String(settings.hero_title).trim();
+    }
+
+    const heroSubEl = document.getElementById('heroSubtitle');
+    if (heroSubEl) {
+      const subText = String(settings.hero_subtitle || '').trim();
+      if (subText) {
+        heroSubEl.textContent = subText;
+        heroSubEl.hidden = false;
+      } else {
+        heroSubEl.textContent = '';
+        heroSubEl.hidden = true;
+      }
+    }
+
+    const primaryBtn = document.getElementById('heroPrimaryBtn') || heroSection.querySelector('.btn-hero-primary');
+    if (primaryBtn) {
+      const span = primaryBtn.querySelector('span');
+      if (span && settings.hero_primary_btn_text && String(settings.hero_primary_btn_text).trim()) {
+        span.removeAttribute('data-i18n');
+        span.textContent = String(settings.hero_primary_btn_text).trim();
+      }
+      if (settings.hero_primary_btn_url && isSafeStoreUrl(settings.hero_primary_btn_url)) {
+        primaryBtn.setAttribute('href', String(settings.hero_primary_btn_url).trim());
+      }
+    }
+
+    const secondaryBtn = document.getElementById('heroSecondaryBtn') || heroSection.querySelector('.btn-hero-secondary');
+    if (secondaryBtn) {
+      const span = secondaryBtn.querySelector('span');
+      if (span && settings.hero_secondary_btn_text && String(settings.hero_secondary_btn_text).trim()) {
+        span.removeAttribute('data-i18n');
+        span.textContent = String(settings.hero_secondary_btn_text).trim();
+      }
+      if (settings.hero_secondary_btn_url && isSafeStoreUrl(settings.hero_secondary_btn_url)) {
+        secondaryBtn.setAttribute('href', String(settings.hero_secondary_btn_url).trim());
+      }
+    }
+
+    const desktopImgUrl = isSafeStoreUrl(settings.hero_image_desktop) ? String(settings.hero_image_desktop).trim() : '';
+    const mobileImgUrl = isSafeStoreUrl(settings.hero_image_mobile) ? String(settings.hero_image_mobile).trim() : '';
+    const heroPic = heroSection.querySelector('.hero-picture');
+    if (heroPic && (desktopImgUrl || mobileImgUrl)) {
+      const resolvedDesktop = desktopImgUrl || mobileImgUrl;
+      const resolvedMobile = mobileImgUrl || desktopImgUrl;
+      heroPic.querySelectorAll('source').forEach(srcEl => {
+        const media = srcEl.getAttribute('media') || '';
+        srcEl.setAttribute('srcset', media.includes('max-width') ? resolvedMobile : resolvedDesktop);
+        srcEl.removeAttribute('type');
+      });
+      const bgImg = heroPic.querySelector('img.hero-bg-img');
+      if (bgImg) {
+        bgImg.src = resolvedMobile;
+        if (settings.hero_title && String(settings.hero_title).trim()) {
+          bgImg.removeAttribute('data-i18n');
+          bgImg.alt = String(settings.hero_title).trim();
+        }
+      }
+    }
+  }
+
+  // 8. Homepage Section Headings
+  const setTextIfPresent = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && val && String(val).trim()) {
+      el.removeAttribute('data-i18n');
+      el.textContent = String(val).trim();
+    }
+  };
+  setTextIfPresent('homeCategoriesTitle', settings.home_categories_title);
+  setTextIfPresent('homeCategoriesSubtitle', settings.home_categories_subtitle);
+  setTextIfPresent('homeFeaturedTitle', settings.home_featured_title);
+  setTextIfPresent('homeFeaturedSubtitle', settings.home_featured_subtitle);
+
+  // 9. Sub-navigation Bar & Category Labels Customization
+  const navItemsConfig = [
+    { key: 'home', labelKey: 'nav_home_label', urlKey: 'nav_home_url' },
+    { key: 'all', labelKey: 'nav_all_label', urlKey: 'nav_all_url' },
+    { key: 'cat1', labelKey: 'nav_cat_1_label', urlKey: 'nav_cat_1_url' },
+    { key: 'cat2', labelKey: 'nav_cat_2_label', urlKey: 'nav_cat_2_url' },
+    { key: 'cat3', labelKey: 'nav_cat_3_label', urlKey: 'nav_cat_3_url' },
+    { key: 'cat4', labelKey: 'nav_cat_4_label', urlKey: 'nav_cat_4_url' },
+    { key: 'cat5', labelKey: 'nav_cat_5_label', urlKey: 'nav_cat_5_url' }
+  ];
+  const syncCats = settings.nav_sync_category_cards !== 'false';
+
+  navItemsConfig.forEach(item => {
+    const label = String(settings[item.labelKey] || '').trim();
+    const url = String(settings[item.urlKey] || '').trim();
+    const navLink = document.querySelector(`.sub-nav .nav-links a[data-nav-item="${item.key}"]`);
+    if (navLink) {
+      if (label) {
+        const span = navLink.querySelector('span');
+        if (span) {
+          span.removeAttribute('data-i18n');
+          span.textContent = label;
+        }
+      }
+      if (url && isSafeStoreUrl(url)) {
+        navLink.setAttribute('href', url);
+      }
+    }
+
+    if (syncCats && item.key !== 'home') {
+      if (label) {
+        document.querySelectorAll(`[data-cat-card="${item.key}"] h3, [data-cat-pill="${item.key}"] span, [data-cat-filter="${item.key}"] span[data-i18n]`).forEach(el => {
+          el.removeAttribute('data-i18n');
+          el.textContent = label;
+        });
+      }
+      if (url && isSafeStoreUrl(url)) {
+        document.querySelectorAll(`[data-cat-card="${item.key}"], [data-cat-pill="${item.key}"]`).forEach(el => {
+          el.setAttribute('href', url);
+        });
+      }
+    }
+  });
 }
+window.applyGlobalStoreSettings = applyGlobalStoreSettings;
 
 /**
  * Marketing Pixels & Event Tracker
@@ -1256,3 +1394,153 @@ window.getPaymentMethodLabel = function (method) {
   if (method === 'bank-transfer') return t('checkout.ccp_title', 'تحويل بريدي / بنكي (CCP / BaridiMob)');
   return t('conf.cod', 'الدفع عند الاستلام');
 };
+
+/**
+ * Storefront 58 Wilayas Delivery Rates Modal
+ */
+let _cachedWilayasRates = null;
+
+function renderShippingRatesRows(list) {
+  const tbody = document.getElementById('shippingRatesTbody');
+  if (!tbody) return;
+  const t = (k, fb) => (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(k, fb) : fb;
+  const curr = t('common.currency', 'دج');
+  const lang = window.I18n ? window.I18n.currentLang : 'ar';
+  const useFr = lang === 'fr' || lang === 'en';
+
+  if (!list || !list.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="shipping-rates-empty">${escapeHtml(t('shipping_rates.empty', 'لا توجد ولاية مطابقة لبحثك'))}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(w => {
+    const isActive = w.is_active !== false && w.is_active !== 0;
+    const name = useFr && w.name_fr ? `${w.name_fr} (${w.name_ar})` : w.name_ar;
+    const statusBadge = isActive
+      ? `<span class="rate-status-badge is-active">${escapeHtml(t('shipping_rates.active', 'متاح'))}</span>`
+      : `<span class="rate-status-badge is-inactive">${escapeHtml(t('shipping_rates.inactive', 'متوقف حالياً'))}</span>`;
+    return `
+      <tr class="${isActive ? '' : 'is-disabled-wilaya'}">
+        <td><span class="wilaya-code-pill">${escapeHtml(String(w.code || w.id).padStart(2, '0'))}</span></td>
+        <td class="wilaya-name-cell">${escapeHtml(name)}</td>
+        <td>${Number(w.home_delivery_price || 0).toLocaleString()} ${escapeHtml(curr)}</td>
+        <td>${Number(w.desk_delivery_price || 0).toLocaleString()} ${escapeHtml(curr)}</td>
+        <td>${escapeHtml(w.delivery_time_days || '2-4')} ${statusBadge}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function openShippingRatesModal() {
+  const t = (k, fb) => (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(k, fb) : fb;
+  let modal = document.getElementById('wilayasRatesModal');
+
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'wilayasRatesModal';
+    modal.className = 'shipping-rates-modal-backdrop';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'shippingRatesTitle');
+    modal.innerHTML = `
+      <div class="shipping-rates-modal-card">
+        <div class="shipping-rates-modal-header">
+          <div>
+            <h3 id="shippingRatesTitle" data-i18n="shipping_rates.title">${escapeHtml(t('shipping_rates.title', 'أسعار التوصيل للـ 58 ولاية'))}</h3>
+            <p data-i18n="shipping_rates.subtitle">${escapeHtml(t('shipping_rates.subtitle', 'تعرف على تكلفة ومدة التوصيل المتاحة لكل ولاية (للمنزل أو المكتب)'))}</p>
+          </div>
+          <button type="button" class="shipping-rates-close-btn" id="closeShippingRatesBtn" aria-label="${escapeHtml(t('common.close', 'إغلاق'))}">&times;</button>
+        </div>
+        <div class="shipping-rates-search-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" id="shippingRatesSearchInput" placeholder="..." autocomplete="off">
+        </div>
+        <div class="shipping-rates-table-wrap">
+          <table class="shipping-rates-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="shipping_rates.wilaya">${escapeHtml(t('shipping_rates.wilaya', 'الولاية'))}</th>
+                <th data-i18n="shipping_rates.home_price">${escapeHtml(t('shipping_rates.home_price', 'للمنزل'))}</th>
+                <th data-i18n="shipping_rates.desk_price">${escapeHtml(t('shipping_rates.desk_price', 'للمكتب'))}</th>
+                <th data-i18n="shipping_rates.duration">${escapeHtml(t('shipping_rates.duration', 'المدة'))}</th>
+              </tr>
+            </thead>
+            <tbody id="shippingRatesTbody">
+              <tr><td colspan="5" class="shipping-rates-empty">${escapeHtml(t('shipping_rates.loading', 'جاري تحميل أسعار الولايات...'))}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeShippingRatesModal();
+    });
+    const closeBtn = modal.querySelector('#closeShippingRatesBtn');
+    if (closeBtn) closeBtn.addEventListener('click', closeShippingRatesModal);
+
+    const searchInput = modal.querySelector('#shippingRatesSearchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        const source = _cachedWilayasRates || [];
+        if (!q) {
+          renderShippingRatesRows(source);
+          return;
+        }
+        const filtered = source.filter(w =>
+          String(w.code || w.id).includes(q) ||
+          String(w.name_ar || '').toLowerCase().includes(q) ||
+          String(w.name_fr || '').toLowerCase().includes(q)
+        );
+        renderShippingRatesRows(filtered);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('active')) {
+        closeShippingRatesModal();
+      }
+    });
+  }
+
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+
+  if (window.I18n && typeof window.I18n.translatePage === 'function') {
+    window.I18n.translatePage(modal);
+  }
+
+  const searchEl = document.getElementById('shippingRatesSearchInput');
+  if (searchEl) searchEl.value = '';
+
+  try {
+    const res = await fetch('/api/wilayas');
+    if (res.ok) {
+      _cachedWilayasRates = await res.json();
+    }
+  } catch (e) {}
+
+  renderShippingRatesRows(_cachedWilayasRates || []);
+}
+
+function closeShippingRatesModal() {
+  const modal = document.getElementById('wilayasRatesModal');
+  if (modal) {
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+}
+
+window.openShippingRatesModal = openShippingRatesModal;
+window.closeShippingRatesModal = closeShippingRatesModal;
+
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest('[data-action="openShippingRatesModal"]');
+  if (trigger) {
+    e.preventDefault();
+    openShippingRatesModal();
+  }
+});

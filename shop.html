@@ -246,27 +246,27 @@
                 <span data-i18n="shop.cat_all">الكل</span>
                 <span class="category-count" id="count-all" style="margin-inline-start:auto; font-size:0.8rem; font-weight:600; color:#94a3b8;">(8)</span>
               </label>
-              <label class="filter-option-label">
+              <label class="filter-option-label" data-cat-filter="cat1">
                 <input type="radio" name="categoryFilter" value="أزياء وملابس" data-action="onCategoryChange" data-args="">
                 <span data-i18n="categories.fashion">أزياء وملابس</span>
                 <span class="category-count" id="count-fashion" style="margin-inline-start:auto; font-size:0.8rem; font-weight:600; color:#94a3b8;">(4)</span>
               </label>
-              <label class="filter-option-label">
+              <label class="filter-option-label" data-cat-filter="cat2">
                 <input type="radio" name="categoryFilter" value="ساعات وإكسسوارات" data-action="onCategoryChange" data-args="">
                 <span data-i18n="categories.watches">ساعات وإكسسوارات</span>
                 <span class="category-count" id="count-watches" style="margin-inline-start:auto; font-size:0.8rem; font-weight:600; color:#94a3b8;">(1)</span>
               </label>
-              <label class="filter-option-label">
+              <label class="filter-option-label" data-cat-filter="cat3">
                 <input type="radio" name="categoryFilter" value="عطور ومستحضرات تجميل" data-action="onCategoryChange" data-args="">
                 <span data-i18n="categories.beauty">عطور ومستحضرات تجميل</span>
                 <span class="category-count" id="count-beauty" style="margin-inline-start:auto; font-size:0.8rem; font-weight:600; color:#94a3b8;">(1)</span>
               </label>
-              <label class="filter-option-label">
+              <label class="filter-option-label" data-cat-filter="cat4">
                 <input type="radio" name="categoryFilter" value="منزل وديكور" data-action="onCategoryChange" data-args="">
                 <span data-i18n="categories.home">منزل وديكور</span>
                 <span class="category-count" id="count-home" style="margin-inline-start:auto; font-size:0.8rem; font-weight:600; color:#94a3b8;">(1)</span>
               </label>
-              <label class="filter-option-label">
+              <label class="filter-option-label" data-cat-filter="cat5">
                 <input type="radio" name="categoryFilter" value="هواتف وإلكترونيات" data-action="onCategoryChange" data-args="">
                 <span data-i18n="categories.electronics">هواتف وإلكترونيات</span>
                 <span class="category-count" id="count-electronics" style="margin-inline-start:auto; font-size:0.8rem; font-weight:600; color:#94a3b8;">(1)</span>
@@ -343,7 +343,7 @@
             <div class="search-box">
               <label for="searchInput" class="sr-only" data-i18n="shop.search_label">البحث عن منتج بالاسم</label>
               <i class="fas fa-search search-icon" aria-hidden="true"></i>
-              <input type="text" id="searchInput" data-i18n-placeholder="shop.search_placeholder" placeholder="ابحث عن منتج بالاسم..." data-action="onSearchInput" data-args="">
+              <input type="text" id="searchInput" data-i18n-placeholder="shop.search_placeholder" placeholder="..." data-action="onSearchInput" data-args="">
               <button type="button" id="clearSearchBtn" data-action="clearSearch" data-args="" style="display:none; background:none; border:none; color:#94a3b8; cursor:pointer; font-size:1rem; padding:0 8px; z-index:2;" title="مسح البحث" data-i18n-title="shop.clear_search" aria-label="مسح البحث" data-i18n-aria-label="shop.clear_search">
                 <i class="fas fa-times-circle" aria-hidden="true"></i>
               </button>

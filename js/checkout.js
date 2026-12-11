@@ -24,7 +24,10 @@ async function loadWilayas() {
     try {
         const response = await fetch('/api/wilayas');
         if (!response.ok) throw new Error(window.I18n.t('messages.fetch_wilayas_error', 'فشل جلب الولايات'));
-        allWilayas = await response.json();
+        const rawWilayas = await response.json();
+        allWilayas = Array.isArray(rawWilayas)
+            ? rawWilayas.filter(w => w.is_active !== false && w.is_active !== 0)
+            : [];
 
         select.innerHTML = '<option value="">' + window.I18n.t('checkout.select_wilaya_58', '-- اختر ولايتك (58 ولاية) --') + '</option>';
         allWilayas.forEach(w => {
@@ -34,7 +37,7 @@ async function loadWilayas() {
             select.appendChild(opt);
         });
 
-        // Set default to Alger (16) or first
+        // Set default to Alger (16) or first active wilaya
         const defaultWilaya = allWilayas.find(w => w.code === '16') || allWilayas[0];
         if (defaultWilaya) {
             select.value = defaultWilaya.id;

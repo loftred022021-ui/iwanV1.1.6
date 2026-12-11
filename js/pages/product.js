@@ -960,11 +960,14 @@ function getThumbSrcset(imgUrl) {
                 ];
             }
 
+            const activeWilayas = wilayasList.filter(w => w.is_active !== false && w.is_active !== 0);
+            const listToRender = activeWilayas.length ? activeWilayas : wilayasList;
+
             const currentLang = window.I18n ? window.I18n.currentLang : 'ar';
             const isFrEn = currentLang === 'fr' || currentLang === 'en';
             const selectWilayaText = window.I18n ? window.I18n.t('product.select_wilaya', '-- اختر الولاية --') : '-- اختر الولاية --';
 
-            select.innerHTML = `<option value="" data-i18n="product.select_wilaya">${selectWilayaText}</option>` + wilayasList.map(w => {
+            select.innerHTML = `<option value="" data-i18n="product.select_wilaya">${selectWilayaText}</option>` + listToRender.map(w => {
                 const displayName = (isFrEn && w.name_fr) ? w.name_fr : (w.name_ar || w.name);
                 return `<option value="${w.id}" data-name="${displayName}" data-home="${w.home_delivery_price || 500}" data-desk="${w.desk_delivery_price || 350}">
                     ${w.id} - ${displayName}
@@ -975,7 +978,7 @@ function getThumbSrcset(imgUrl) {
                 select.value = prevValue;
                 onExpressWilayaChange();
             } else {
-                const defaultWilaya = wilayasList.find(w => Number(w.id) === 16);
+                const defaultWilaya = listToRender.find(w => Number(w.id) === 16) || listToRender[0];
                 if (defaultWilaya) {
                     select.value = String(defaultWilaya.id);
                     onExpressWilayaChange();
