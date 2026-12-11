@@ -3197,19 +3197,69 @@ input:checked + .slider:before {
 
 .wilayas-bulk-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(140px, auto);
+    gap: 14px;
     align-items: end;
+}
+
+.wilayas-bulk-grid .form-group {
+    min-width: 0 !important;
+    margin: 0;
+    gap: 6px;
+}
+
+.wilayas-bulk-grid .form-group label {
+    margin-bottom: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wilayas-bulk-grid .admin-input,
+.wilayas-bulk-grid .admin-select {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 8px 12px;
 }
 
 .wilayas-bulk-actions {
     display: flex;
     align-items: flex-end;
+    min-width: 0;
 }
 
 .wilayas-bulk-actions .btn {
     width: 100%;
+    height: 44px;
     min-height: 44px;
+    white-space: nowrap;
+    padding-inline: 18px;
+}
+
+.wilayas-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.wilayas-table th,
+.wilayas-table td {
+    padding: 12px 10px !important;
+    vertical-align: middle;
+}
+
+.wilayas-table th {
+    white-space: nowrap;
+    font-size: 0.88rem;
+}
+
+.wilayas-table th:nth-child(2),
+.wilayas-table td:nth-child(2),
+.wilayas-table th:nth-child(n+4),
+.wilayas-table td:nth-child(n+4) {
+    text-align: center;
 }
 
 .wilaya-code-badge {
@@ -3229,6 +3279,7 @@ input:checked + .slider:before {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-width: 120px;
 }
 
 .wilaya-name-stack small {
@@ -3237,14 +3288,20 @@ input:checked + .slider:before {
 }
 
 .wilaya-table-input {
-    min-width: 110px;
-    max-width: 150px;
+    width: 100%;
+    min-width: 85px;
+    max-width: 130px;
+    margin-inline: auto;
     padding: 8px 10px !important;
+    height: 40px;
     min-height: 40px;
+    box-sizing: border-box;
+    text-align: center;
 }
 
 .wilaya-duration-input {
-    max-width: 165px;
+    min-width: 100px;
+    max-width: 145px;
 }
 
 .wilaya-disabled-row {
@@ -3266,6 +3323,11 @@ tr.is-dirty {
     min-height: 38px;
     padding: 6px 14px;
     font-size: 0.85rem;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
 }
 
 .wilaya-save-btn.has-changes {
@@ -3287,9 +3349,14 @@ tr.is-dirty {
     margin: 0 !important;
 }
 
+.form-grid .form-group,
+.nav-custom-grid .form-group {
+    min-width: 0 !important;
+}
+
 .nav-custom-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 14px;
 }
 
@@ -3301,6 +3368,7 @@ tr.is-dirty {
     background: var(--light-color, #f8fafc);
     display: grid;
     gap: 10px;
+    min-width: 0;
 }
 
 [data-theme="dark"] .nav-custom-item {
@@ -3328,9 +3396,33 @@ tr.is-dirty {
     color: #7c3aed;
 }
 
+@media (max-width: 1120px) {
+    .wilayas-bulk-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wilayas-bulk-actions {
+        grid-column: 1 / -1;
+    }
+}
+
 @media (max-width: 768px) {
     .wilaya-table-input {
         max-width: 100%;
         width: 100%;
+        text-align: start;
+    }
+
+    .wilayas-table th:nth-child(2),
+    .wilayas-table td:nth-child(2),
+    .wilayas-table th:nth-child(n+4),
+    .wilayas-table td:nth-child(n+4) {
+        text-align: start;
+    }
+}
+
+@media (max-width: 560px) {
+    .wilayas-bulk-grid {
+        grid-template-columns: 1fr;
     }
 }
