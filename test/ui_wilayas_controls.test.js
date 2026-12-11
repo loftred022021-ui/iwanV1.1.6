@@ -24,44 +24,59 @@ describe('58 Wilayas Admin Controls & Storefront UI Customization', () => {
         const orig = await db.getWilayaById(16);
         assert.ok(orig, 'Wilaya 16 must exist');
 
-        const res = mockRes();
-        await wilayaController.updateWilayaPrice({
-            params: { id: '16' },
-            body: {
-                home_delivery_price: 450,
-                desk_delivery_price: 280,
-                delivery_time_days: '24 ساعة',
-                is_active: false
-            }
-        }, res);
+        const prodResult = await db.getProducts();
+        const products = Array.isArray(prodResult) ? prodResult : ((prodResult && prodResult.products) || []);
+        const inStockProduct = products.find(p => p.status === 'active' && Number(p.stock) > 0);
+        const testProductId = inStockProduct
+            ? inStockProduct.id
+            : await db.createProduct({
+                name: 'منتج اختبار الولايات',
+                category: 'عام',
+                price: 1000,
+                stock: 10,
+                status: 'active',
+                description: 'اختبار تعطيل الولاية'
+            });
 
-        assert.strictEqual(res.statusCode, 200);
-        assert.strictEqual(res.body.wilaya.home_delivery_price, 450);
-        assert.strictEqual(res.body.wilaya.desk_delivery_price, 280);
-        assert.strictEqual(res.body.wilaya.delivery_time_days, '24 ساعة');
-        assert.strictEqual(res.body.wilaya.is_active, false);
+        try {
+            const res = mockRes();
+            await wilayaController.updateWilayaPrice({
+                params: { id: '16' },
+                body: {
+                    home_delivery_price: 450,
+                    desk_delivery_price: 280,
+                    delivery_time_days: '24 ساعة',
+                    is_active: false
+                }
+            }, res);
 
-        // Disabled wilaya cannot accept orders
-        await assert.rejects(
-            () => db.createOrder({
-                cart: [{ id: 1, quantity: 1 }],
-                shippingInfo: { fullName: 'Test', phone: '0550112233', address: 'Test', wilayaId: 16, deliveryType: 'home' }
-            }),
-            /غير متاح/
-        );
+            assert.strictEqual(res.statusCode, 200);
+            assert.strictEqual(res.body.wilaya.home_delivery_price, 450);
+            assert.strictEqual(res.body.wilaya.desk_delivery_price, 280);
+            assert.strictEqual(res.body.wilaya.delivery_time_days, '24 ساعة');
+            assert.strictEqual(res.body.wilaya.is_active, false);
 
-        // Restore original wilaya 16 values
-        const restoreRes = mockRes();
-        await wilayaController.updateWilayaPrice({
-            params: { id: '16' },
-            body: {
-                home_delivery_price: orig.home_delivery_price,
-                desk_delivery_price: orig.desk_delivery_price,
-                delivery_time_days: orig.delivery_time_days,
-                is_active: true
-            }
-        }, restoreRes);
-        assert.strictEqual(restoreRes.statusCode, 200);
+            // Disabled wilaya cannot accept orders
+            await assert.rejects(
+                () => db.createOrder({
+                    cart: [{ id: testProductId, quantity: 1 }],
+                    shippingInfo: { fullName: 'Test', phone: '0550112233', address: 'Test', wilayaId: 16, deliveryType: 'home' }
+                }),
+                /التوصيل غير متاح/
+            );
+        } finally {
+            const restoreRes = mockRes();
+            await wilayaController.updateWilayaPrice({
+                params: { id: '16' },
+                body: {
+                    home_delivery_price: orig.home_delivery_price,
+                    desk_delivery_price: orig.desk_delivery_price,
+                    delivery_time_days: orig.delivery_time_days,
+                    is_active: orig.is_active
+                }
+            }, restoreRes);
+            assert.strictEqual(restoreRes.statusCode, 200);
+        }
     });
 
     test('PUT /api/wilayas/:id rejects negative prices or invalid active values with 400', async () => {

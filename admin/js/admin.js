@@ -248,12 +248,12 @@ const AdminUI = {
             
             // Wrap the title and button in a div to preserve flex space-between layout
             const titleElement = dashboardHeader.querySelector('h1, h2, h3');
-            if (titleElement) {
+            if (titleElement && titleElement.parentNode) {
                 const wrapper = document.createElement('div');
                 wrapper.className = 'admin-page-heading';
                 wrapper.style.display = 'flex';
                 wrapper.style.alignItems = 'center';
-                dashboardHeader.insertBefore(wrapper, titleElement);
+                titleElement.parentNode.insertBefore(wrapper, titleElement);
                 wrapper.appendChild(toggleBtn);
                 wrapper.appendChild(titleElement);
                 titleElement.style.margin = '0';

@@ -3408,9 +3408,11 @@ tr.is-dirty {
 
 @media (max-width: 768px) {
     .wilaya-table-input {
-        max-width: 100%;
-        width: 100%;
-        text-align: start;
+        width: auto;
+        min-width: 130px;
+        max-width: 58%;
+        margin-inline: 0;
+        text-align: center;
     }
 
     .wilayas-table th:nth-child(2),
@@ -3418,6 +3420,18 @@ tr.is-dirty {
     .wilayas-table th:nth-child(n+4),
     .wilayas-table td:nth-child(n+4) {
         text-align: start;
+    }
+
+    .wilayas-table td[data-label="حفظ"] {
+        justify-content: center;
+    }
+
+    .wilayas-table td[data-label="حفظ"]::before {
+        display: none;
+    }
+
+    .wilayas-table td[data-label="حفظ"] .wilaya-save-btn {
+        width: 100%;
     }
 }
 

@@ -906,20 +906,48 @@ function applyGlobalStoreSettings(settings) {
   setCcpField('ccp-rip', settings.ccp_rip);
   setCcpField('ccp-account-holder', settings.ccp_account_holder || localizedStoreName);
 
+  const applyCustomText = (el, rawVal) => {
+    if (!el) return;
+    if (!el.dataset.defaultText) {
+      el.dataset.defaultText = el.textContent;
+      const origI18n = el.getAttribute('data-i18n');
+      if (origI18n) el.dataset.defaultI18n = origI18n;
+    }
+    const custom = String(rawVal || '').trim();
+    if (custom) {
+      el.removeAttribute('data-i18n');
+      el.textContent = custom;
+    } else if (el.dataset.defaultI18n) {
+      el.setAttribute('data-i18n', el.dataset.defaultI18n);
+      el.textContent = (window.I18n && typeof window.I18n.t === 'function')
+        ? window.I18n.t(el.dataset.defaultI18n, el.dataset.defaultText)
+        : el.dataset.defaultText;
+    } else {
+      el.textContent = el.dataset.defaultText;
+    }
+  };
+
+  const applyCustomHref = (el, rawUrl) => {
+    if (!el) return;
+    if (!el.dataset.defaultHref) {
+      el.dataset.defaultHref = el.getAttribute('href') || '';
+    }
+    const customUrl = String(rawUrl || '').trim();
+    if (customUrl && isSafeStoreUrl(customUrl)) {
+      el.setAttribute('href', customUrl);
+    } else if (el.dataset.defaultHref) {
+      el.setAttribute('href', el.dataset.defaultHref);
+    }
+  };
+
   // 7. Hero Banner Customization (Text, Buttons, and Images)
   const heroSection = document.querySelector('.hero-section');
   if (heroSection) {
-    const heroBadgeEl = document.getElementById('heroBadgeText') || heroSection.querySelector('.hero-badge-pill [data-i18n], .hero-badge-pill span');
-    if (heroBadgeEl && settings.hero_badge_text && String(settings.hero_badge_text).trim()) {
-      heroBadgeEl.removeAttribute('data-i18n');
-      heroBadgeEl.textContent = String(settings.hero_badge_text).trim();
-    }
+    const heroBadgeEl = document.getElementById('heroBadgeText') || heroSection.querySelector('.hero-badge-pill span');
+    applyCustomText(heroBadgeEl, settings.hero_badge_text);
 
     const heroTitleEl = document.getElementById('heroTitleHeading') || heroSection.querySelector('.banner-inner h1');
-    if (heroTitleEl && settings.hero_title && String(settings.hero_title).trim()) {
-      heroTitleEl.removeAttribute('data-i18n');
-      heroTitleEl.textContent = String(settings.hero_title).trim();
-    }
+    applyCustomText(heroTitleEl, settings.hero_title);
 
     const heroSubEl = document.getElementById('heroSubtitle');
     if (heroSubEl) {
@@ -935,62 +963,70 @@ function applyGlobalStoreSettings(settings) {
 
     const primaryBtn = document.getElementById('heroPrimaryBtn') || heroSection.querySelector('.btn-hero-primary');
     if (primaryBtn) {
-      const span = primaryBtn.querySelector('span');
-      if (span && settings.hero_primary_btn_text && String(settings.hero_primary_btn_text).trim()) {
-        span.removeAttribute('data-i18n');
-        span.textContent = String(settings.hero_primary_btn_text).trim();
-      }
-      if (settings.hero_primary_btn_url && isSafeStoreUrl(settings.hero_primary_btn_url)) {
-        primaryBtn.setAttribute('href', String(settings.hero_primary_btn_url).trim());
-      }
+      applyCustomText(primaryBtn.querySelector('span'), settings.hero_primary_btn_text);
+      applyCustomHref(primaryBtn, settings.hero_primary_btn_url);
     }
 
     const secondaryBtn = document.getElementById('heroSecondaryBtn') || heroSection.querySelector('.btn-hero-secondary');
     if (secondaryBtn) {
-      const span = secondaryBtn.querySelector('span');
-      if (span && settings.hero_secondary_btn_text && String(settings.hero_secondary_btn_text).trim()) {
-        span.removeAttribute('data-i18n');
-        span.textContent = String(settings.hero_secondary_btn_text).trim();
-      }
-      if (settings.hero_secondary_btn_url && isSafeStoreUrl(settings.hero_secondary_btn_url)) {
-        secondaryBtn.setAttribute('href', String(settings.hero_secondary_btn_url).trim());
-      }
+      applyCustomText(secondaryBtn.querySelector('span'), settings.hero_secondary_btn_text);
+      applyCustomHref(secondaryBtn, settings.hero_secondary_btn_url);
     }
 
     const desktopImgUrl = isSafeStoreUrl(settings.hero_image_desktop) ? String(settings.hero_image_desktop).trim() : '';
     const mobileImgUrl = isSafeStoreUrl(settings.hero_image_mobile) ? String(settings.hero_image_mobile).trim() : '';
     const heroPic = heroSection.querySelector('.hero-picture');
-    if (heroPic && (desktopImgUrl || mobileImgUrl)) {
-      const resolvedDesktop = desktopImgUrl || mobileImgUrl;
-      const resolvedMobile = mobileImgUrl || desktopImgUrl;
+    if (heroPic) {
       heroPic.querySelectorAll('source').forEach(srcEl => {
-        const media = srcEl.getAttribute('media') || '';
-        srcEl.setAttribute('srcset', media.includes('max-width') ? resolvedMobile : resolvedDesktop);
-        srcEl.removeAttribute('type');
+        if (!srcEl.dataset.defaultSrcset) {
+          srcEl.dataset.defaultSrcset = srcEl.getAttribute('srcset') || '';
+          const origType = srcEl.getAttribute('type');
+          if (origType) srcEl.dataset.defaultType = origType;
+        }
+        if (desktopImgUrl || mobileImgUrl) {
+          const resolvedDesktop = desktopImgUrl || mobileImgUrl;
+          const resolvedMobile = mobileImgUrl || desktopImgUrl;
+          const media = srcEl.getAttribute('media') || '';
+          srcEl.setAttribute('srcset', media.includes('max-width') ? resolvedMobile : resolvedDesktop);
+          srcEl.removeAttribute('type');
+        } else if (srcEl.dataset.defaultSrcset) {
+          srcEl.setAttribute('srcset', srcEl.dataset.defaultSrcset);
+          if (srcEl.dataset.defaultType) srcEl.setAttribute('type', srcEl.dataset.defaultType);
+        }
       });
+
       const bgImg = heroPic.querySelector('img.hero-bg-img');
       if (bgImg) {
-        bgImg.src = resolvedMobile;
-        if (settings.hero_title && String(settings.hero_title).trim()) {
+        if (!bgImg.dataset.defaultSrc) {
+          bgImg.dataset.defaultSrc = bgImg.getAttribute('src') || '';
+          bgImg.dataset.defaultAlt = bgImg.getAttribute('alt') || '';
+          const origAltI18n = bgImg.getAttribute('data-i18n');
+          if (origAltI18n) bgImg.dataset.defaultAltI18n = origAltI18n;
+        }
+        if (desktopImgUrl || mobileImgUrl) {
+          bgImg.src = mobileImgUrl || desktopImgUrl;
+        } else if (bgImg.dataset.defaultSrc) {
+          bgImg.src = bgImg.dataset.defaultSrc;
+        }
+        const customTitle = String(settings.hero_title || '').trim();
+        if (customTitle) {
           bgImg.removeAttribute('data-i18n');
-          bgImg.alt = String(settings.hero_title).trim();
+          bgImg.alt = customTitle;
+        } else if (bgImg.dataset.defaultAltI18n) {
+          bgImg.setAttribute('data-i18n', bgImg.dataset.defaultAltI18n);
+          bgImg.alt = (window.I18n && typeof window.I18n.t === 'function')
+            ? window.I18n.t(bgImg.dataset.defaultAltI18n, bgImg.dataset.defaultAlt)
+            : bgImg.dataset.defaultAlt;
         }
       }
     }
   }
 
   // 8. Homepage Section Headings
-  const setTextIfPresent = (id, val) => {
-    const el = document.getElementById(id);
-    if (el && val && String(val).trim()) {
-      el.removeAttribute('data-i18n');
-      el.textContent = String(val).trim();
-    }
-  };
-  setTextIfPresent('homeCategoriesTitle', settings.home_categories_title);
-  setTextIfPresent('homeCategoriesSubtitle', settings.home_categories_subtitle);
-  setTextIfPresent('homeFeaturedTitle', settings.home_featured_title);
-  setTextIfPresent('homeFeaturedSubtitle', settings.home_featured_subtitle);
+  applyCustomText(document.getElementById('homeCategoriesTitle'), settings.home_categories_title);
+  applyCustomText(document.getElementById('homeCategoriesSubtitle'), settings.home_categories_subtitle);
+  applyCustomText(document.getElementById('homeFeaturedTitle'), settings.home_featured_title);
+  applyCustomText(document.getElementById('homeFeaturedSubtitle'), settings.home_featured_subtitle);
 
   // 9. Sub-navigation Bar & Category Labels Customization
   const navItemsConfig = [
@@ -1009,30 +1045,19 @@ function applyGlobalStoreSettings(settings) {
     const url = String(settings[item.urlKey] || '').trim();
     const navLink = document.querySelector(`.sub-nav .nav-links a[data-nav-item="${item.key}"]`);
     if (navLink) {
-      if (label) {
-        const span = navLink.querySelector('span');
-        if (span) {
-          span.removeAttribute('data-i18n');
-          span.textContent = label;
-        }
-      }
-      if (url && isSafeStoreUrl(url)) {
-        navLink.setAttribute('href', url);
-      }
+      applyCustomText(navLink.querySelector('span'), label);
+      applyCustomHref(navLink, url);
     }
 
-    if (syncCats && item.key !== 'home') {
-      if (label) {
-        document.querySelectorAll(`[data-cat-card="${item.key}"] h3, [data-cat-pill="${item.key}"] span, [data-cat-filter="${item.key}"] span[data-i18n]`).forEach(el => {
-          el.removeAttribute('data-i18n');
-          el.textContent = label;
-        });
-      }
-      if (url && isSafeStoreUrl(url)) {
-        document.querySelectorAll(`[data-cat-card="${item.key}"], [data-cat-pill="${item.key}"]`).forEach(el => {
-          el.setAttribute('href', url);
-        });
-      }
+    if (item.key !== 'home') {
+      const effectiveLabel = syncCats ? label : '';
+      const effectiveUrl = syncCats ? url : '';
+      document.querySelectorAll(`[data-cat-card="${item.key}"] h3, [data-cat-pill="${item.key}"] span, [data-cat-filter="${item.key}"] span:not(.category-count)`).forEach(el => {
+        applyCustomText(el, effectiveLabel);
+      });
+      document.querySelectorAll(`[data-cat-card="${item.key}"], [data-cat-pill="${item.key}"]`).forEach(el => {
+        applyCustomHref(el, effectiveUrl);
+      });
     }
   });
 }
