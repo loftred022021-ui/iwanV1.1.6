@@ -510,7 +510,7 @@ try {
         if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
           return url.replace('/upload/', '/upload/w_400,h_400,c_fill,f_auto,q_auto/');
         }
-        if (typeof url === 'string' && url.startsWith('/images/')) {
+        if (typeof url === 'string' && url.startsWith('/images/prod_')) {
           const clean = url.replace(/-(400|800)\.(jpg|jpeg|png|webp)$/i, '');
           const baseName = clean.endsWith('.webp') ? clean.slice(0, -5) : clean.replace(/\.[a-zA-Z0-9]+$/, '');
           return `${baseName}-400.webp`;
@@ -526,7 +526,7 @@ try {
           const url1600 = imgUrl.replace('/upload/', '/upload/w_1600,c_fill,f_auto,q_auto/');
           return `${url400} 400w, ${url800} 800w, ${url1600} 1600w`;
         }
-        const m = imgUrl.match(/^(\/images\/[^\/]+?)(\.[a-zA-Z0-9]+)$/);
+        const m = imgUrl.match(/^(\/images\/prod_[^\/]+?)(\.[a-zA-Z0-9]+)$/);
         if (m) {
           const base = m[1].replace(/-(400|800)$/, '');
           return `${base}-400.webp 400w, ${base}-800.webp 800w, ${base}.webp 1600w`;

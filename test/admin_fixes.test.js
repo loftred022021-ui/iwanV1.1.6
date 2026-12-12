@@ -1,8 +1,11 @@
 const { describe, test } = require('node:test');
 const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
 const db = require('../src/data/db-connection');
 const wilayaController = require('../src/controllers/wilayaController');
 const adminController = require('../src/controllers/adminController');
+const { isSafeSvgContent, verifyMagicBytes } = require('../src/middlewares/uploadMiddleware');
 
 function mockRes() {
     return {
@@ -94,5 +97,63 @@ describe('Admin dashboard fixes', () => {
         const missing = mockRes();
         await adminController.updateUserStatus({ params: { id: '987654' }, body: { status: 'disabled' }, userId: 999 }, missing);
         assert.strictEqual(missing.statusCode, 404);
+    });
+
+    test('settings.html removes duplicate uploadSingleMedia delegation and exposes store_tagline', () => {
+        const html = fs.readFileSync(path.join(__dirname, '..', 'admin', 'settings.html'), 'utf8');
+        assert.ok(!/id="logoFileInput"[^>]*data-action="uploadSingleMedia"/.test(html), 'logoFileInput must not have duplicate data-action');
+        assert.ok(!/id="faviconFileInput"[^>]*data-action="uploadSingleMedia"/.test(html), 'faviconFileInput must not have duplicate data-action');
+        assert.ok(html.includes('id="setting_store_tagline"'), 'setting_store_tagline must exist in settings.html');
+    });
+
+    test('uploadMiddleware accepts safe SVG and ICO magic bytes while rejecting XSS SVG', async () => {
+        assert.strictEqual(isSafeSvgContent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>'), true);
+        assert.strictEqual(isSafeSvgContent('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'), false);
+        assert.strictEqual(isSafeSvgContent('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>'), false);
+
+        const tmpIco = path.join(__dirname, '_tmp_test_icon.ico');
+        fs.writeFileSync(tmpIco, Buffer.from([0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x10, 0x10]));
+        try {
+            assert.strictEqual(await verifyMagicBytes(tmpIco), 'ico');
+        } finally {
+            fs.unlinkSync(tmpIco);
+        }
+    });
+
+    test('updateCoupon preserves numeric 0 instead of NaN', async () => {
+        const created = mockRes();
+        await adminController.createCoupon({ body: { code: 'ZEROCHECK', discountPercent: 15, maxUses: 5 } }, created);
+        assert.strictEqual(created.statusCode, 201);
+        const coupons = await db.getCoupons({});
+        const target = coupons.find(c => c.code === 'ZEROCHECK');
+        assert.ok(target);
+        const upd = mockRes();
+        await adminController.updateCoupon({ params: { id: String(target.id) }, body: { max_uses: 0, discount_percent: 0, discount_amount: 500 } }, upd);
+        assert.strictEqual(upd.statusCode, 200);
+        const after = (await db.getCoupons({})).find(c => c.id === target.id);
+        assert.strictEqual(Number(after.max_uses), 0);
+        assert.strictEqual(Number(after.discount_percent), 0);
+        assert.strictEqual(Number(after.discount_amount), 500);
+    });
+
+    test('telegramService respects string "false" toggle', async () => {
+        const telegramService = require('../src/services/telegramService');
+        const origSettings = await db.getStoreSettings();
+        await db.updateStoreSettings({
+            ...origSettings,
+            telegram_notifications_enabled: 'false',
+            telegram_bot_token: 'fake:token',
+            telegram_chat_id: '12345'
+        });
+        let sent = false;
+        const origSend = telegramService.sendMessage;
+        telegramService.sendMessage = async () => { sent = true; return { success: true }; };
+        try {
+            await telegramService.notifyNewOrder({ id: 99, total: 1000, shipping_full_name: '<b>Test</b>' }, []);
+            assert.strictEqual(sent, false, 'notifyNewOrder must skip sending when telegram_notifications_enabled is "false"');
+        } finally {
+            telegramService.sendMessage = origSend;
+            await db.updateStoreSettings(origSettings);
+        }
     });
 });

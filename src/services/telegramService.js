@@ -5,6 +5,13 @@
 const https = require('https');
 const db = require('../data/db-connection');
 
+function escapeTelegramHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
 class TelegramService {
     /**
      * Send a formatted notification message via Telegram Bot API
@@ -76,23 +83,24 @@ class TelegramService {
             const settings = await db.getStoreSettings().catch(() => ({}));
             const botToken = settings.telegram_bot_token || process.env.TELEGRAM_BOT_TOKEN;
             const chatId = settings.telegram_chat_id || process.env.TELEGRAM_CHAT_ID;
-            const isEnabled = settings.telegram_notifications_enabled !== false && settings.telegram_notifications_enabled !== '0';
+            const rawEnabled = settings.telegram_notifications_enabled;
+            const isEnabled = rawEnabled !== false && rawEnabled !== 'false' && rawEnabled !== '0' && rawEnabled !== 0;
 
             if (!isEnabled || !botToken || !chatId) {
                 return; // Telegram notifications not configured or disabled
             }
 
-            const orderNum = order.order_number || ('DZ-' + order.id);
-            const customerName = order.shipping_full_name || 'عميل';
-            const phone = order.phone || '-';
-            const wilaya = order.wilaya_name || order.city || 'الجزائر';
+            const orderNum = escapeTelegramHtml(order.order_number || ('DZ-' + order.id));
+            const customerName = escapeTelegramHtml(order.shipping_full_name || 'عميل');
+            const phone = escapeTelegramHtml(order.phone || '-');
+            const wilaya = escapeTelegramHtml(order.wilaya_name || order.city || 'الجزائر');
             const deliveryType = order.delivery_type === 'desk' ? '🏢 مكتب (Stop Desk)' : '🏠 منزلي';
             const paymentMethod = order.payment_method === 'chargily' ? '💳 بطاقة بنكية (Chargily)' : (order.payment_method === 'bank-transfer' ? '🏦 تحويل بريدي / بنكي' : '💵 عند الاستلام (COD)');
             const total = Number(order.total || 0).toLocaleString();
 
             let itemsSummary = '';
             if (Array.isArray(items) && items.length > 0) {
-                itemsSummary = items.map(item => `  • <b>${item.name}</b> (×${item.quantity}) - ${Number(item.price * item.quantity).toLocaleString()} دج`).join('\n');
+                itemsSummary = items.map(item => `  • <b>${escapeTelegramHtml(item.name)}</b> (×${Number(item.quantity || 0)}) - ${Number(item.price * item.quantity).toLocaleString()} دج`).join('\n');
             }
 
             const message = 
@@ -133,7 +141,7 @@ ${itemsSummary || '  • تفاصيل الطلب مسجلة في لوحة الت
         } catch(e) {}
 
         const testMessage = 
-`✅ <b>اختبار ربط إشعارات ${storeName}</b>
+`✅ <b>اختبار ربط إشعارات ${escapeTelegramHtml(storeName)}</b>
 ━━━━━━━━━━━━━━━━━━
 🎉 <b>تهانينا!</b> تم ربط بوت التيليجرام بمتجرك الإلكتروني بنجاح.
 ستصلك الآن إشعارات فورية مع كل طلب شراء جديد فور تسجيله من الزبائن!

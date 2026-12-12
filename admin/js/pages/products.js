@@ -1,4 +1,7 @@
         let editingProductId = null;
+        let editingCategoryId = null;
+        let editingVariantId = null;
+        let currentVariantsList = [];
         let currentPage = 1;
         let totalPages = 1;
         let storeCategories = [];
@@ -128,19 +131,48 @@
         }
 
         function openCategoriesModal() {
+            cancelCategoryEdit();
             document.getElementById('categoriesModal').style.display = 'block';
             renderCategoriesList();
         }
 
         function closeCategoriesModal() {
+            cancelCategoryEdit();
             document.getElementById('categoriesModal').style.display = 'none';
+        }
+
+        function startEditCategory(categoryId) {
+            const cat = (storeCategories || []).find(c => Number(c.id) === Number(categoryId));
+            if (!cat) return;
+            editingCategoryId = cat.id;
+            document.getElementById('newCategoryName').value = cat.name_ar || cat.name || '';
+            if (document.getElementById('newCategoryNameFr')) document.getElementById('newCategoryNameFr').value = cat.name_fr || '';
+            if (document.getElementById('newCategoryNameEn')) document.getElementById('newCategoryNameEn').value = cat.name_en || '';
+            const btn = document.getElementById('addCategoryBtn');
+            if (btn) btn.innerHTML = '<i class="fas fa-save"></i> تحديث';
+            const cancelBtn = document.getElementById('cancelCategoryEditBtn');
+            if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+        }
+
+        function cancelCategoryEdit() {
+            editingCategoryId = null;
+            const input = document.getElementById('newCategoryName');
+            const inputFr = document.getElementById('newCategoryNameFr');
+            const inputEn = document.getElementById('newCategoryNameEn');
+            if (input) input.value = '';
+            if (inputFr) inputFr.value = '';
+            if (inputEn) inputEn.value = '';
+            const btn = document.getElementById('addCategoryBtn');
+            if (btn) btn.innerHTML = '<i class="fas fa-plus"></i> إضافة';
+            const cancelBtn = document.getElementById('cancelCategoryEditBtn');
+            if (cancelBtn) cancelBtn.style.display = 'none';
         }
 
         async function renderCategoriesList() {
             const tbody = document.getElementById('categoriesTbody');
             await loadStoreCategories();
             if (!storeCategories.length) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 20px; color: var(--light-text);">لا توجد أقسام مسجلة</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px; color: var(--light-text);">لا توجد أقسام مسجلة</td></tr>';
                 return;
             }
             tbody.innerHTML = storeCategories.map(c => `
@@ -150,8 +182,11 @@
                     <td style="padding: 10px 12px; color: var(--text-color, #1e293b);">${AdminTable.escapeHtml(c.name_fr || '-')}</td>
                     <td style="padding: 10px 12px; color: var(--text-color, #1e293b);">${AdminTable.escapeHtml(c.name_en || '-')}</td>
                     <td style="padding: 10px 12px; text-align: center; color: var(--light-text, #64748b);">${c.productsCount || 0}</td>
-                    <td style="padding: 10px 12px; text-align: center;">
-                        <button type="button" data-action="deleteCategoryItem" data-args="${c.id}" class="btn-icon btn-icon-danger"  title="حذف القسم">
+                    <td style="padding: 10px 12px; text-align: center; white-space: nowrap;">
+                        <button type="button" data-action="startEditCategory" data-args="${c.id}" class="btn-icon text-primary" title="تعديل القسم" style="margin-inline-end: 6px;">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button type="button" data-action="deleteCategoryItem" data-args="${c.id}" class="btn-icon btn-icon-danger" title="حذف القسم">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>
@@ -170,23 +205,24 @@
             const name_en = inputEn ? inputEn.value.trim() : '';
             if (!name) return;
 
-            AdminUI.setButtonLoading(btn, true, 'إضافة...');
+            const isEditing = Boolean(editingCategoryId);
+            AdminUI.setButtonLoading(btn, true, isEditing ? 'تحديث...' : 'إضافة...');
             try {
                 const headers = AdminAuth.getHeaders(true);
-                const res = await fetch('/api/admin/categories', {
-                    method: 'POST',
+                const endpoint = isEditing ? `/api/admin/categories/${editingCategoryId}` : '/api/admin/categories';
+                const res = await fetch(endpoint, {
+                    method: isEditing ? 'PUT' : 'POST',
                     credentials: 'include',
                     headers,
                     body: JSON.stringify({ name, name_fr, name_en })
                 });
                 const data = await res.json().catch(() => ({}));
-                if (!res.ok) throw new Error(data.error || 'فشل إنشاء القسم');
+                if (!res.ok) throw new Error(data.error || (isEditing ? 'فشل تحديث القسم' : 'فشل إنشاء القسم'));
 
-                AdminUI.showToast('تمت إضافة القسم بنجاح', 'success');
-                input.value = '';
-                if (inputFr) inputFr.value = '';
-                if (inputEn) inputEn.value = '';
+                AdminUI.showToast(isEditing ? 'تم تحديث القسم بنجاح' : 'تمت إضافة القسم بنجاح', 'success');
+                cancelCategoryEdit();
                 await renderCategoriesList();
+                loadProducts(currentPage);
             } catch (err) {
                 AdminUI.showToast(err.message, 'error');
             } finally {
@@ -245,12 +281,13 @@
                 document.getElementById('modalTitle').textContent = 'تعديل المنتج #' + product.id;
                 document.getElementById('productName').value = product.name || '';
                 document.getElementById('productCategory').value = product.category_name || product.category || '';
-                document.getElementById('productPrice').value = product.price || '';
-                document.getElementById('productOldPrice').value = product.old_price || '';
-                document.getElementById('productCostPrice').value = product.cost_price || '';
-                document.getElementById('productStock').value = product.stock || '0';
+                document.getElementById('productPrice').value = product.price ?? '';
+                document.getElementById('productOldPrice').value = product.old_price ?? '';
+                document.getElementById('productCostPrice').value = product.cost_price ?? '';
+                document.getElementById('productStock').value = product.stock ?? '0';
                 document.getElementById('productStatus').value = product.status || 'active';
                 document.getElementById('productDescription').value = product.description || '';
+                document.getElementById('productImage').value = '';
                 document.getElementById('imagePreview').src = product.image_url || '../images/product-placeholder.jpg';
                 document.getElementById('productModal').style.display = 'block';
             } catch (error) {
@@ -450,8 +487,46 @@
             const preview = document.getElementById('variantImagePreview');
             const container = document.getElementById('variantImagePreviewContainer');
             if (input) input.value = '';
-            if (preview) preview.src = '';
+            if (preview) preview.removeAttribute('src');
             if (container) container.style.display = 'none';
+        }
+
+        function cancelVariantEdit() {
+            editingVariantId = null;
+            if (document.getElementById('newVariantName')) document.getElementById('newVariantName').value = '';
+            if (document.getElementById('newVariantSku')) document.getElementById('newVariantSku').value = '';
+            if (document.getElementById('newVariantPriceMod')) document.getElementById('newVariantPriceMod').value = '0';
+            if (document.getElementById('newVariantStock')) document.getElementById('newVariantStock').value = '10';
+            if (document.getElementById('newVariantImageUrl')) document.getElementById('newVariantImageUrl').value = '';
+            resetVariantImagePreview();
+            const btn = document.getElementById('addVariantBtn');
+            if (btn) btn.innerHTML = '<i class="fas fa-plus"></i> إضافة الخيار';
+            const cancelBtn = document.getElementById('cancelVariantEditBtn');
+            if (cancelBtn) cancelBtn.style.display = 'none';
+        }
+
+        function startEditVariant(variantId) {
+            const v = (currentVariantsList || []).find(item => Number(item.id) === Number(variantId));
+            if (!v) return;
+            editingVariantId = v.id;
+            if (document.getElementById('newVariantName')) document.getElementById('newVariantName').value = v.name || '';
+            if (document.getElementById('newVariantSku')) document.getElementById('newVariantSku').value = v.sku || '';
+            if (document.getElementById('newVariantPriceMod')) document.getElementById('newVariantPriceMod').value = String(v.priceModifier ?? 0);
+            if (document.getElementById('newVariantStock')) document.getElementById('newVariantStock').value = String(v.stock ?? 0);
+            if (document.getElementById('newVariantImageUrl')) document.getElementById('newVariantImageUrl').value = v.imageUrl || '';
+            if (document.getElementById('newVariantImage')) document.getElementById('newVariantImage').value = '';
+            const preview = document.getElementById('variantImagePreview');
+            const container = document.getElementById('variantImagePreviewContainer');
+            if (v.imageUrl && preview) {
+                preview.src = v.imageUrl;
+                if (container) container.style.display = 'inline-flex';
+            } else {
+                resetVariantImagePreview();
+            }
+            const btn = document.getElementById('addVariantBtn');
+            if (btn) btn.innerHTML = '<i class="fas fa-save"></i> حفظ التعديل';
+            const cancelBtn = document.getElementById('cancelVariantEditBtn');
+            if (cancelBtn) cancelBtn.style.display = 'inline-flex';
         }
 
         function openVariantsModal(productId, productName) {
@@ -459,19 +534,15 @@
             const p = (window.adminCurrentProducts || []).find(item => item.id === productId);
             document.getElementById('variantProductTitle').textContent = p ? p.name : (productName || '');
             document.getElementById('variantsModal').style.display = 'block';
-            resetVariantImagePreview();
-            if (document.getElementById('newVariantName')) document.getElementById('newVariantName').value = '';
-            if (document.getElementById('newVariantSku')) document.getElementById('newVariantSku').value = '';
-            if (document.getElementById('newVariantPriceMod')) document.getElementById('newVariantPriceMod').value = '0';
-            if (document.getElementById('newVariantStock')) document.getElementById('newVariantStock').value = '10';
-            if (document.getElementById('newVariantImageUrl')) document.getElementById('newVariantImageUrl').value = '';
+            cancelVariantEdit();
             loadProductVariants(productId);
         }
 
         function closeVariantsModal() {
             document.getElementById('variantsModal').style.display = 'none';
             activeVariantProductId = null;
-            resetVariantImagePreview();
+            currentVariantsList = [];
+            cancelVariantEdit();
         }
 
         async function loadProductVariants(productId) {
@@ -481,11 +552,12 @@
                 const res = await fetch(`/api/products/${productId}/variants`, { credentials: 'include' });
                 if (!res.ok) throw new Error('فشل جلب المتغيرات');
                 const variants = await res.json();
-                if (!variants || !variants.length) {
+                currentVariantsList = Array.isArray(variants) ? variants : [];
+                if (!currentVariantsList.length) {
                     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px; color: var(--light-text);">لا توجد متغيرات مسجلة لهذا المنتج (يمكنك إضافة خيارات مثل المقاس أو اللون مع الصورة أعلاه)</td></tr>';
                     return;
                 }
-                tbody.innerHTML = variants.map(v => `
+                tbody.innerHTML = currentVariantsList.map(v => `
                     <tr style="border-bottom: 1px solid var(--border-color);">
                         <td style="padding: 6px 12px; text-align: center;">
                             ${v.imageUrl ? `<img src="${AdminTable.escapeHtml(v.imageUrl)}" alt="${AdminTable.escapeHtml(v.name)}" width="38" height="38" style="width: 38px; height: 38px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color, #e2e8f0); vertical-align: middle;">` : '<span style="color:var(--light-text); font-size: 0.8rem;">-</span>'}
@@ -500,7 +572,10 @@
                                 ${v.stock}
                             </span>
                         </td>
-                        <td style="padding: 10px 12px; text-align: center;">
+                        <td style="padding: 10px 12px; text-align: center; white-space: nowrap;">
+                            <button type="button" data-action="startEditVariant" data-args="${v.id}" class="btn-icon text-primary" title="تعديل الخيار" style="margin-inline-end: 6px;">
+                                <i class="fas fa-edit"></i>
+                            </button>
                             <button type="button" data-action="handleDeleteVariant" data-args="${v.id}" class="btn-icon btn-icon-danger" title="حذف الخيار">
                                 <i class="fas fa-trash"></i>
                             </button>
@@ -526,6 +601,10 @@
 
             if (!name) return;
 
+            const isEditing = Boolean(editingVariantId);
+            const endpoint = isEditing ? `/api/products/variants/${editingVariantId}` : `/api/products/${activeVariantProductId}/variants`;
+            const method = isEditing ? 'PUT' : 'POST';
+
             AdminUI.setButtonLoading(btn, true, '...');
             try {
                 let res;
@@ -538,16 +617,16 @@
                     formData.append('image', imageFile);
 
                     const headers = AdminAuth.getHeaders(false);
-                    res = await fetch(`/api/products/${activeVariantProductId}/variants`, {
-                        method: 'POST',
+                    res = await fetch(endpoint, {
+                        method,
                         credentials: 'include',
                         headers,
                         body: formData
                     });
                 } else {
                     const headers = AdminAuth.getHeaders(true);
-                    res = await fetch(`/api/products/${activeVariantProductId}/variants`, {
-                        method: 'POST',
+                    res = await fetch(endpoint, {
+                        method,
                         credentials: 'include',
                         headers,
                         body: JSON.stringify({
@@ -561,15 +640,10 @@
                 }
 
                 const data = await res.json().catch(() => ({}));
-                if (!res.ok) throw new Error(data.error || 'فشل إضافة الخيار');
+                if (!res.ok) throw new Error(data.error || (isEditing ? 'فشل تحديث الخيار' : 'فشل إضافة الخيار'));
 
-                AdminUI.showToast('تمت إضافة الخيار بنجاح! 🎉', 'success');
-                document.getElementById('newVariantName').value = '';
-                document.getElementById('newVariantSku').value = '';
-                document.getElementById('newVariantPriceMod').value = '0';
-                document.getElementById('newVariantStock').value = '10';
-                if (document.getElementById('newVariantImageUrl')) document.getElementById('newVariantImageUrl').value = '';
-                resetVariantImagePreview();
+                AdminUI.showToast(isEditing ? 'تم تحديث الخيار بنجاح! ✅' : 'تمت إضافة الخيار بنجاح! 🎉', 'success');
+                cancelVariantEdit();
                 loadProductVariants(activeVariantProductId);
             } catch (err) {
                 AdminUI.showToast(err.message, 'error');
@@ -647,9 +721,13 @@ window.resetProductsFilters = resetProductsFilters;
 window.openCategoriesModal = openCategoriesModal;
 window.closeCategoriesModal = closeCategoriesModal;
 window.handleAddCategory = handleAddCategory;
+window.startEditCategory = startEditCategory;
+window.cancelCategoryEdit = cancelCategoryEdit;
 window.deleteCategoryItem = deleteCategoryItem;
 window.openVariantsModal = openVariantsModal;
 window.closeVariantsModal = closeVariantsModal;
 window.handleCreateVariant = handleCreateVariant;
+window.startEditVariant = startEditVariant;
+window.cancelVariantEdit = cancelVariantEdit;
 window.handleDeleteVariant = handleDeleteVariant;
 window.resetVariantImagePreview = resetVariantImagePreview;

@@ -84,12 +84,16 @@
                     <h3><i class="fas fa-palette text-blue" ></i> هوية وشعار المتجر (Branding & Logo)</h3>
                     <div class="form-grid">
                         <div class="form-group">
-                            <label>اسم المتجر الرسمي</label>
+                            <label for="setting_store_name">اسم المتجر الرسمي</label>
                             <input type="text" id="setting_store_name" placeholder="مثال: متجر الهواتف الذكية">
                         </div>
                         <div class="form-group">
-                            <label>رمز العملة المعروضة</label>
+                            <label for="setting_store_currency">رمز العملة المعروضة</label>
                             <input type="text" id="setting_store_currency" placeholder="دج">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting_store_tagline">الشعار اللفظي / الوصف المختصر للمتجر</label>
+                            <input type="text" id="setting_store_tagline" maxlength="160" placeholder="متجرك الموثوق للتسوق في الجزائر">
                         </div>
                     </div>
 
@@ -99,12 +103,14 @@
                             <label for="logoFileInput">شعار المتجر الرئيسي (Logo)</label>
                             <div class="upload-field-row">
                                 <img id="logoPreview" class="media-preview-box" alt="Logo Preview" width="48" height="48">
-                                <input type="text" id="setting_store_logo" placeholder="/images/logo.png أو رابط CDN" class="relative-grow">
+                                <input type="text" id="setting_store_logo" placeholder="/images/logo.png أو رابط CDN" class="relative-grow" dir="ltr">
                                 <label for="logoFileInput" class="upload-btn" role="button" tabindex="0" title="رفع شعار المتجر">
                                     <i class="fas fa-cloud-upload-alt"></i> <span>رفع شعار</span>
                                 </label>
-                                <input type="file" id="logoFileInput" accept="image/*" class="file-input-hidden" data-action="uploadSingleMedia" data-args="this, 'setting_store_logo', 'logoPreview'">
+                                <button type="button" class="btn btn-secondary btn-sm nav-cat-clear-img-btn" data-action="clearMediaField" data-args="'setting_store_logo', 'logoPreview'" title="إزالة الشعار"><i class="fas fa-times"></i></button>
+                                <input type="file" id="logoFileInput" accept="image/*,.ico,.svg" class="file-input-hidden">
                             </div>
+                            <small class="text-slate">يدعم: PNG, JPG, WEBP, GIF, SVG, ICO</small>
                         </div>
 
                         <!-- Favicon Upload -->
@@ -112,12 +118,14 @@
                             <label for="faviconFileInput">أيقونة المتصفح المصغرة (Favicon)</label>
                             <div class="upload-field-row">
                                 <img id="faviconPreview" class="media-preview-box" alt="Favicon Preview" width="48" height="48">
-                                <input type="text" id="setting_store_favicon" placeholder="/favicon.ico أو رابط CDN" class="relative-grow">
+                                <input type="text" id="setting_store_favicon" placeholder="/favicon.ico أو رابط CDN" class="relative-grow" dir="ltr">
                                 <label for="faviconFileInput" class="upload-btn" role="button" tabindex="0" title="رفع أيقونة المتصفح">
                                     <i class="fas fa-cloud-upload-alt"></i> <span>رفع أيقونة</span>
                                 </label>
-                                <input type="file" id="faviconFileInput" accept="image/*" class="file-input-hidden" data-action="uploadSingleMedia" data-args="this, 'setting_store_favicon', 'faviconPreview'">
+                                <button type="button" class="btn btn-secondary btn-sm nav-cat-clear-img-btn" data-action="clearMediaField" data-args="'setting_store_favicon', 'faviconPreview'" title="إزالة الأيقونة"><i class="fas fa-times"></i></button>
+                                <input type="file" id="faviconFileInput" accept="image/*,.ico,.svg" class="file-input-hidden">
                             </div>
+                            <small class="text-slate">يدعم: ICO, SVG, PNG, WEBP</small>
                         </div>
                     </div>
                 </div>
@@ -233,6 +241,7 @@
                                 <label for="heroDesktopFileInput" class="upload-btn" role="button" tabindex="0" title="رفع صورة البانر للحاسوب">
                                     <i class="fas fa-cloud-upload-alt"></i> <span>رفع صورة</span>
                                 </label>
+                                <button type="button" class="btn btn-secondary btn-sm nav-cat-clear-img-btn" data-action="clearMediaField" data-args="'setting_hero_image_desktop', 'heroDesktopPreview'" title="إزالة الصورة"><i class="fas fa-times"></i></button>
                                 <input type="file" id="heroDesktopFileInput" accept="image/*" class="file-input-hidden">
                             </div>
                         </div>
@@ -245,6 +254,7 @@
                                 <label for="heroMobileFileInput" class="upload-btn" role="button" tabindex="0" title="رفع صورة البانر للهاتف">
                                     <i class="fas fa-cloud-upload-alt"></i> <span>رفع صورة</span>
                                 </label>
+                                <button type="button" class="btn btn-secondary btn-sm nav-cat-clear-img-btn" data-action="clearMediaField" data-args="'setting_hero_image_mobile', 'heroMobilePreview'" title="إزالة الصورة"><i class="fas fa-times"></i></button>
                                 <input type="file" id="heroMobileFileInput" accept="image/*" class="file-input-hidden">
                             </div>
                         </div>
@@ -331,7 +341,7 @@
                                         <i class="fas fa-cloud-upload-alt"></i> <span>رفع</span>
                                     </label>
                                     <button type="button" class="btn btn-secondary btn-sm nav-cat-clear-img-btn" data-action="clearNavCatImage" data-args="1" title="إزالة الصورة"><i class="fas fa-times"></i></button>
-                                    <input type="file" id="navCat1FileInput" accept="image/*" class="file-input-hidden">
+                                    <input type="file" id="navCat1FileInput" accept="image/*,.ico,.svg" class="file-input-hidden">
                                 </div>
                             </div>
                         </div>
@@ -362,7 +372,7 @@
                                         <i class="fas fa-cloud-upload-alt"></i> <span>رفع</span>
                                     </label>
                                     <button type="button" class="btn btn-secondary btn-sm nav-cat-clear-img-btn" data-action="clearNavCatImage" data-args="2" title="إزالة الصورة"><i class="fas fa-times"></i></button>
-                                    <input type="file" id="navCat2FileInput" accept="image/*" class="file-input-hidden">
+                                    <input type="file" id="navCat2FileInput" accept="image/*,.ico,.svg" class="file-input-hidden">
                                 </div>
                             </div>
                         </div>
@@ -393,7 +403,7 @@
                                         <i class="fas fa-cloud-upload-alt"></i> <span>رفع</span>
                                     </label>
                                     <button type="button" class="btn btn-secondary btn-sm nav-cat-clear-img-btn" data-action="clearNavCatImage" data-args="3" title="إزالة الصورة"><i class="fas fa-times"></i></button>
-                                    <input type="file" id="navCat3FileInput" accept="image/*" class="file-input-hidden">
+                                    <input type="file" id="navCat3FileInput" accept="image/*,.ico,.svg" class="file-input-hidden">
                                 </div>
                             </div>
                         </div>
@@ -424,7 +434,7 @@
                                         <i class="fas fa-cloud-upload-alt"></i> <span>رفع</span>
                                     </label>
                                     <button type="button" class="btn btn-secondary btn-sm nav-cat-clear-img-btn" data-action="clearNavCatImage" data-args="4" title="إزالة الصورة"><i class="fas fa-times"></i></button>
-                                    <input type="file" id="navCat4FileInput" accept="image/*" class="file-input-hidden">
+                                    <input type="file" id="navCat4FileInput" accept="image/*,.ico,.svg" class="file-input-hidden">
                                 </div>
                             </div>
                         </div>
@@ -455,7 +465,7 @@
                                         <i class="fas fa-cloud-upload-alt"></i> <span>رفع</span>
                                     </label>
                                     <button type="button" class="btn btn-secondary btn-sm nav-cat-clear-img-btn" data-action="clearNavCatImage" data-args="5" title="إزالة الصورة"><i class="fas fa-times"></i></button>
-                                    <input type="file" id="navCat5FileInput" accept="image/*" class="file-input-hidden">
+                                    <input type="file" id="navCat5FileInput" accept="image/*,.ico,.svg" class="file-input-hidden">
                                 </div>
                             </div>
                         </div>
@@ -532,15 +542,15 @@
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="setting_ccp_account_number">رقم الحساب البريدي (CCP)</label>
-                            <input type="text" id="setting_ccp_account_number" inputmode="numeric" maxlength="24" pattern="[0-9 ]*" dir="ltr" placeholder="مثال: 0012345678" autocomplete="off">
+                            <input type="text" id="setting_ccp_account_number" inputmode="numeric" maxlength="20" pattern="[0-9 ]*" dir="ltr" placeholder="مثال: 0012345678" autocomplete="off">
                         </div>
                         <div class="form-group">
                             <label for="setting_ccp_account_key">المفتاح (Clé)</label>
-                            <input type="text" id="setting_ccp_account_key" inputmode="numeric" maxlength="6" pattern="[0-9 ]*" dir="ltr" placeholder="مثال: 90" autocomplete="off">
+                            <input type="text" id="setting_ccp_account_key" inputmode="numeric" maxlength="4" pattern="[0-9 ]*" dir="ltr" placeholder="مثال: 90" autocomplete="off">
                         </div>
                         <div class="form-group">
                             <label for="setting_ccp_rip">RIP</label>
-                            <input type="text" id="setting_ccp_rip" inputmode="numeric" maxlength="32" pattern="[0-9 ]*" dir="ltr" placeholder="مثال: 00799999001234567890" autocomplete="off">
+                            <input type="text" id="setting_ccp_rip" inputmode="numeric" maxlength="24" pattern="[0-9 ]*" dir="ltr" placeholder="مثال: 00799999001234567890" autocomplete="off">
                         </div>
                         <div class="form-group">
                             <label for="setting_ccp_account_holder">اسم صاحب الحساب</label>

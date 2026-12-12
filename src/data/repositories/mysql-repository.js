@@ -1674,13 +1674,13 @@ class MysqlRepository {
     const total = Number(countRows[0]?.total || 0);
 
     const usersSql = `
-      SELECT u.id, u.username, u.email, u.phone, u.role, u.created_at,
+      SELECT u.id, u.username, u.email, u.phone, u.role, u.status, u.created_at,
              COUNT(DISTINCT o.id) AS orders_count,
              COALESCE(SUM(CASE WHEN o.status != 'cancelled' THEN o.total ELSE 0 END), 0) AS total_spent
       FROM users u
       LEFT JOIN orders o ON o.user_id = u.id
       ${whereClause}
-      GROUP BY u.id, u.username, u.email, u.phone, u.role, u.created_at
+      GROUP BY u.id, u.username, u.email, u.phone, u.role, u.status, u.created_at
       ORDER BY u.created_at DESC
       LIMIT ? OFFSET ?
     `;
@@ -1692,6 +1692,7 @@ class MysqlRepository {
         email: r.email,
         phone: r.phone,
         role: r.role,
+        status: r.status || 'active',
         created_at: r.created_at,
         orders_count: Number(r.orders_count || 0),
         total_spent: Number(r.total_spent || 0)
@@ -1806,29 +1807,38 @@ class MysqlRepository {
   async updateCoupon(id, data) {
     const updates = [];
     const params = [];
+    if (data.code !== undefined && String(data.code).trim()) {
+      updates.push('code = ?');
+      params.push(String(data.code).trim().toUpperCase());
+    }
     if (data.status) {
       updates.push('status = ?');
       params.push(data.status);
     }
     if (data.max_uses !== undefined || data.maxUses !== undefined) {
+      const raw = data.max_uses !== undefined ? data.max_uses : data.maxUses;
       updates.push('max_uses = ?');
-      params.push(Number(data.max_uses || data.maxUses));
+      params.push(Number(raw));
     }
     if (data.discount_percent !== undefined || data.discountPercent !== undefined) {
+      const raw = data.discount_percent !== undefined ? data.discount_percent : data.discountPercent;
       updates.push('discount_percent = ?');
-      params.push(Number(data.discount_percent || data.discountPercent));
+      params.push(Number(raw));
     }
     if (data.discount_amount !== undefined || data.discountAmount !== undefined) {
+      const raw = data.discount_amount !== undefined ? data.discount_amount : data.discountAmount;
       updates.push('discount_amount = ?');
-      params.push(Number(data.discount_amount || data.discountAmount));
+      params.push(Number(raw));
     }
     if (data.min_order_amount !== undefined || data.minOrderAmount !== undefined) {
+      const raw = data.min_order_amount !== undefined ? data.min_order_amount : data.minOrderAmount;
       updates.push('min_order_amount = ?');
-      params.push(Number(data.min_order_amount || data.minOrderAmount));
+      params.push(Number(raw));
     }
     if (data.expires_at !== undefined || data.expiresAt !== undefined) {
+      const raw = data.expires_at !== undefined ? data.expires_at : data.expiresAt;
       updates.push('expires_at = ?');
-      params.push(data.expires_at || data.expiresAt || null);
+      params.push(raw || null);
     }
     if (!updates.length) return true;
     params.push(Number(id));
@@ -2002,6 +2012,7 @@ class MysqlRepository {
   async getStoreSettings() {
     const defaultSettings = {
       store_name: 'متجر إيوان',
+      store_tagline: 'متجرك الموثوق للتسوق في الجزائر',
       store_logo: '',
       store_favicon: '',
       store_phone: '0550000000',
@@ -2632,13 +2643,19 @@ function createFallbackRepository() {
             throw new Error('الكمية المطلوبة غير صالحة (يجب أن تكون عدداً صحيحاً بين 1 و 100)');
           }
           const product = state.products.find(entry => Number(entry.id) === pid);
+          const vid = (item.variant_id || item.variantId) ? Number(item.variant_id || item.variantId) : null;
+          const variant = vid && Array.isArray(state.productVariants)
+            ? state.productVariants.find(v => Number(v.id) === vid && Number(v.product_id) === pid)
+            : null;
+          const unitPrice = product ? Math.max(0, Number(product.price) + Number(variant ? (variant.price_modifier || variant.priceModifier || 0) : 0)) : 0;
+          const itemImage = (variant && (variant.image_url || variant.imageUrl)) || (product ? product.image_url : (item.image || item.image_url || '/images/product-placeholder.jpg'));
           cartItems.push({ 
             product_id: pid, 
             quantity: qty, 
             name: product ? product.name : (item.name || 'منتج'), 
-            price: product ? Number(product.price) : 0, 
-            image_url: product ? product.image_url : (item.image || item.image_url || '/images/product-placeholder.jpg'),
-            variant_id: (item.variant_id || item.variantId) ? Number(item.variant_id || item.variantId) : null
+            price: unitPrice, 
+            image_url: itemImage,
+            variant_id: vid
           });
         }
       } else if (userId) {
@@ -2841,6 +2858,38 @@ function createFallbackRepository() {
         return acc;
       }, {});
 
+      const monthlyMap = new Map();
+      for (const o of nonCancelled) {
+        const dt = o.created_at ? new Date(o.created_at) : new Date();
+        const monthKey = !isNaN(dt.getTime()) ? dt.toISOString().slice(0, 7) : new Date().toISOString().slice(0, 7);
+        const cur = monthlyMap.get(monthKey) || { month: monthKey, order_count: 0, revenue: 0 };
+        cur.order_count += 1;
+        cur.revenue += Number(o.total || 0);
+        monthlyMap.set(monthKey, cur);
+      }
+      const monthlyTrends = Array.from(monthlyMap.values()).sort((a, b) => a.month.localeCompare(b.month)).slice(-6);
+
+      const productSalesMap = new Map();
+      for (const item of (state.orderItems || [])) {
+        if (!nonCancelledIds.has(Number(item.order_id))) continue;
+        const pid = Number(item.product_id);
+        const qty = Number(item.quantity || 1);
+        const lineRevenue = Number(item.price || 0) * qty;
+        const prod = state.products.find(p => Number(p.id) === pid);
+        const cur = productSalesMap.get(pid) || {
+          product_id: pid,
+          name: item.name || (prod ? prod.name : `#${pid}`),
+          total_sold: 0,
+          total_sales: 0
+        };
+        cur.total_sold += qty;
+        cur.total_sales += lineRevenue;
+        productSalesMap.set(pid, cur);
+      }
+      const topProducts = Array.from(productSalesMap.values())
+        .sort((a, b) => b.total_sold - a.total_sold)
+        .slice(0, 5);
+
       return {
         totalRevenue,
         totalCost,
@@ -2850,20 +2899,8 @@ function createFallbackRepository() {
         outOfStockCount,
         lowStockCount,
         statusBreakdown,
-        monthlyTrends: [
-          { month: '2026-03', order_count: 5, revenue: 150000 },
-          { month: '2026-04', order_count: 8, revenue: 230000 },
-          { month: '2026-05', order_count: 12, revenue: 380000 },
-          { month: '2026-06', order_count: 15, revenue: 490000 },
-          { month: '2026-07', order_count: 22, revenue: 680000 },
-          { month: '2026-08', order_count: totalOrders, revenue: totalRevenue }
-        ],
-        topProducts: state.products.slice(0, 5).map(p => ({
-          product_id: p.id,
-          name: p.name,
-          total_sold: Math.floor(Math.random() * 20) + 5,
-          total_sales: p.price * 10
-        })),
+        monthlyTrends,
+        topProducts,
         lowStockProducts: state.products.filter(p => Number(p.stock) <= 3)
       };
     },
@@ -2960,6 +2997,7 @@ function createFallbackRepository() {
           email: u.email,
           phone: u.phone,
           role: u.role,
+          status: u.status || (u.is_disabled ? 'disabled' : 'active'),
           created_at: u.created_at || new Date().toISOString(),
           orders_count: userOrders.length,
           total_spent: totalSpent
@@ -3214,12 +3252,13 @@ function createFallbackRepository() {
       if (!state.coupons) state.coupons = [];
       const c = state.coupons.find(item => item.id === Number(id));
       if (!c) return false;
+      if (data.code !== undefined && String(data.code).trim()) c.code = String(data.code).trim().toUpperCase();
       if (data.status) c.status = data.status;
-      if (data.max_uses !== undefined || data.maxUses !== undefined) c.max_uses = Number(data.max_uses || data.maxUses);
-      if (data.discount_percent !== undefined || data.discountPercent !== undefined) c.discount_percent = Number(data.discount_percent || data.discountPercent);
-      if (data.discount_amount !== undefined || data.discountAmount !== undefined) c.discount_amount = Number(data.discount_amount || data.discountAmount);
-      if (data.min_order_amount !== undefined || data.minOrderAmount !== undefined) c.min_order_amount = Number(data.min_order_amount || data.minOrderAmount);
-      if (data.expires_at !== undefined || data.expiresAt !== undefined) c.expires_at = data.expires_at || data.expiresAt;
+      if (data.max_uses !== undefined || data.maxUses !== undefined) c.max_uses = Number(data.max_uses !== undefined ? data.max_uses : data.maxUses);
+      if (data.discount_percent !== undefined || data.discountPercent !== undefined) c.discount_percent = Number(data.discount_percent !== undefined ? data.discount_percent : data.discountPercent);
+      if (data.discount_amount !== undefined || data.discountAmount !== undefined) c.discount_amount = Number(data.discount_amount !== undefined ? data.discount_amount : data.discountAmount);
+      if (data.min_order_amount !== undefined || data.minOrderAmount !== undefined) c.min_order_amount = Number(data.min_order_amount !== undefined ? data.min_order_amount : data.minOrderAmount);
+      if (data.expires_at !== undefined || data.expiresAt !== undefined) c.expires_at = (data.expires_at !== undefined ? data.expires_at : data.expiresAt) || null;
       return true;
     },
 
@@ -3376,6 +3415,7 @@ function createFallbackRepository() {
       if (!state.settings) {
         state.settings = {
           store_name: 'متجر إيوان',
+          store_tagline: 'متجرك الموثوق للتسوق في الجزائر',
           store_logo: '',
           store_favicon: '',
           store_phone: '0550000000',

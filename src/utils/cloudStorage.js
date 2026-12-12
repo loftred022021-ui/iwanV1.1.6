@@ -75,6 +75,101 @@ async function uploadToCloudinary(filePath, options = {}) {
     };
 }
 
+function signS3V4(key, value) {
+    return crypto.createHmac('sha256', key).update(value).digest();
+}
+
+/**
+ * Upload file to AWS S3 or S3-compatible storage (Cloudflare R2, MinIO, etc.) using SigV4.
+ */
+async function uploadToS3(filePath, options = {}) {
+    const bucket = process.env.S3_BUCKET;
+    const accessKeyId = process.env.S3_ACCESS_KEY_ID;
+    const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY;
+    const region = process.env.S3_REGION || 'auto';
+    const rawEndpoint = (process.env.S3_ENDPOINT || '').replace(/\/+$/, '');
+    const publicBaseUrl = (process.env.S3_PUBLIC_URL || '').replace(/\/+$/, '');
+    const folder = (options.folder || process.env.S3_FOLDER || 'iwan').replace(/^\/+|\/+$/g, '');
+
+    const ext = path.extname(filePath).toLowerCase();
+    const mimeMap = {
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.png': 'image/png',
+        '.webp': 'image/webp',
+        '.gif': 'image/gif',
+        '.svg': 'image/svg+xml',
+        '.ico': 'image/x-icon'
+    };
+    const contentType = mimeMap[ext] || 'application/octet-stream';
+    const fileName = path.basename(filePath);
+    const objectKey = folder ? `${folder}/${fileName}` : fileName;
+    const encodedKey = objectKey.split('/').map(encodeURIComponent).join('/');
+
+    const endpointUrl = rawEndpoint
+        ? `${rawEndpoint}/${encodeURIComponent(bucket)}/${encodedKey}`
+        : `https://${bucket}.s3.${region}.amazonaws.com/${encodedKey}`;
+    const parsedUrl = new URL(endpointUrl);
+
+    const fileBuffer = await fs.promises.readFile(filePath);
+    const payloadHash = crypto.createHash('sha256').update(fileBuffer).digest('hex');
+
+    const now = new Date();
+    const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+    const dateStamp = amzDate.slice(0, 8);
+    const credentialScope = `${dateStamp}/${region}/s3/aws4_request`;
+
+    const canonicalHeaders = `host:${parsedUrl.host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
+    const signedHeaders = 'host;x-amz-content-sha256;x-amz-date';
+    const canonicalRequest = [
+        'PUT',
+        parsedUrl.pathname,
+        '',
+        canonicalHeaders,
+        signedHeaders,
+        payloadHash
+    ].join('\n');
+
+    const canonicalHash = crypto.createHash('sha256').update(canonicalRequest).digest('hex');
+    const stringToSign = ['AWS4-HMAC-SHA256', amzDate, credentialScope, canonicalHash].join('\n');
+
+    const kDate = signS3V4(`AWS4${secretAccessKey}`, dateStamp);
+    const kRegion = signS3V4(kDate, region);
+    const kService = signS3V4(kRegion, 's3');
+    const kSigning = signS3V4(kService, 'aws4_request');
+    const signature = crypto.createHmac('sha256', kSigning).update(stringToSign).digest('hex');
+
+    const authorization = `AWS4-HMAC-SHA256 Credential=${accessKeyId}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
+
+    const response = await fetch(endpointUrl, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': contentType,
+            'x-amz-date': amzDate,
+            'x-amz-content-sha256': payloadHash,
+            'Authorization': authorization
+        },
+        body: fileBuffer
+    });
+
+    if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        throw new Error(`S3 upload failed with status ${response.status}${errText ? `: ${errText.slice(0, 160)}` : ''}`);
+    }
+
+    await fs.promises.unlink(filePath).catch(() => {});
+
+    const url = publicBaseUrl
+        ? `${publicBaseUrl}/${encodedKey}`
+        : endpointUrl;
+
+    return {
+        url,
+        key: objectKey,
+        provider: 's3'
+    };
+}
+
 /**
  * Process uploaded file from multer:
  * Uploads to Cloud Storage if configured, or keeps in local /images directory.
@@ -82,8 +177,9 @@ async function uploadToCloudinary(filePath, options = {}) {
 async function processUploadedFile(file, options = {}) {
     if (!file) return null;
 
-    // Convert to WebP and scale to max width 1000px if needed
-    if (file.path && fs.existsSync(file.path) && path.extname(file.path).toLowerCase() !== '.webp') {
+    // Convert raster images (excluding .webp, .svg, .ico) to WebP and scale to max width 1000px
+    const currentExt = file.path ? path.extname(file.path).toLowerCase() : '';
+    if (file.path && fs.existsSync(file.path) && ['.jpg', '.jpeg', '.png', '.gif'].includes(currentExt)) {
         try {
             const sharp = require('sharp');
             const parsed = path.parse(file.path);
@@ -123,6 +219,20 @@ async function processUploadedFile(file, options = {}) {
         }
     }
 
+    if (provider === 's3') {
+        try {
+            const s3Result = await uploadToS3(file.path, options);
+            file.url = s3Result.url;
+            file.storageProvider = 's3';
+            return file.url;
+        } catch (err) {
+            console.error('⚠️ S3/R2 upload failed, falling back to local file:', err.message);
+            file.url = `/images/${file.filename}`;
+            file.storageProvider = 'local';
+            return file.url;
+        }
+    }
+
     // Default Local Storage
     file.url = `/images/${file.filename}`;
     file.storageProvider = 'local';
@@ -132,5 +242,6 @@ async function processUploadedFile(file, options = {}) {
 module.exports = {
     getStorageProvider,
     uploadToCloudinary,
+    uploadToS3,
     processUploadedFile
 };

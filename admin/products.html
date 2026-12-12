@@ -245,6 +245,9 @@
                 <button type="submit" id="addCategoryBtn" class="btn btn-success">
                     <i class="fas fa-plus"></i> إضافة
                 </button>
+                <button type="button" id="cancelCategoryEditBtn" data-action="cancelCategoryEdit" data-args="" class="btn btn-secondary" style="display: none;">
+                    إلغاء
+                </button>
             </form>
             <div class="modal-table-scroll-wrap">
                 <table class="modal-data-table">
@@ -255,7 +258,7 @@
                             <th>الاسم (FR)</th>
                             <th>الاسم (EN)</th>
                             <th class="th-center">المنتجات</th>
-                            <th class="th-center">حذف</th>
+                            <th class="th-center">إجراءات</th>
                         </tr>
                     </thead>
                     <tbody id="categoriesTbody">
@@ -318,6 +321,9 @@
                     <button type="submit" id="addVariantBtn" class="btn btn-primary variant-submit-btn" title="إضافة خيار">
                         <i class="fas fa-plus"></i> إضافة الخيار
                     </button>
+                    <button type="button" id="cancelVariantEditBtn" data-action="cancelVariantEdit" data-args="" class="btn btn-secondary" style="display: none;">
+                        إلغاء التعديل
+                    </button>
                 </div>
             </form>
 
@@ -330,7 +336,7 @@
                             <th>SKU</th>
                             <th class="th-center">فارق السعر</th>
                             <th class="th-center">المخزون</th>
-                            <th class="th-col-img">حذف</th>
+                            <th class="th-col-img">إجراءات</th>
                         </tr>
                     </thead>
                     <tbody id="variantsTbody">

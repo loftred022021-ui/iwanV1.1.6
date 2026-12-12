@@ -90,11 +90,12 @@ async function submitTrack() {
         const tbody = document.getElementById('resOrderItemsBody');
         tbody.innerHTML = items.map(item => {
             const safeName = window.escapeHtml ? window.escapeHtml(item.name) : item.name;
+            const safeImg = window.escapeHtml ? window.escapeHtml(item.image_url || '/images/product-placeholder.jpg') : (item.image_url || '/images/product-placeholder.jpg');
             return `
             <tr>
                 <td>
                     <div class="product-cell">
-                        <img src="${item.image_url || '/images/product-placeholder.jpg'}" alt="${safeName}" width="55" height="55" loading="lazy" decoding="async">
+                        <img src="${safeImg}" alt="${safeName}" width="55" height="55" loading="lazy" decoding="async">
                         <span>${safeName}</span>
                     </div>
                 </td>

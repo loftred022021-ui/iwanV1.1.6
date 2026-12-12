@@ -75,11 +75,21 @@
   window.addEventListener('error', function (e) {
     var target = e.target;
     if (target && target.tagName === 'IMG') {
+      if (
+        target.classList.contains('media-preview-box') ||
+        target.classList.contains('category-card-thumb') ||
+        target.classList.contains('category-pill-thumb') ||
+        target.classList.contains('category-filter-thumb') ||
+        target.classList.contains('nav-cat-thumb')
+      ) {
+        return;
+      }
       if (target.classList.contains('site-logo-img')) {
         target.srcset = '';
         target.src = '/images/logo.svg';
       } else if (!target.dataset.fallbackApplied) {
         target.dataset.fallbackApplied = 'true';
+        target.removeAttribute('srcset');
         target.src = '/images/product-placeholder.jpg';
       }
     }

@@ -15,6 +15,35 @@ function getSavedPromo() {
   }
 }
 
+async function cartApiMutate(url, method, bodyObj) {
+  if (window.apiClient && typeof window.apiClient.request === 'function') {
+    const endpoint = url.startsWith('/api') ? url.slice(4) : url;
+    return window.apiClient.request(endpoint, {
+      method,
+      ...(bodyObj !== undefined ? { body: JSON.stringify(bodyObj) } : {})
+    });
+  }
+  const headers = {};
+  if (bodyObj !== undefined) headers['Content-Type'] = 'application/json';
+  try {
+    const csrfRes = await fetch('/api/csrf-token', { credentials: 'include' });
+    if (csrfRes.ok) {
+      const csrfData = await csrfRes.json();
+      if (csrfData && csrfData.csrfToken) headers['X-CSRF-Token'] = csrfData.csrfToken;
+    }
+  } catch (e) {}
+  try {
+    const demoToken = sessionStorage.getItem('iwan_demo_token') || sessionStorage.getItem('token');
+    if (demoToken) headers['Authorization'] = `Bearer ${demoToken}`;
+  } catch (e) {}
+  return fetch(url, {
+    method,
+    credentials: 'include',
+    headers,
+    ...(bodyObj !== undefined ? { body: JSON.stringify(bodyObj) } : {})
+  });
+}
+
 function calculateDiscount(promo, subtotal) {
   if (!promo || subtotal <= 0) return 0;
   if (promo.minOrderAmount && subtotal < promo.minOrderAmount) {
@@ -175,9 +204,24 @@ async function syncCartProductsMetadata() {
             item.name = prod.name;
             hasUpdates = true;
           }
-          if (prod.price && Number(prod.price) > 0 && Math.abs(Number(item.price) - Number(prod.price)) > 0.01) {
-            item.price = Number(prod.price);
-            hasUpdates = true;
+          if (prod.price && Number(prod.price) > 0) {
+            let expectedPrice = Number(prod.price);
+            const itemVid = item.variant_id || item.variantId;
+            if (itemVid) {
+              const matchedVar = Array.isArray(prod.variants)
+                ? prod.variants.find(v => Number(v.id) === Number(itemVid))
+                : null;
+              if (matchedVar) {
+                expectedPrice = Math.max(0, expectedPrice + Number(matchedVar.priceModifier ?? matchedVar.price_modifier ?? 0));
+              } else {
+                // Keep variant price intact if variants are not included in payload
+                expectedPrice = Number(item.price);
+              }
+            }
+            if (Math.abs(Number(item.price) - expectedPrice) > 0.01) {
+              item.price = expectedPrice;
+              hasUpdates = true;
+            }
           }
         }
       }
@@ -328,12 +372,7 @@ function updateItemQuantityUI(item, newQty) {
 
   const currentUser = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
   if (currentUser && item.cart_item_id) {
-    fetch(`/api/cart/${item.cart_item_id}`, {
-      method: 'PUT',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ quantity: newQty })
-    }).catch(() => {});
+    cartApiMutate(`/api/cart/${item.cart_item_id}`, 'PUT', { quantity: newQty }).catch(() => {});
   }
 }
 
@@ -358,7 +397,7 @@ function removeCartPageItem(key) {
 
     const currentUser = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
     if (currentUser && removedItem && removedItem.cart_item_id) {
-      fetch(`/api/cart/${removedItem.cart_item_id}`, { method: 'DELETE', credentials: 'include' }).catch(() => {});
+      cartApiMutate(`/api/cart/${removedItem.cart_item_id}`, 'DELETE').catch(() => {});
     }
   }, 220);
 }
@@ -392,11 +431,11 @@ async function clearCart() {
   const currentUser = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
   if (currentUser) {
     try {
-      await fetch('/api/cart/clear', { method: 'POST', credentials: 'include' });
+      await cartApiMutate('/api/cart/clear', 'POST');
     } catch (e) {
       previousItems.forEach(item => {
         if (item.cart_item_id) {
-          fetch(`/api/cart/${item.cart_item_id}`, { method: 'DELETE', credentials: 'include' }).catch(() => {});
+          cartApiMutate(`/api/cart/${item.cart_item_id}`, 'DELETE').catch(() => {});
         }
       });
     }

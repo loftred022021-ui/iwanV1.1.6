@@ -3,7 +3,7 @@ const router = express.Router();
 const adminController = require('../controllers/adminController');
 const { requireAdmin } = require('../middlewares/adminMiddleware');
 
-const { upload, validateUploadedImage } = require('../middlewares/uploadMiddleware');
+const { uploadMedia, validateUploadedMedia } = require('../middlewares/uploadMiddleware');
 
 router.get('/dashboard-stats', requireAdmin, adminController.getDashboardStats);
 router.get('/store-config', adminController.getPublicConfig);
@@ -39,7 +39,7 @@ router.delete('/reviews/:id', requireAdmin, adminController.deleteReview);
 // Store Settings & Marketing Pixels
 router.get('/settings', requireAdmin, adminController.getStoreSettings);
 router.put('/settings', requireAdmin, adminController.updateStoreSettings);
-router.post('/upload-media', requireAdmin, upload.single('file'), validateUploadedImage, adminController.uploadMedia);
+router.post('/upload-media', requireAdmin, uploadMedia.single('file'), validateUploadedMedia, adminController.uploadMedia);
 router.post('/test-telegram', requireAdmin, adminController.testTelegramAlert);
 
 // Newsletter Subscribers

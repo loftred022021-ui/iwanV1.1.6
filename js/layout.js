@@ -102,11 +102,11 @@
           <ul class="nav-links">
             <li><a href="index.html" data-nav-item="home" class="${active === 'home' ? 'active' : ''}"><i class="fas fa-house"></i> <span data-i18n="nav.home">الرئيسية</span></a></li>
             <li><a href="shop.html" data-nav-item="all" class="${active === 'shop' ? 'active' : ''}"><i class="fas fa-th-large"></i> <span data-i18n="categories.all">جميع المنتجات</span></a></li>
-            <li><a href="shop.html?category=أزياء وملابس" data-nav-item="cat1"><span data-i18n="categories.fashion">أزياء وملابس</span></a></li>
-            <li><a href="shop.html?category=ساعات وإكسسوارات" data-nav-item="cat2"><span data-i18n="categories.watches">ساعات وإكسسوارات</span></a></li>
-            <li><a href="shop.html?category=عطور ومستحضرات تجميل" data-nav-item="cat3"><span data-i18n="categories.beauty">عطور وتجميل</span></a></li>
-            <li><a href="shop.html?category=منزل وديكور" data-nav-item="cat4"><span data-i18n="categories.home">منزل وديكور</span></a></li>
-            <li><a href="shop.html?category=هواتف وإلكترونيات" data-nav-item="cat5"><span data-i18n="categories.electronics">إلكترونيات</span></a></li>
+            <li><a href="shop.html?category=أزياء وملابس" data-nav-item="cat1"><i class="fas fa-shirt" aria-hidden="true"></i> <span data-i18n="categories.fashion">أزياء وملابس</span></a></li>
+            <li><a href="shop.html?category=ساعات وإكسسوارات" data-nav-item="cat2"><i class="fas fa-clock" aria-hidden="true"></i> <span data-i18n="categories.watches">ساعات وإكسسوارات</span></a></li>
+            <li><a href="shop.html?category=عطور ومستحضرات تجميل" data-nav-item="cat3"><i class="fas fa-spa" aria-hidden="true"></i> <span data-i18n="categories.beauty">عطور وتجميل</span></a></li>
+            <li><a href="shop.html?category=منزل وديكور" data-nav-item="cat4"><i class="fas fa-couch" aria-hidden="true"></i> <span data-i18n="categories.home">منزل وديكور</span></a></li>
+            <li><a href="shop.html?category=هواتف وإلكترونيات" data-nav-item="cat5"><i class="fas fa-headphones" aria-hidden="true"></i> <span data-i18n="categories.electronics">إلكترونيات</span></a></li>
           </ul>
         </div>
       </nav>

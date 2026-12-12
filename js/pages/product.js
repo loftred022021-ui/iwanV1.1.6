@@ -529,10 +529,17 @@ function getThumbSrcset(imgUrl) {
             const targetImg = variant.imageUrl || variant.image_url || product.image_url || product.image;
             if (targetImg) {
                 const mainImage = document.getElementById('main-image');
-                if (mainImage && !mainImage.src.endsWith(targetImg)) {
+                const currentSrcAttr = mainImage ? (mainImage.getAttribute('src') || '') : '';
+                if (mainImage && currentSrcAttr !== targetImg && !mainImage.src.endsWith(targetImg)) {
                     mainImage.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
                     mainImage.style.opacity = '0.3';
                     setTimeout(() => {
+                        const variantSrcset = typeof getProductSrcset === 'function' ? getProductSrcset(targetImg) : '';
+                        if (variantSrcset) {
+                            mainImage.srcset = variantSrcset;
+                        } else {
+                            mainImage.removeAttribute('srcset');
+                        }
                         mainImage.src = targetImg;
                         mainImage.style.opacity = '1';
                     }, 120);

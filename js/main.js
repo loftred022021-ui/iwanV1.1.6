@@ -1066,7 +1066,7 @@ function applyGlobalStoreSettings(settings) {
     if (item.key !== 'home') {
       const effectiveLabel = syncCats ? label : '';
       const effectiveUrl = syncCats ? url : '';
-      document.querySelectorAll(`[data-cat-card="${item.key}"] h3, [data-cat-pill="${item.key}"] span, [data-cat-filter="${item.key}"] span:not(.category-count)`).forEach(el => {
+      document.querySelectorAll(`[data-cat-card="${item.key}"] h3, [data-cat-pill="${item.key}"] span, [data-cat-filter="${item.key}"] span:not(.category-count):not(.category-filter-icon)`).forEach(el => {
         applyCustomText(el, effectiveLabel);
       });
       document.querySelectorAll(`[data-cat-card="${item.key}"], [data-cat-pill="${item.key}"]`).forEach(el => {
@@ -1079,56 +1079,51 @@ function applyGlobalStoreSettings(settings) {
       const rawImg = item.imageKey ? String(settings[item.imageKey] || '').trim() : '';
       const validImg = rawImg && isSafeStoreUrl(rawImg) ? rawImg : '';
 
-      document.querySelectorAll(`[data-cat-card="${item.key}"] .category-card-icon`).forEach(iconBox => {
-        const iEl = iconBox.querySelector('i');
+      const syncIconAndThumb = (containerEl, iEl, thumbClass, thumbSize, prependThumb) => {
+        if (!containerEl) return;
         applyCustomIcon(iEl, rawIcon);
-        let thumb = iconBox.querySelector('img.category-card-thumb');
+        let thumb = containerEl.querySelector(`img.${thumbClass}`);
         if (validImg) {
           if (!thumb) {
             thumb = document.createElement('img');
-            thumb.className = 'category-card-thumb';
+            thumb.className = thumbClass;
             thumb.alt = '';
-            thumb.width = 62;
-            thumb.height = 62;
+            thumb.width = thumbSize;
+            thumb.height = thumbSize;
             thumb.loading = 'lazy';
             thumb.decoding = 'async';
-            iconBox.appendChild(thumb);
+            if (prependThumb && containerEl.firstChild) {
+              containerEl.insertBefore(thumb, containerEl.firstChild);
+            } else {
+              containerEl.appendChild(thumb);
+            }
           }
           if (thumb.getAttribute('src') !== validImg) {
             thumb.src = validImg;
           }
-          iconBox.classList.add('has-thumb');
+          containerEl.classList.add('has-thumb');
           if (iEl) iEl.style.display = 'none';
         } else {
           if (thumb) thumb.remove();
-          iconBox.classList.remove('has-thumb');
+          containerEl.classList.remove('has-thumb');
           if (iEl) iEl.style.display = '';
         }
+      };
+
+      document.querySelectorAll(`[data-cat-card="${item.key}"] .category-card-icon`).forEach(iconBox => {
+        syncIconAndThumb(iconBox, iconBox.querySelector('i'), 'category-card-thumb', 62, false);
       });
 
       document.querySelectorAll(`[data-cat-pill="${item.key}"]`).forEach(pillEl => {
-        const iEl = pillEl.querySelector('i');
-        applyCustomIcon(iEl, rawIcon);
-        let thumb = pillEl.querySelector('img.category-pill-thumb');
-        if (validImg) {
-          if (!thumb) {
-            thumb = document.createElement('img');
-            thumb.className = 'category-pill-thumb';
-            thumb.alt = '';
-            thumb.width = 20;
-            thumb.height = 20;
-            thumb.loading = 'lazy';
-            thumb.decoding = 'async';
-            pillEl.insertBefore(thumb, pillEl.firstChild);
-          }
-          if (thumb.getAttribute('src') !== validImg) {
-            thumb.src = validImg;
-          }
-          if (iEl) iEl.style.display = 'none';
-        } else {
-          if (thumb) thumb.remove();
-          if (iEl) iEl.style.display = '';
-        }
+        syncIconAndThumb(pillEl, pillEl.querySelector('i'), 'category-pill-thumb', 20, true);
+      });
+
+      if (navLink) {
+        syncIconAndThumb(navLink, navLink.querySelector('i'), 'nav-cat-thumb', 18, true);
+      }
+
+      document.querySelectorAll(`[data-cat-filter="${item.key}"] .category-filter-icon`).forEach(filterIconBox => {
+        syncIconAndThumb(filterIconBox, filterIconBox.querySelector('i'), 'category-filter-thumb', 18, false);
       });
     }
   });
@@ -1199,11 +1194,32 @@ async function initMarketingPixels() {
       gtag('config', settings.google_analytics_id.trim());
     }
 
+    // 4. Snapchat Pixel
+    if (settings.snapchat_pixel_id && typeof window.snaptr !== 'function') {
+      (function(e, t, n) {
+        if (e.snaptr) return;
+        var a = e.snaptr = function() {
+          a.handleRequest ? a.handleRequest.apply(a, arguments) : a.queue.push(arguments);
+        };
+        a.queue = [];
+        var s = 'script';
+        var r = t.createElement(s);
+        r.async = true;
+        r.src = n;
+        var u = t.getElementsByTagName(s)[0];
+        u.parentNode.insertBefore(r, u);
+      })(window, document, 'https://sc-static.net/scevent.min.js');
+
+      window.snaptr('init', String(settings.snapchat_pixel_id).trim());
+      window.snaptr('track', 'PAGE_VIEW');
+    }
+
     // Custom helper to track e-commerce actions
     window.trackPixelEvent = function(eventName, params = {}) {
       if (typeof window.fbq === 'function') window.fbq('track', eventName, params);
       if (typeof window.ttq === 'object' && typeof window.ttq.track === 'function') window.ttq.track(eventName, params);
       if (typeof window.gtag === 'function') window.gtag('event', eventName, params);
+      if (typeof window.snaptr === 'function') window.snaptr('track', String(eventName || '').toUpperCase(), params);
     };
   } catch (e) {}
 }
@@ -1468,7 +1484,12 @@ document.addEventListener('DOMContentLoaded', () => {
 // Global Graceful Fallback for Broken Product Images (no infinite error loops)
 document.addEventListener('error', function(e) {
   if (e.target && e.target.tagName && e.target.tagName.toLowerCase() === 'img') {
-    if (e.target.classList.contains('category-card-thumb') || e.target.classList.contains('category-pill-thumb')) {
+    if (
+      e.target.classList.contains('category-card-thumb') ||
+      e.target.classList.contains('category-pill-thumb') ||
+      e.target.classList.contains('category-filter-thumb') ||
+      e.target.classList.contains('nav-cat-thumb')
+    ) {
       const parent = e.target.parentElement;
       e.target.remove();
       if (parent) {

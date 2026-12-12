@@ -83,6 +83,18 @@
 
         let settingsLoaded = false;
 
+        function setPreviewImage(previewEl, url) {
+            if (!previewEl) return;
+            const cleanUrl = String(url || '').trim();
+            if (cleanUrl) {
+                previewEl.src = cleanUrl;
+                previewEl.style.display = 'block';
+            } else {
+                previewEl.removeAttribute('src');
+                previewEl.style.display = 'none';
+            }
+        }
+
         function setSaveEnabled(enabled) {
             const saveBtn = document.getElementById('saveSettingsBtn');
             if (saveBtn) saveBtn.disabled = !enabled;
@@ -130,48 +142,16 @@
                         }
                     }
 
-                    if (settings.store_logo) {
-                        const preview = document.getElementById('logoPreview');
-                        if (preview) {
-                            preview.src = settings.store_logo;
-                            preview.style.display = 'block';
-                        }
-                    }
-                    if (settings.store_favicon) {
-                        const preview = document.getElementById('faviconPreview');
-                        if (preview) {
-                            preview.src = settings.store_favicon;
-                            preview.style.display = 'block';
-                        }
-                    }
-                    if (settings.hero_image_desktop) {
-                        const preview = document.getElementById('heroDesktopPreview');
-                        if (preview) {
-                            preview.src = settings.hero_image_desktop;
-                            preview.style.display = 'block';
-                        }
-                    }
-                    if (settings.hero_image_mobile) {
-                        const preview = document.getElementById('heroMobilePreview');
-                        if (preview) {
-                            preview.src = settings.hero_image_mobile;
-                            preview.style.display = 'block';
-                        }
-                    }
+                    setPreviewImage(document.getElementById('logoPreview'), settings.store_logo);
+                    setPreviewImage(document.getElementById('faviconPreview'), settings.store_favicon);
+                    setPreviewImage(document.getElementById('heroDesktopPreview'), settings.hero_image_desktop);
+                    setPreviewImage(document.getElementById('heroMobilePreview'), settings.hero_image_mobile);
                     for (let i = 1; i <= 5; i++) {
                         const selectEl = document.getElementById(`setting_nav_cat_${i}_icon`);
                         if (selectEl) updateCategoryIconPreview(selectEl);
                         const imgUrl = settings[`nav_cat_${i}_image`];
                         const imgPreview = document.getElementById(`navCat${i}ImagePreview`);
-                        if (imgPreview) {
-                            if (imgUrl) {
-                                imgPreview.src = imgUrl;
-                                imgPreview.style.display = 'block';
-                            } else {
-                                imgPreview.src = '';
-                                imgPreview.style.display = 'none';
-                            }
-                        }
+                        setPreviewImage(imgPreview, imgUrl);
                     }
                 }
                 settingsLoaded = true;
@@ -183,9 +163,11 @@
         }
 
         async function uploadSingleMedia(fileInput, targetInputId, previewImgId) {
+            if (!fileInput || fileInput.dataset.uploading === '1') return;
             const file = fileInput.files && fileInput.files[0];
             if (!file) return;
 
+            fileInput.dataset.uploading = '1';
             // Find matching label to show feedback
             const uploadBtn = document.querySelector(`.upload-btn[for="${fileInput.id}"]`) || fileInput.closest('.upload-btn');
             const originalBtnHtml = uploadBtn ? uploadBtn.innerHTML : '';
@@ -217,16 +199,13 @@
                 if (targetInput) {
                     targetInput.value = data.url;
                 }
-                const preview = document.getElementById(previewImgId);
-                if (preview) {
-                    preview.src = data.url;
-                    preview.style.display = 'block';
-                }
+                setPreviewImage(document.getElementById(previewImgId), data.url);
 
                 AdminUI.showToast('تم رفع الصورة بنجاح! ☁️', 'success');
             } catch (err) {
                 AdminUI.showToast(err.message, 'error');
             } finally {
+                delete fileInput.dataset.uploading;
                 if (uploadBtn) {
                     uploadBtn.style.pointerEvents = '';
                     uploadBtn.innerHTML = originalBtnHtml;
@@ -235,53 +214,28 @@
             }
         }
 
+        function bindMediaField(fileInputId, textInputId, previewImgId) {
+            const fileInput = document.getElementById(fileInputId);
+            if (fileInput) {
+                fileInput.addEventListener('change', function() {
+                    uploadSingleMedia(this, textInputId, previewImgId);
+                });
+            }
+            const textInput = document.getElementById(textInputId);
+            if (textInput) {
+                textInput.addEventListener('input', function() {
+                    setPreviewImage(document.getElementById(previewImgId), textInput.value);
+                });
+            }
+        }
+
         function initMediaUploaders() {
-            const logoFileInput = document.getElementById('logoFileInput');
-            if (logoFileInput) {
-                logoFileInput.addEventListener('change', function() {
-                    uploadSingleMedia(this, 'setting_store_logo', 'logoPreview');
-                });
-            }
-            const faviconFileInput = document.getElementById('faviconFileInput');
-            if (faviconFileInput) {
-                faviconFileInput.addEventListener('change', function() {
-                    uploadSingleMedia(this, 'setting_store_favicon', 'faviconPreview');
-                });
-            }
-            const heroDesktopFileInput = document.getElementById('heroDesktopFileInput');
-            if (heroDesktopFileInput) {
-                heroDesktopFileInput.addEventListener('change', function() {
-                    uploadSingleMedia(this, 'setting_hero_image_desktop', 'heroDesktopPreview');
-                });
-            }
-            const heroMobileFileInput = document.getElementById('heroMobileFileInput');
-            if (heroMobileFileInput) {
-                heroMobileFileInput.addEventListener('change', function() {
-                    uploadSingleMedia(this, 'setting_hero_image_mobile', 'heroMobilePreview');
-                });
-            }
+            bindMediaField('logoFileInput', 'setting_store_logo', 'logoPreview');
+            bindMediaField('faviconFileInput', 'setting_store_favicon', 'faviconPreview');
+            bindMediaField('heroDesktopFileInput', 'setting_hero_image_desktop', 'heroDesktopPreview');
+            bindMediaField('heroMobileFileInput', 'setting_hero_image_mobile', 'heroMobilePreview');
             for (let i = 1; i <= 5; i++) {
-                const catFileInput = document.getElementById(`navCat${i}FileInput`);
-                if (catFileInput) {
-                    catFileInput.addEventListener('change', function() {
-                        uploadSingleMedia(this, `setting_nav_cat_${i}_image`, `navCat${i}ImagePreview`);
-                    });
-                }
-                const imgInput = document.getElementById(`setting_nav_cat_${i}_image`);
-                if (imgInput) {
-                    imgInput.addEventListener('input', function() {
-                        const preview = document.getElementById(`navCat${i}ImagePreview`);
-                        if (!preview) return;
-                        const val = imgInput.value.trim();
-                        if (val) {
-                            preview.src = val;
-                            preview.style.display = 'block';
-                        } else {
-                            preview.src = '';
-                            preview.style.display = 'none';
-                        }
-                    });
-                }
+                bindMediaField(`navCat${i}FileInput`, `setting_nav_cat_${i}_image`, `navCat${i}ImagePreview`);
             }
 
             // Keyboard support for upload labels (Enter / Space)
@@ -329,6 +283,7 @@
             const buildPayload = () => ({
                 store_name: document.getElementById('setting_store_name').value.trim(),
                 store_currency: document.getElementById('setting_store_currency').value.trim() || 'دج',
+                store_tagline: (document.getElementById('setting_store_tagline')?.value || '').trim(),
                 store_logo: document.getElementById('setting_store_logo').value.trim(),
                 store_favicon: document.getElementById('setting_store_favicon').value.trim(),
                 store_phone: document.getElementById('setting_store_phone').value.trim(),
@@ -457,15 +412,16 @@
             }
         }
 
+        function clearMediaField(inputId, previewId) {
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+            if (input) input.value = '';
+            setPreviewImage(preview, '');
+        }
+
         function clearNavCatImage(index) {
             const idx = Number(index);
-            const imgInput = document.getElementById(`setting_nav_cat_${idx}_image`);
-            const preview = document.getElementById(`navCat${idx}ImagePreview`);
-            if (imgInput) imgInput.value = '';
-            if (preview) {
-                preview.src = '';
-                preview.style.display = 'none';
-            }
+            clearMediaField(`setting_nav_cat_${idx}_image`, `navCat${idx}ImagePreview`);
         }
 
         function resetStorefrontUiFields() {
@@ -493,11 +449,7 @@
                 'heroDesktopPreview', 'heroMobilePreview',
                 'navCat1ImagePreview', 'navCat2ImagePreview', 'navCat3ImagePreview', 'navCat4ImagePreview', 'navCat5ImagePreview'
             ].forEach(id => {
-                const img = document.getElementById(id);
-                if (img) {
-                    img.src = '';
-                    img.style.display = 'none';
-                }
+                setPreviewImage(document.getElementById(id), '');
             });
             const syncCb = document.getElementById('setting_nav_sync_category_cards');
             if (syncCb) syncCb.checked = true;
@@ -517,3 +469,4 @@ window.saveSettings = saveSettings;
 window.testTelegramNotification = testTelegramNotification;
 window.resetStorefrontUiFields = resetStorefrontUiFields;
 window.clearNavCatImage = clearNavCatImage;
+window.clearMediaField = clearMediaField;

@@ -46,32 +46,42 @@
                 renderPagination(currentPage, totalPages);
             } catch (err) {
                 const tbody = document.getElementById('customers-tbody');
-                tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: red; padding: 20px;">خطأ: ${AdminTable.escapeHtml(err.message)}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: red; padding: 20px;">خطأ: ${AdminTable.escapeHtml(err.message)}</td></tr>`;
             }
         }
 
         function renderCustomersTable(customers) {
             const tbody = document.getElementById('customers-tbody');
             if (!customers.length) {
-                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 30px; color: var(--light-text, #64748b);">لا يوجد عملاء مطابقون للبحث</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 30px; color: var(--light-text, #64748b);">لا يوجد عملاء مطابقون للبحث</td></tr>';
                 return;
             }
 
-            tbody.innerHTML = customers.map(c => `
+            tbody.innerHTML = customers.map(c => {
+                const isDisabled = c.status === 'disabled';
+                const nextStatus = isDisabled ? 'active' : 'disabled';
+                return `
                 <tr style="border-bottom: 1px solid var(--border-color);">
                     <td data-label="#" style="padding: 12px 15px; font-weight: bold;">${c.id}</td>
                     <td data-label="الاسم" style="padding: 12px 15px; font-weight: bold; color: var(--text-color, #1e293b);">${AdminTable.escapeHtml(c.username)}</td>
                     <td data-label="البريد الإلكتروني" style="padding: 12px 15px; color: var(--light-text, #64748b);">${AdminTable.escapeHtml(c.email)}</td>
                     <td data-label="الهاتف" style="padding: 12px 15px; color: var(--text-color, #334155);">${AdminTable.escapeHtml(c.phone || '-')}</td>
                     <td data-label="نوع الحساب" style="padding: 12px 15px;"><span class="role-badge ${c.role === 'admin' ? 'role-admin' : 'role-customer'}">${c.role === 'admin' ? 'مدير' : 'عميل'}</span></td>
+                    <td data-label="الحالة" style="padding: 12px 15px; text-align: center;">
+                        <span class="status-badge ${isDisabled ? 'status-inactive' : 'status-active'}">${isDisabled ? 'معطّل' : 'نشط'}</span>
+                    </td>
                     <td data-label="الطلبات" style="padding: 12px 15px; text-align: center; font-weight: bold;">${c.orders_count || 0}</td>
                     <td data-label="إجمالي المشتريات" style="padding: 12px 15px; text-align: left; font-weight: bold; color: var(--success-color);">${Number(c.total_spent || 0).toLocaleString()} دج</td>
                     <td data-label="تاريخ التسجيل" style="padding: 12px 15px; text-align: center; color: var(--light-text, #64748b); font-size: 0.9rem;">${new Date(c.created_at).toLocaleDateString('ar-DZ')}</td>
                     <td data-label="إجراءات" style="padding: 12px 15px; text-align: center;">
                         <button type="button" class="customer-action-btn" data-action="viewCustomerDetails" data-args="${c.id}" title="عرض التفاصيل"><i class="fas fa-eye"></i></button>
+                        <button type="button" class="customer-action-btn ${isDisabled ? 'text-green' : 'text-amber'}" data-action="toggleUserStatus" data-args="${c.id}, '${nextStatus}'" title="${isDisabled ? 'تفعيل الحساب' : 'تعطيل الحساب'}">
+                            <i class="fas ${isDisabled ? 'fa-user-check' : 'fa-user-slash'}"></i>
+                        </button>
                     </td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function renderPagination(current, total) {
@@ -109,6 +119,7 @@
                         </div>
                         <div>
                             <p style="margin: 4px 0;"><strong>الدور:</strong> ${AdminTable.escapeHtml(user.role)}</p>
+                            <p style="margin: 4px 0;"><strong>الحالة:</strong> <span class="status-badge ${user.status === 'disabled' ? 'status-inactive' : 'status-active'}">${user.status === 'disabled' ? 'معطّل' : 'نشط'}</span></p>
                             <p style="margin: 4px 0;"><strong>تاريخ التسجيل:</strong> ${new Date(user.created_at).toLocaleDateString('ar-DZ')}</p>
                         </div>
                     </div>
@@ -154,6 +165,9 @@
                                     <i class="fas fa-user"></i> تحويل إلى عميل عادي
                                 </button>
                             `}
+                            <button type="button" data-action="toggleUserStatus" data-args="${user.id}, '${user.status === 'disabled' ? 'active' : 'disabled'}'" class="btn ${user.status === 'disabled' ? 'btn-success' : 'btn-outline'} btn-sm">
+                                <i class="fas ${user.status === 'disabled' ? 'fa-user-check' : 'fa-user-slash'}"></i> ${user.status === 'disabled' ? 'تفعيل الحساب' : 'تعطيل الحساب'}
+                            </button>
                             <button type="button" data-action="deleteUserAccount" data-args="${user.id}" class="btn btn-danger btn-sm">
                                 <i class="fas fa-trash"></i> حذف الحساب
                             </button>
@@ -212,6 +226,30 @@
             }
         }
 
+        async function toggleUserStatus(userId, nextStatus) {
+            const label = nextStatus === 'disabled' ? 'تعطيل' : 'تفعيل';
+            const confirmed = await AdminUI.confirm(`هل أنت متأكد من ${label} هذا الحساب؟`, `${label} الحساب`);
+            if (!confirmed) return;
+
+            try {
+                const headers = AdminAuth.getHeaders(true);
+                const res = await fetch(`/api/admin/users/${userId}/status`, {
+                    method: 'PUT',
+                    credentials: 'include',
+                    headers,
+                    body: JSON.stringify({ status: nextStatus })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'فشل تحديث حالة الحساب');
+
+                AdminUI.showToast(data.message || `تم ${label} الحساب بنجاح`, 'success');
+                closeCustomerModal();
+                loadAdminCustomers(currentPage);
+            } catch (err) {
+                AdminUI.showToast(err.message, 'error');
+            }
+        }
+
         function closeCustomerModal() {
             document.getElementById('customerModal').style.display = 'none';
         }
@@ -230,5 +268,6 @@ window.resetUsersFilters = resetUsersFilters;
 window.viewCustomerDetails = viewCustomerDetails;
 window.closeCustomerModal = closeCustomerModal;
 window.changeUserRole = changeUserRole;
+window.toggleUserStatus = toggleUserStatus;
 window.deleteUserAccount = deleteUserAccount;
     

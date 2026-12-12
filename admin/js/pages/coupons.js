@@ -93,7 +93,7 @@
             document.getElementById('couponAmount').value = coupon.discount_amount || '';
             document.getElementById('couponMinOrder').value = coupon.min_order_amount || 0;
             document.getElementById('couponMaxUses').value = coupon.max_uses ?? 100;
-            document.getElementById('couponExpiry').value = coupon.expires_at ? coupon.expires_at.split('T')[0] : '';
+            document.getElementById('couponExpiry').value = coupon.expires_at ? String(coupon.expires_at).slice(0, 10) : '';
             document.getElementById('couponStatus').value = coupon.status || 'active';
             document.getElementById('couponModal').style.display = 'block';
         }

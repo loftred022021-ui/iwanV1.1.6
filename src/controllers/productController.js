@@ -1,6 +1,13 @@
+const fs = require('fs');
 const db = require('../data/db-connection.js');
 const { sanitizeString } = require('../utils/helpers');
 const { isAdminRequest } = require('../middlewares/adminMiddleware');
+
+function cleanupUploadedFile(req) {
+    if (req && req.file && req.file.path) {
+        fs.promises.unlink(req.file.path).catch(() => {});
+    }
+}
 
 // cost_price is the merchant's purchase cost (margin data): admins only, never public.
 const PRIVATE_PRODUCT_FIELDS = ['cost_price', 'costPrice'];
@@ -21,6 +28,7 @@ async function createProduct(req, res) {
         const description = sanitizeString(req.body.description || '', '', 10000);
 
         if (!name || !category || !Number.isFinite(price) || !Number.isFinite(stock) || stock < 0 || price < 0) {
+            cleanupUploadedFile(req);
             return res.status(400).json({ error: 'جميع الحقول مطلوبة (الاسم، القسم، السعر، الكمية)', message: 'جميع الحقول مطلوبة (الاسم، القسم، السعر، الكمية)', code: 'REQUIRED_FIELDS_MISSING' });
         }
 
@@ -76,6 +84,7 @@ async function createProduct(req, res) {
             product: { id, ...productData }
         });
     } catch (error) {
+        cleanupUploadedFile(req);
         console.error('Error creating product:', error);
         res.status(500).json({ error: 'خطأ أثناء إنشاء المنتج', message: 'خطأ أثناء إنشاء المنتج', code: 'PRODUCT_CREATE_FAILED' });
     }
@@ -183,6 +192,7 @@ async function updateProduct(req, res) {
         const updatedProduct = await db.getProductById(req.params.id);
         res.json({ message: 'تم تحديث المنتج بنجاح', product: updatedProduct });
     } catch (error) {
+        cleanupUploadedFile(req);
         console.error('Error updating product:', error);
         res.status(500).json({ error: 'خطأ في تحديث المنتج', message: 'خطأ في تحديث المنتج', code: 'PRODUCT_UPDATE_FAILED' });
     }
@@ -293,6 +303,7 @@ async function createProductVariant(req, res) {
         if (isNaN(productId)) return res.status(400).json({ error: 'معرف المنتج غير صالح', message: 'معرف المنتج غير صالح', code: 'INVALID_PRODUCT_ID' });
         const { name, sku, priceModifier, stock, status } = req.body;
         if (!name || !String(name).trim()) {
+            cleanupUploadedFile(req);
             return res.status(400).json({ error: 'اسم الخيار / التفرع مطلوب', message: 'اسم الخيار / التفرع مطلوب', code: 'VARIANT_NAME_REQUIRED' });
         }
         const id = await db.createProductVariant({
@@ -308,6 +319,7 @@ async function createProductVariant(req, res) {
         });
         res.status(201).json({ message: 'تم إنشاء خيار المنتج بنجاح', id });
     } catch (error) {
+        cleanupUploadedFile(req);
         console.error('Error creating variant:', error);
         res.status(500).json({ error: 'خطأ في إنشاء خيار المنتج', message: 'خطأ في إنشاء خيار المنتج', code: 'VARIANT_CREATE_FAILED' });
     }
@@ -333,6 +345,7 @@ async function updateProductVariant(req, res) {
         if (!success) return res.status(404).json({ error: 'الخيار غير موجود', message: 'الخيار غير موجود', code: 'VARIANT_NOT_FOUND' });
         res.json({ message: 'تم تحديث خيار المنتج بنجاح' });
     } catch (error) {
+        cleanupUploadedFile(req);
         console.error('Error updating variant:', error);
         res.status(500).json({ error: 'خطأ في تحديث خيار المنتج', message: 'خطأ في تحديث خيار المنتج', code: 'VARIANT_UPDATE_FAILED' });
     }

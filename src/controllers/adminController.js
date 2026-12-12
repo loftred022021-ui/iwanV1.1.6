@@ -265,6 +265,7 @@ const SETTING_ICON_FIELDS = [
 const SAFE_FA_ICON_RE = /^(?:(?:fas|far|fab|fa-solid|fa-regular|fa-brands)\s+)?fa-[a-z0-9-]+$/i;
 
 const SETTING_TEXT_LIMITS = {
+    store_tagline: 160,
     hero_badge_text: 120,
     hero_title: 200,
     hero_subtitle: 400,
@@ -320,6 +321,21 @@ function validateSettingsPayload(body) {
         if (body[key] === undefined || body[key] === null) continue;
         body[key] = String(body[key]).trim().slice(0, maxLen);
     }
+    if (body.store_email !== undefined && body.store_email !== null && String(body.store_email).trim() !== '') {
+        const emailVal = String(body.store_email).trim();
+        if (emailVal.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+            return { error: 'INVALID_SETTING_EMAIL' };
+        }
+        body.store_email = emailVal;
+    }
+    const socialUrlKeys = ['facebook_url', 'instagram_url', 'tiktok_url'];
+    for (const sKey of socialUrlKeys) {
+        if (body[sKey] === undefined || body[sKey] === null) continue;
+        const sVal = String(body[sKey]).trim();
+        if (sVal && !/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(sVal)) {
+            return { error: 'INVALID_SETTING_URL' };
+        }
+    }
     if (body.ccp_account_holder !== undefined && body.ccp_account_holder !== null) {
         body.ccp_account_holder = String(body.ccp_account_holder).trim().slice(0, 80);
     }
@@ -333,6 +349,7 @@ function validateSettingsPayload(body) {
 const SETTINGS_ERROR_MESSAGES = {
     INVALID_SETTINGS_PAYLOAD: 'بيانات الإعدادات غير صالحة',
     INVALID_CCP_FIELD: 'حقول الحساب البريدي (CCP) يجب أن تحتوي على أرقام فقط وبطول مسموح',
+    INVALID_SETTING_EMAIL: 'صيغة البريد الإلكتروني للمتجر غير صالحة',
     INVALID_SETTING_URL: 'يوجد رابط غير آمن أو غير صالح في الإعدادات',
     INVALID_SETTING_ICON: 'اسم الأيقونة غير صالح',
     NO_PAYMENT_METHOD_ENABLED: 'يجب تفعيل طريقة دفع واحدة على الأقل'

@@ -13243,3 +13243,23 @@ html[dir="ltr"] :is(.fa-chevron-left, .fa-chevron-right, .fa-arrow-left, .fa-arr
     flex-shrink: 0;
     display: inline-block;
 }
+
+.nav-cat-thumb,
+.category-filter-thumb {
+    width: 18px;
+    height: 18px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.category-filter-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    color: var(--primary-color);
+    flex-shrink: 0;
+}

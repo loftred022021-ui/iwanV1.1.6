@@ -154,26 +154,28 @@ function createCartItemHTML(item) {
     const locName = (window.ProductI18n ? window.ProductI18n.localize({ id: item.product_id || item.id, name: item.name }).name : item.name);
     const safeName = window.escapeHtml ? window.escapeHtml(locName) : locName;
     const safeImg = window.escapeHtml ? window.escapeHtml(item.image || '/images/product-placeholder.jpg') : (item.image || '/images/product-placeholder.jpg');
+    const rawKey = item.cartKey || (item.variant_id ? `${item.id}_v${item.variant_id}` : String(item.id));
+    const safeKey = window.escapeHtml ? window.escapeHtml(rawKey) : rawKey;
     const currency = window.I18n ? window.I18n.t('common.currency', 'دج') : 'دج';
     const priceNum = Number(item.price) || 0;
     const qtyNum = Number(item.quantity) || 1;
     const lineTotal = (priceNum * qtyNum).toLocaleString();
     return `
-        <div class="cart-item" data-id="${item.id}">
+        <div class="cart-item" data-id="${safeKey}">
             <div class="item-image"><img src="${safeImg}" alt="${safeName}" width="85" height="85" loading="lazy"></div>
             <div class="item-details">
                 <h3 dir="auto">${safeName}</h3>
             </div>
             <div class="item-quantity">
-                <button class="quantity-btn decrease" data-id="${item.id}">-</button>
-                <input type="number" value="${qtyNum}" min="1" max="20" data-id="${item.id}">
-                <button class="quantity-btn increase" data-id="${item.id}">+</button>
+                <button class="quantity-btn decrease" data-id="${safeKey}">-</button>
+                <input type="number" value="${qtyNum}" min="1" max="20" data-id="${safeKey}">
+                <button class="quantity-btn increase" data-id="${safeKey}">+</button>
             </div>
             <div class="item-price-col">
                 <div class="item-total">${lineTotal} ${currency}</div>
                 <div class="item-unit-subtext" style="${qtyNum > 1 ? '' : 'display: none;'}"><bdi>${priceNum.toLocaleString()} ${currency}</bdi> × ${qtyNum}</div>
             </div>
-            <button class="remove-item" data-id="${item.id}" title="${window.I18n.t('cart.remove_item', 'إزالة العنصر')}"><i class="fas fa-trash-alt"></i></button>
+            <button class="remove-item" data-id="${safeKey}" title="${window.I18n.t('cart.remove_item', 'إزالة العنصر')}"><i class="fas fa-trash-alt"></i></button>
         </div>
     `;
 }
@@ -181,29 +183,29 @@ function createCartItemHTML(item) {
 function initCartControls() {
     document.querySelectorAll('.quantity-btn').forEach(btn => {
         btn.addEventListener('click', function() {
-            const id = parseInt(this.dataset.id, 10);
+            const key = this.dataset.id;
             const isIncrease = this.classList.contains('increase');
-            const item = cart.find(i => i.id === id);
+            const item = cart.find(i => String(i.cartKey || i.id) === String(key)) || cart.find(i => String(i.id) === String(key));
             if (!item) return;
             const newQty = isIncrease ? Math.min(item.quantity + 1, 20) : Math.max(item.quantity - 1, 1);
-            updateCartItemQuantity(id, newQty);
+            updateCartItemQuantity(key, newQty);
         });
     });
 
     document.querySelectorAll('.item-quantity input').forEach(input => {
         input.addEventListener('change', function() {
             const val = parseInt(this.value, 10);
-            const id = parseInt(this.dataset.id, 10);
+            const key = this.dataset.id;
             if (!isNaN(val) && val > 0) {
-                updateCartItemQuantity(id, val);
+                updateCartItemQuantity(key, val);
             }
         });
     });
 
     document.querySelectorAll('.remove-item').forEach(btn => {
         btn.addEventListener('click', function() {
-            const id = parseInt(this.dataset.id, 10);
-            removeFromCart(id);
+            const key = this.dataset.id;
+            removeFromCart(key);
         });
     });
 }

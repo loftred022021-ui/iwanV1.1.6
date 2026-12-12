@@ -218,18 +218,7 @@ function updateOrderSummary() {
     
     // Promo discount if applicable
     const promo = getSavedPromo();
-    let discount = 0;
-    if (promo) {
-        if (promo.discountPercent && promo.discountPercent > 0) {
-            discount = Math.round((subtotal * promo.discountPercent) / 100);
-        } else if (promo.discountAmount && promo.discountAmount > 0) {
-            discount = Math.min(subtotal, Math.round(promo.discountAmount));
-        } else if (promo.calculatedDiscount && promo.calculatedDiscount > 0) {
-            discount = Math.min(subtotal, promo.calculatedDiscount);
-        } else if (promo.discount && promo.discount > 0) {
-            discount = Math.round(subtotal * promo.discount);
-        }
-    }
+    const discount = calculateCheckoutDiscount(promo, subtotal);
     const grandTotal = Math.max(0, subtotal + currentShippingCost - discount);
 
     const subtotalEl = document.getElementById('reviewSubtotal');
@@ -250,6 +239,23 @@ function updateOrderSummary() {
     } else if (discountRow) {
         discountRow.style.display = 'none';
     }
+}
+
+function calculateCheckoutDiscount(promo, subtotal) {
+    if (!promo || subtotal <= 0) return 0;
+    if (promo.discountPercent && promo.discountPercent > 0) {
+        return Math.round((subtotal * promo.discountPercent) / 100);
+    }
+    if (promo.discountAmount && promo.discountAmount > 0) {
+        return Math.min(subtotal, Math.round(promo.discountAmount));
+    }
+    if (promo.calculatedDiscount && promo.calculatedDiscount > 0) {
+        return Math.min(subtotal, promo.calculatedDiscount);
+    }
+    if (promo.discount && promo.discount > 0) {
+        return Math.round(subtotal * promo.discount);
+    }
+    return 0;
 }
 
 function getSavedPromo() {
@@ -295,7 +301,7 @@ async function placeOrderNow() {
 
     const subtotal = cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
     const promo = getSavedPromo();
-    const discount = promo ? (promo.calculatedDiscount && promo.calculatedDiscount > 0 ? Math.min(subtotal, promo.calculatedDiscount) : (promo.discount ? Math.round(subtotal * promo.discount) : 0)) : 0;
+    const discount = calculateCheckoutDiscount(promo, subtotal);
     const grandTotal = Math.max(0, subtotal + currentShippingCost - discount);
 
     const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'cod';
@@ -307,7 +313,7 @@ async function placeOrderNow() {
 
     // Check if user is logged in
     let currentUser = null;
-    try { currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch (e) {}
+    try { currentUser = JSON.parse(sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || 'null'); } catch (e) {}
 
     const orderPayload = {
         userId: currentUser && currentUser.id ? currentUser.id : null,
@@ -317,6 +323,7 @@ async function placeOrderNow() {
         total: grandTotal,
         cart: cart.map(item => ({
             id: item.product_id || item.id,
+            variant_id: item.variant_id || item.variantId || null,
             name: item.name,
             price: Number(item.price),
             quantity: Number(item.quantity),
@@ -420,7 +427,7 @@ async function placeOrderNow() {
 
 function prefillCustomerInfo() {
     try {
-        const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        const user = JSON.parse(sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || 'null');
         if (user) {
             if (user.username && document.getElementById('fullname')) document.getElementById('fullname').value = user.username;
             if (user.phone && document.getElementById('phone')) document.getElementById('phone').value = user.phone;

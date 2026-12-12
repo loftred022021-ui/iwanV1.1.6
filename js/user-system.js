@@ -761,6 +761,27 @@ function showResetPasswordForm(prefilledToken = '', userEmail = '') {
 /**
  * Handle Google Sign-In authentication flow
  */
+let _googleGsiPromise = null;
+function loadGoogleIdentityScript() {
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+        return Promise.resolve();
+    }
+    if (_googleGsiPromise) return _googleGsiPromise;
+    _googleGsiPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = () => resolve();
+        script.onerror = () => {
+            _googleGsiPromise = null;
+            reject(new Error('Failed to load Google Sign-In script'));
+        };
+        document.head.appendChild(script);
+    });
+    return _googleGsiPromise;
+}
+
 window.initiateGoogleLogin = async function() {
     try {
         let clientId = '';
@@ -768,17 +789,20 @@ window.initiateGoogleLogin = async function() {
             const settingsRes = await fetch('/api/settings');
             if (settingsRes.ok) {
                 const settings = await settingsRes.json();
-                clientId = settings.google_client_id || '';
+                clientId = (settings.google_client_id || '').trim();
             }
         } catch (e) {}
 
-        if (clientId && window.google && window.google.accounts && window.google.accounts.id) {
-            window.google.accounts.id.initialize({
-                client_id: clientId,
-                callback: window.handleGoogleCredentialResponse
-            });
-            window.google.accounts.id.prompt();
-            return;
+        if (clientId) {
+            await loadGoogleIdentityScript();
+            if (window.google && window.google.accounts && window.google.accounts.id) {
+                window.google.accounts.id.initialize({
+                    client_id: clientId,
+                    callback: window.handleGoogleCredentialResponse
+                });
+                window.google.accounts.id.prompt();
+                return;
+            }
         }
 
         showNotification(window.I18n ? window.I18n.t('errors.GOOGLE_AUTH_DISABLED', 'تسجيل الدخول عبر Google غير مُفعَّل حالياً على هذا المتجر') : 'تسجيل الدخول عبر Google غير مُفعَّل حالياً على هذا المتجر', 'warning');

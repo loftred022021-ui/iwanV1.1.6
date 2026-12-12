@@ -53,13 +53,13 @@ const CSP_STRICT = process.env.CSP_STRICT === 'true';
 const buildCspDirectives = (strict) => ({
     defaultSrc: ["'self'"],
     scriptSrc: strict
-        ? ["'self'", 'https://accounts.google.com', 'https://connect.facebook.net', 'https://analytics.tiktok.com', 'https://www.googletagmanager.com']
-        : ["'self'", "'unsafe-inline'", 'https://accounts.google.com', 'https://connect.facebook.net', 'https://analytics.tiktok.com', 'https://www.googletagmanager.com'],
+        ? ["'self'", 'https://accounts.google.com', 'https://connect.facebook.net', 'https://analytics.tiktok.com', 'https://www.googletagmanager.com', 'https://sc-static.net']
+        : ["'self'", "'unsafe-inline'", 'https://accounts.google.com', 'https://connect.facebook.net', 'https://analytics.tiktok.com', 'https://www.googletagmanager.com', 'https://sc-static.net'],
     scriptSrcAttr: strict ? ["'none'"] : ["'unsafe-inline'"],
     styleSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', 'https://accounts.google.com'],
-    imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://flagcdn.com', 'https://www.facebook.com'],
+    imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
     fontSrc: ["'self'", 'https://cdn.jsdelivr.net', 'data:'],
-    connectSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://geoip.maxmind.com', 'https://accounts.google.com', 'https://connect.facebook.net', 'https://analytics.tiktok.com', 'https://www.google-analytics.com', 'https://*.google-analytics.com', 'https://*.chargily.com', 'https://*.chargily.net', 'https://www.facebook.com', 'https://www.googletagmanager.com'],
+    connectSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://geoip.maxmind.com', 'https://accounts.google.com', 'https://connect.facebook.net', 'https://analytics.tiktok.com', 'https://www.google-analytics.com', 'https://*.google-analytics.com', 'https://*.chargily.com', 'https://*.chargily.net', 'https://www.facebook.com', 'https://www.googletagmanager.com', 'https://sc-static.net', 'https://tr.snapchat.com'],
     objectSrc: ["'none'"],
     baseUri: ["'self'"],
     requireTrustedTypesFor: ["'script'"],
@@ -298,22 +298,23 @@ app.use('/js', express.static(path.join(rootDir, 'js'), staticOptions));
 app.use('/images', (req, res, next) => {
     const requestedPath = path.join(rootDir, 'images', req.path);
     if (!fs.existsSync(requestedPath)) {
-        // Fallback 1: If .jpg was requested but .webp exists (or vice-versa), serve it
-        if (req.path.endsWith('.jpg')) {
-            const webpPath = requestedPath.replace(/\.jpg$/, '.webp');
-            if (fs.existsSync(webpPath)) {
-                return res.sendFile(webpPath, staticOptions);
-            }
-        } else if (req.path.endsWith('.webp')) {
-            const jpgPath = requestedPath.replace(/\.webp$/, '.jpg');
-            if (fs.existsSync(jpgPath)) {
-                return res.sendFile(jpgPath, staticOptions);
+        // Fallback 1: If a specific extension is requested but a converted/alternative format exists, serve it
+        const extMatch = req.path.match(/^(.+)\.(jpe?g|png|webp|gif)$/i);
+        if (extMatch) {
+            const baseNoExt = extMatch[1];
+            const reqExt = `.${extMatch[2].toLowerCase()}`;
+            for (const altExt of ['.webp', '.jpg', '.jpeg', '.png', '.gif']) {
+                if (altExt === reqExt) continue;
+                const altPath = path.join(rootDir, 'images', `${baseNoExt}${altExt}`);
+                if (fs.existsSync(altPath)) {
+                    return res.sendFile(altPath, staticOptions);
+                }
             }
         }
 
         // Fallback 2: If a responsive variant (-150, -200, -400, -800) is requested but missing,
         // fall back to closest existing variant or master image
-        const sizeMatch = req.path.match(/^(.+)-(150|200|400|800)\.(jpe?g|png|webp)$/i);
+        const sizeMatch = req.path.match(/^(.+)-(150|200|400|800)\.(jpe?g|png|webp|gif)$/i);
         if (sizeMatch) {
             const baseFile = sizeMatch[1];
             const candidates = [
@@ -321,6 +322,8 @@ app.use('/images', (req, res, next) => {
                 path.join(rootDir, 'images', `${baseFile}-400.jpg`),
                 path.join(rootDir, 'images', `${baseFile}.webp`),
                 path.join(rootDir, 'images', `${baseFile}.jpg`),
+                path.join(rootDir, 'images', `${baseFile}.png`),
+                path.join(rootDir, 'images', `${baseFile}.gif`),
                 path.join(rootDir, 'images', `${baseFile}-800.webp`),
                 path.join(rootDir, 'images', `${baseFile}-800.jpg`)
             ];
@@ -500,14 +503,25 @@ app.get('/manifest.json', async (req, res) => {
         const settings = await db.getStoreSettings().catch(() => ({}));
         const storeName = (settings && settings.store_name && String(settings.store_name).trim()) || 'متجر إيوان';
         const logo = (settings && settings.store_logo) || '/images/logo.png';
+        const logoExt = path.extname(logo.split('?')[0]).toLowerCase();
+        const logoMimeMap = {
+            '.svg': 'image/svg+xml',
+            '.webp': 'image/webp',
+            '.jpg': 'image/jpeg',
+            '.jpeg': 'image/jpeg',
+            '.ico': 'image/x-icon',
+            '.gif': 'image/gif',
+            '.png': 'image/png'
+        };
+        const logoType = logoMimeMap[logoExt] || 'image/png';
 
         res.json({
             short_name: storeName,
             name: storeName,
-            description: 'متجر إلكتروني متكامل',
+            description: (settings && settings.store_tagline && String(settings.store_tagline).trim()) || 'متجر إلكتروني متكامل',
             icons: [
-                { src: logo, sizes: '192x192', type: 'image/png' },
-                { src: logo, sizes: '512x512', type: 'image/png' }
+                { src: logo, sizes: '192x192', type: logoType },
+                { src: logo, sizes: '512x512', type: logoType }
             ],
             start_url: '/index.html',
             background_color: '#0b0f19',

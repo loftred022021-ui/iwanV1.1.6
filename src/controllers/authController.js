@@ -395,7 +395,8 @@ async function logout(req, res) {
 
 async function googleLogin(req, res) {
     try {
-        const googleClientId = process.env.GOOGLE_CLIENT_ID;
+        const settings = await db.getStoreSettings().catch(() => ({}));
+        const googleClientId = process.env.GOOGLE_CLIENT_ID || (settings && settings.google_client_id ? String(settings.google_client_id).trim() : '');
         if (!googleClientId) {
             return res.status(503).json({ message: 'تسجيل الدخول عبر Google غير مُفعَّل على هذا الخادم', code: 'GOOGLE_AUTH_DISABLED' });
         }
@@ -448,6 +449,10 @@ async function googleLogin(req, res) {
 
         if (!user) {
             return res.status(500).json({ message: 'فشل في إنشاء أو تسجيل حساب Google', code: 'GOOGLE_ACCOUNT_CREATION_FAILED' });
+        }
+
+        if (user.status === 'disabled') {
+            return res.status(403).json({ message: 'تم تعطيل هذا الحساب. يرجى التواصل مع الإدارة.', code: 'ACCOUNT_DISABLED' });
         }
 
 

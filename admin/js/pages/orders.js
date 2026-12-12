@@ -132,8 +132,33 @@
             `).join('');
         }
 
-        function exportOrdersToCsv() {
-            window.open('/api/admin/orders/export', '_blank');
+        async function exportOrdersToCsv() {
+            try {
+                const headers = AdminAuth.getHeaders(false);
+                const res = await fetch('/api/admin/orders/export', {
+                    credentials: 'include',
+                    headers
+                });
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || 'فشل تصدير ملف الطلبات');
+                }
+                const blob = await res.blob();
+                const disposition = res.headers.get('content-disposition') || '';
+                const nameMatch = disposition.match(/filename="?([^";\n]+)"?/i);
+                const fileName = nameMatch ? nameMatch[1] : `orders-export-${Date.now()}.csv`;
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                AdminUI.showToast('تم تصدير ملف الطلبات بنجاح', 'success');
+            } catch (err) {
+                AdminUI.showToast(err.message || 'فشل تصدير ملف الطلبات', 'error');
+            }
         }
 
         async function printThermalLabel(orderId) {
