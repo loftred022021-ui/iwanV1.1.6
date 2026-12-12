@@ -123,6 +123,17 @@ describe('58 Wilayas Admin Controls & Storefront UI Customization', () => {
         assert.strictEqual(badRes.body.code, 'INVALID_SETTING_URL');
     });
 
+    test('Arabic category creation preserves distinct slugs instead of colliding', async () => {
+        const suffix = Date.now();
+        const id1 = await db.createCategory({ name: `محسنات التربة ${suffix}` });
+        const id2 = await db.createCategory({ name: `بذور وأسمدة ${suffix}` });
+        assert.ok(id1 && id2 && id1 !== id2, 'Both Arabic categories must be created with distinct IDs');
+        const cat1 = await db.getCategoryById(id1);
+        const cat2 = await db.getCategoryById(id2);
+        assert.ok(cat1.slug.includes('محسنات-التربة'), `Unexpected slug1: ${cat1.slug}`);
+        assert.ok(cat2.slug.includes('بذور-وأسمدة'), `Unexpected slug2: ${cat2.slug}`);
+    });
+
     test('Search input placeholders contain only dots across all locales', () => {
         for (const lang of ['ar', 'fr', 'en']) {
             const dict = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', `${lang}.json`), 'utf8'));

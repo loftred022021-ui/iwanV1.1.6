@@ -173,6 +173,13 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
 
+            const normalizeSocialUrl = (raw) => {
+                const v = String(raw || '').trim();
+                if (!v) return '';
+                if (/^www\./i.test(v)) return `https://${v}`;
+                return v;
+            };
+
             const payload = {
                 store_name: document.getElementById('setting_store_name').value.trim(),
                 store_currency: document.getElementById('setting_store_currency').value.trim() || 'دج',
@@ -182,9 +189,9 @@
                 store_whatsapp: document.getElementById('setting_store_whatsapp').value.trim(),
                 store_email: document.getElementById('setting_store_email').value.trim(),
                 store_address: document.getElementById('setting_store_address').value.trim(),
-                facebook_url: document.getElementById('setting_facebook_url').value.trim(),
-                instagram_url: document.getElementById('setting_instagram_url').value.trim(),
-                tiktok_url: document.getElementById('setting_tiktok_url').value.trim(),
+                facebook_url: normalizeSocialUrl(document.getElementById('setting_facebook_url').value),
+                instagram_url: normalizeSocialUrl(document.getElementById('setting_instagram_url').value),
+                tiktok_url: normalizeSocialUrl(document.getElementById('setting_tiktok_url').value),
                 shipping_policy: document.getElementById('setting_shipping_policy').value.trim(),
                 return_policy: document.getElementById('setting_return_policy').value.trim(),
                 warranty_policy: document.getElementById('setting_warranty_policy').value.trim(),

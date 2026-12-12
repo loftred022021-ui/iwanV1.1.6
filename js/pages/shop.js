@@ -6,6 +6,7 @@ try {
 
     let products = [];
     let filteredProducts = [];
+    let customUrlCategory = '';
     let currentPage = 1;
     const itemsPerPage = 8;
 
@@ -88,6 +89,74 @@ try {
       'إلكترونيات': ['هواتف وإلكترونيات', 'إلكترونيات', 'الكترونيات', 'هواتف', 'صوتيات', 'سماعات', 'electronics', 'phones-electronics', 'phones', 'electronique', 'telephones', 'audio'],
       'الكترونيات': ['هواتف وإلكترونيات', 'إلكترونيات', 'الكترونيات', 'هواتف', 'electronics', 'electronique']
     };
+
+    function normalizeCategoryText(text) {
+      return normalizeText(text).replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function doesCategoryMatch(productCategory, filterCategory) {
+      const prodNorm = normalizeCategoryText(productCategory);
+      const filterNorm = normalizeCategoryText(filterCategory);
+      if (!filterNorm) return true;
+      if (!prodNorm) return false;
+      const allowedAliases = (CATEGORY_MAP[filterCategory] || [filterCategory]).map(normalizeCategoryText);
+      return allowedAliases.some(alias => prodNorm === alias || prodNorm.includes(alias) || alias.includes(prodNorm));
+    }
+
+    function syncDynamicCategoryRadios(apiCategories = []) {
+      const container = document.getElementById('categoryFilterContainer');
+      if (!container) return;
+
+      container.querySelectorAll('[data-dynamic-cat="true"]').forEach(el => el.remove());
+
+      const existingRadios = Array.from(container.querySelectorAll('input[name="categoryFilter"]')).filter(r => r.value);
+      const hasMatchInStatic = (catName) => existingRadios.some(r => {
+        const aliases = (CATEGORY_MAP[r.value] || [r.value]).map(normalizeCategoryText);
+        const norm = normalizeCategoryText(catName);
+        return aliases.some(a => a === norm || a.includes(norm) || norm.includes(a));
+      });
+
+      const extraNames = [];
+      const seen = new Set();
+      const register = (name) => {
+        const clean = String(name || '').trim();
+        if (!clean) return;
+        const key = normalizeCategoryText(clean);
+        if (!key || seen.has(key) || hasMatchInStatic(clean)) return;
+        seen.add(key);
+        extraNames.push(clean);
+      };
+
+      (Array.isArray(apiCategories) ? apiCategories : []).forEach(c => register(c.name_ar || c.name));
+      products.forEach(p => register(p.category || p.category_name));
+
+      extraNames.forEach(catName => {
+        const count = products.filter(p => doesCategoryMatch(p.category || p.category_name, catName)).length;
+        const label = document.createElement('label');
+        label.className = 'filter-option-label';
+        label.dataset.dynamicCat = 'true';
+
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'categoryFilter';
+        input.value = catName;
+        input.dataset.action = 'onCategoryChange';
+        input.dataset.args = '';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = catName;
+
+        const countSpan = document.createElement('span');
+        countSpan.className = 'category-count';
+        countSpan.style.cssText = 'margin-inline-start:auto; font-size:0.8rem; font-weight:600; color:#94a3b8;';
+        countSpan.textContent = `(${count})`;
+
+        label.appendChild(input);
+        label.appendChild(nameSpan);
+        label.appendChild(countSpan);
+        container.appendChild(label);
+      });
+    }
 
     function updateCategoryCounts() {
       const allCountEl = document.getElementById('count-all');
@@ -177,6 +246,7 @@ try {
     function onCategoryChange() {
       const selectedCategoryRadio = document.querySelector('input[name="categoryFilter"]:checked');
       const categoryValue = selectedCategoryRadio ? selectedCategoryRadio.value : '';
+      customUrlCategory = '';
       const searchInput = document.getElementById('searchInput');
       const clearBtn = document.getElementById('clearSearchBtn');
 
@@ -225,17 +295,22 @@ try {
       }
 
       if (catParam) {
-        const normCat = normalizeText(catParam);
+        const normCat = normalizeCategoryText(catParam);
         const radios = document.querySelectorAll('input[name="categoryFilter"]');
+        let matched = false;
         radios.forEach(radio => {
           if (radio.value) {
             const canonicalCat = radio.value;
-            const aliases = (CATEGORY_MAP[canonicalCat] || [canonicalCat]).map(normalizeText);
-            if (aliases.some(a => a.includes(normCat) || normCat.includes(a))) {
+            const aliases = (CATEGORY_MAP[canonicalCat] || [canonicalCat]).map(normalizeCategoryText);
+            if (aliases.some(a => a === normCat || a.includes(normCat) || normCat.includes(a))) {
               radio.checked = true;
+              matched = true;
             }
           }
         });
+        customUrlCategory = matched ? '' : catParam.trim();
+      } else {
+        customUrlCategory = '';
       }
     }
 
@@ -246,13 +321,18 @@ try {
       }
 
       try {
-        const response = await fetchWithRetry('/api/products', {}, 2, 8000);
+        const [response, catsRes] = await Promise.all([
+          fetchWithRetry('/api/products', {}, 2, 8000),
+          fetch('/api/categories').catch(() => null)
+        ]);
         if (!response.ok) throw new Error(window.I18n ? window.I18n.t('messages.fetch_products_error', 'خطأ في جلب المنتجات') : 'خطأ في جلب المنتجات');
         const data = await response.json();
         products = Array.isArray(data) ? data : (Array.isArray(data && data.products) ? data.products : []);
+        const apiCategories = (catsRes && catsRes.ok) ? await catsRes.json().catch(() => []) : [];
         
-        // تحديث عدادات الفئات ديناميكياً
+        // تحديث عدادات الفئات ديناميكياً وإضافة الأقسام المخصصة
         updateCategoryCounts();
+        syncDynamicCategoryRadios(apiCategories);
 
         // إيجاد أعلى سعر ديناميكياً
         if (products.length > 0) {
@@ -300,7 +380,7 @@ try {
       const searchWithoutAl = normSearch.startsWith('ال') && normSearch.length > 3 ? normSearch.slice(2) : normSearch;
       
       const selectedCategoryRadio = document.querySelector('input[name="categoryFilter"]:checked');
-      const categoryValue = selectedCategoryRadio ? selectedCategoryRadio.value : '';
+      const categoryValue = (selectedCategoryRadio && selectedCategoryRadio.value) ? selectedCategoryRadio.value : customUrlCategory;
 
       const selectedRatingRadio = document.querySelector('input[name="ratingFilter"]:checked');
       const minRating = Number(selectedRatingRadio ? selectedRatingRadio.value : 0);
@@ -332,12 +412,10 @@ try {
                           keywords.some(k => k.includes(searchWithoutAl) || searchWithoutAl.includes(k));
         }
 
-        // Multilingual Category filter matching
+        // Multilingual Category filter matching (supports custom categories & hyphenated slugs)
         let matchesCategory = true;
         if (categoryValue) {
-          const prodCat = normalizeText(product.category);
-          const allowedAliases = (CATEGORY_MAP[categoryValue] || [categoryValue]).map(normalizeText);
-          matchesCategory = allowedAliases.some(alias => prodCat.includes(alias) || alias.includes(prodCat));
+          matchesCategory = doesCategoryMatch(product.category || product.category_name, categoryValue);
         }
 
         const matchesPrice = price <= maxPrice;
@@ -371,6 +449,7 @@ try {
     }
 
     function resetFilters() {
+      customUrlCategory = '';
       const searchInput = document.getElementById('searchInput');
       if (searchInput) searchInput.value = '';
       const clearBtn = document.getElementById('clearSearchBtn');

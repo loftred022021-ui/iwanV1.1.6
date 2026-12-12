@@ -309,9 +309,10 @@ function slugify(value) {
   return String(value || '')
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
     .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
 function readMigrationFiles() {
@@ -408,8 +409,8 @@ class MysqlRepository {
   async ensureCategory(categoryName) {
     const name = String(categoryName || 'إلكترونيات').trim();
     if (!name) return 1;
-    const slug = slugify(name) || 'electronics';
-    const [rows] = await this.pool.query('SELECT id FROM categories WHERE slug = ? LIMIT 1', [slug]);
+    const slug = slugify(name) || `cat-${Date.now()}`;
+    const [rows] = await this.pool.query('SELECT id FROM categories WHERE name = ? OR slug = ? LIMIT 1', [name, slug]);
     if (rows[0]) return Number(rows[0].id);
     const [result] = await this.pool.query('INSERT INTO categories (name, slug) VALUES (?, ?)', [name, slug]);
     return Number(result.insertId);
@@ -463,14 +464,18 @@ class MysqlRepository {
   async createCategory(data) {
     const name = String(data.name || '').trim();
     if (!name) throw new Error('اسم القسم مطلوب');
-    const slug = slugify(data.slug || name) || 'category';
+    const explicitSlug = data.slug ? slugify(data.slug) : '';
+    let slug = explicitSlug || slugify(name) || `cat-${Date.now().toString(36)}`;
     const name_fr = data.name_fr ? String(data.name_fr).trim() : null;
     const name_en = data.name_en ? String(data.name_en).trim() : null;
-    const [existing] = await this.pool.query('SELECT id FROM categories WHERE slug = ? OR name = ? LIMIT 1', [slug, name]);
+    const [existing] = await this.pool.query('SELECT id, name, slug FROM categories WHERE name = ? OR slug = ? LIMIT 1', [name, slug]);
     if (existing[0]) {
-      const err = new Error('القسم موجود بالفعل');
-      err.code = 'ER_DUP_ENTRY';
-      throw err;
+      if (existing[0].name === name || explicitSlug) {
+        const err = new Error('القسم موجود بالفعل');
+        err.code = 'ER_DUP_ENTRY';
+        throw err;
+      }
+      slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
     }
     const [result] = await this.pool.query(
       'INSERT INTO categories (name, name_fr, name_en, slug) VALUES (?, ?, ?, ?)',
@@ -2999,12 +3004,16 @@ function createFallbackRepository() {
       if (!state.categories) await this.getCategories();
       const name = String(data.name || '').trim();
       if (!name) throw new Error('اسم القسم مطلوب');
-      const slug = slugify(data.slug || name) || 'category';
-      const existing = state.categories.find(c => c.slug === slug || c.name === name);
+      const explicitSlug = data.slug ? slugify(data.slug) : '';
+      let slug = explicitSlug || slugify(name) || `cat-${Date.now().toString(36)}`;
+      const existing = state.categories.find(c => c.name === name || c.slug === slug);
       if (existing) {
-        const err = new Error('القسم موجود بالفعل');
-        err.code = 'ER_DUP_ENTRY';
-        throw err;
+        if (existing.name === name || explicitSlug) {
+          const err = new Error('القسم موجود بالفعل');
+          err.code = 'ER_DUP_ENTRY';
+          throw err;
+        }
+        slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
       }
       const id = state.categories.length + 1;
       state.categories.push({
