@@ -5,6 +5,7 @@ const { requireAdmin } = require('../middlewares/adminMiddleware');
 
 router.get('/', wilayaController.getWilayas);
 router.get('/:id', wilayaController.getWilayaById);
+router.put('/bulk', requireAdmin, wilayaController.bulkUpdateWilayas);
 router.put('/:id', requireAdmin, wilayaController.updateWilayaPrice);
 
 module.exports = router;

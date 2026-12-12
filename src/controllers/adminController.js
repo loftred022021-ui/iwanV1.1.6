@@ -70,6 +70,46 @@ async function getAdminCoupons(req, res) {
     }
 }
 
+const COUPON_STATUSES = ['active', 'inactive', 'expired'];
+
+function validateCouponPayload(body, { partial = false } = {}) {
+    const out = {};
+    const num = (v) => (v === '' || v === null || v === undefined ? NaN : Number(v));
+    if (!partial || body.discountPercent !== undefined) {
+        const v = body.discountPercent === undefined || body.discountPercent === '' ? 0 : num(body.discountPercent);
+        if (!Number.isFinite(v) || v < 0 || v > 100) return { error: 'نسبة الخصم يجب أن تكون بين 0 و 100' };
+        out.discountPercent = v;
+    }
+    if (!partial || body.discountAmount !== undefined) {
+        const v = body.discountAmount === undefined || body.discountAmount === '' ? 0 : num(body.discountAmount);
+        if (!Number.isFinite(v) || v < 0) return { error: 'مبلغ الخصم يجب ألا يكون سالبًا' };
+        out.discountAmount = v;
+    }
+    if (!partial || body.minOrderAmount !== undefined) {
+        const v = body.minOrderAmount === undefined || body.minOrderAmount === '' ? 0 : num(body.minOrderAmount);
+        if (!Number.isFinite(v) || v < 0) return { error: 'الحد الأدنى للطلب غير صالح' };
+        out.minOrderAmount = v;
+    }
+    if (!partial || body.maxUses !== undefined) {
+        const v = body.maxUses === undefined || body.maxUses === '' ? 0 : num(body.maxUses);
+        if (!Number.isInteger(v) || v < 0) return { error: 'عدد الاستخدامات يجب أن يكون عددًا صحيحًا (0 = غير محدود)' };
+        out.maxUses = v;
+    }
+    if (body.status !== undefined) {
+        if (!COUPON_STATUSES.includes(body.status)) return { error: 'حالة الكوبون غير صالحة' };
+        out.status = body.status;
+    }
+    if (body.expiresAt !== undefined) {
+        if (body.expiresAt === null || body.expiresAt === '') out.expiresAt = null;
+        else if (Number.isNaN(new Date(body.expiresAt).getTime())) return { error: 'تاريخ الانتهاء غير صالح' };
+        else out.expiresAt = body.expiresAt;
+    }
+    if (!partial && !(out.discountPercent > 0) && !(out.discountAmount > 0)) {
+        return { error: 'يجب تحديد نسبة خصم أو مبلغ خصم' };
+    }
+    return { value: out };
+}
+
 async function createCoupon(req, res) {
     try {
         const { code, discountPercent, discountAmount, minOrderAmount, maxUses, status, expiresAt } = req.body;
@@ -82,20 +122,25 @@ async function createCoupon(req, res) {
             return res.status(400).json({ error: 'رمز الكوبون موجود بالفعل', message: 'رمز الكوبون موجود بالفعل', code: 'COUPON_ALREADY_EXISTS' });
         }
 
+        const checked = validateCouponPayload({ discountPercent, discountAmount, minOrderAmount, maxUses, status, expiresAt });
+        if (checked.error) {
+            return res.status(400).json({ error: checked.error, message: checked.error, code: 'INVALID_COUPON_DATA' });
+        }
+
         const id = await db.createCoupon({
             code: cleanCode,
-            discountPercent: Number(discountPercent) || 0,
-            discountAmount: Number(discountAmount) || 0,
-            minOrderAmount: Number(minOrderAmount) || 0,
-            maxUses: Number(maxUses) || 100,
-            status: status || 'active',
-            expiresAt: expiresAt || null
+            discountPercent: checked.value.discountPercent,
+            discountAmount: checked.value.discountAmount,
+            minOrderAmount: checked.value.minOrderAmount,
+            maxUses: checked.value.maxUses,
+            status: checked.value.status || 'active',
+            expiresAt: checked.value.expiresAt || null
         });
 
         res.status(201).json({ message: 'تم إنشاء قسيمة الخصم بنجاح', id });
     } catch (error) {
         console.error('Error creating coupon:', error);
-        res.status(500).json({ error: error.message || 'خطأ في إنشاء قسيمة الخصم', message: error.message || 'خطأ في إنشاء قسيمة الخصم', code: 'COUPON_CREATE_FAILED' });
+        res.status(500).json({ error: 'خطأ في إنشاء قسيمة الخصم', message: 'خطأ في إنشاء قسيمة الخصم', code: 'COUPON_CREATE_FAILED' });
     }
 }
 
@@ -103,7 +148,14 @@ async function updateCoupon(req, res) {
     try {
         const id = parseInt(req.params.id, 10);
         if (isNaN(id)) return res.status(400).json({ error: 'معرف الكوبون غير صالح', message: 'معرف الكوبون غير صالح', code: 'INVALID_COUPON_ID' });
-        const success = await db.updateCoupon(id, req.body);
+        const body = req.body || {};
+        const checked = validateCouponPayload(body, { partial: true });
+        if (checked.error) {
+            return res.status(400).json({ error: checked.error, message: checked.error, code: 'INVALID_COUPON_DATA' });
+        }
+        const allowed = { ...checked.value };
+        if (body.code !== undefined) allowed.code = String(body.code).trim().toUpperCase();
+        const success = await db.updateCoupon(id, allowed);
         if (!success) return res.status(404).json({ error: 'الكوبون غير موجود', message: 'الكوبون غير موجود', code: 'COUPON_NOT_FOUND' });
         res.json({ message: 'تم تحديث الكوبون بنجاح' });
     } catch (error) {
@@ -271,8 +323,20 @@ function validateSettingsPayload(body) {
     if (body.ccp_account_holder !== undefined && body.ccp_account_holder !== null) {
         body.ccp_account_holder = String(body.ccp_account_holder).trim().slice(0, 80);
     }
+    const payKeys = ['enable_cod', 'enable_chargily', 'enable_ccp'];
+    if (payKeys.every(k => body[k] !== undefined) && payKeys.every(k => String(body[k]) === 'false')) {
+        return { error: 'NO_PAYMENT_METHOD_ENABLED' };
+    }
     return {};
 }
+
+const SETTINGS_ERROR_MESSAGES = {
+    INVALID_SETTINGS_PAYLOAD: 'بيانات الإعدادات غير صالحة',
+    INVALID_CCP_FIELD: 'حقول الحساب البريدي (CCP) يجب أن تحتوي على أرقام فقط وبطول مسموح',
+    INVALID_SETTING_URL: 'يوجد رابط غير آمن أو غير صالح في الإعدادات',
+    INVALID_SETTING_ICON: 'اسم الأيقونة غير صالح',
+    NO_PAYMENT_METHOD_ENABLED: 'يجب تفعيل طريقة دفع واحدة على الأقل'
+};
 
 async function getPublicStoreSettings(req, res) {
     try {
@@ -305,7 +369,8 @@ async function updateStoreSettings(req, res) {
     try {
         const check = validateSettingsPayload(req.body);
         if (check.error) {
-            return res.status(400).json({ error: check.error, message: check.error, code: check.error });
+            const msg = SETTINGS_ERROR_MESSAGES[check.error] || 'بيانات الإعدادات غير صالحة';
+            return res.status(400).json({ error: msg, message: msg, code: check.error });
         }
         const updated = await db.updateStoreSettings(req.body);
         res.json({ message: 'تم حفظ الإعدادات بنجاح', settings: updated });
@@ -359,23 +424,27 @@ async function updateUserRole(req, res) {
 async function updateUserStatus(req, res) {
     try {
         const userId = parseInt(req.params.id, 10);
-        const { status, is_disabled } = req.body;
+        const { status, is_disabled } = req.body || {};
         if (isNaN(userId)) return res.status(400).json({ error: 'معرف المستخدم غير صالح', message: 'معرف المستخدم غير صالح', code: 'INVALID_USER_ID' });
 
-        if (req.userId && Number(req.userId) === userId && (status === 'disabled' || is_disabled === true)) {
-            return res.status(400).json({ error: 'لا يمكنك تغيير صلاحيات حسابك الخاص كمسؤول', message: 'لا يمكنك تغيير صلاحيات حسابك الخاص كمسؤول', code: 'CANNOT_CHANGE_OWN_ROLE' });
+        const newStatus = status !== undefined ? status : (is_disabled === true ? 'disabled' : (is_disabled === false ? 'active' : undefined));
+        if (!['active', 'disabled'].includes(newStatus)) {
+            return res.status(400).json({ error: 'حالة المستخدم غير صالحة (active أو disabled)', message: 'حالة المستخدم غير صالحة (active أو disabled)', code: 'INVALID_USER_STATUS' });
         }
 
-        if (typeof db.updateUserStatus === 'function') {
-            await db.updateUserStatus(userId, status || (is_disabled ? 'disabled' : 'active'));
+        if (req.userId && Number(req.userId) === userId && newStatus === 'disabled') {
+            return res.status(400).json({ error: 'لا يمكنك تعطيل حسابك الخاص كمسؤول', message: 'لا يمكنك تعطيل حسابك الخاص كمسؤول', code: 'CANNOT_DISABLE_OWN_ACCOUNT' });
         }
-        if (status === 'disabled' || is_disabled === true) {
+
+        const success = await db.updateUserStatus(userId, newStatus);
+        if (!success) return res.status(404).json({ error: 'المستخدم غير موجود', message: 'المستخدم غير موجود', code: 'USER_NOT_FOUND' });
+        if (newStatus === 'disabled') {
             await revokeAllUserSessions(userId);
         }
-        res.json({ message: 'تم تحديث دور المستخدم بنجاح' });
+        res.json({ message: 'تم تحديث حالة المستخدم بنجاح' });
     } catch (error) {
         console.error('Error updating user status:', error);
-        res.status(500).json({ error: 'خطأ في تحديث دور المستخدم', message: 'خطأ في تحديث دور المستخدم', code: 'ROLE_UPDATE_FAILED' });
+        res.status(500).json({ error: 'خطأ في تحديث حالة المستخدم', message: 'خطأ في تحديث حالة المستخدم', code: 'USER_STATUS_UPDATE_FAILED' });
     }
 }
 

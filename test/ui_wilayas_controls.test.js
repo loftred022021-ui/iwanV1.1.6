@@ -190,6 +190,15 @@ describe('58 Wilayas Admin Controls & Storefront UI Customization', () => {
 
     test('orderController.trackOrder returns wilaya_name and delivery_type without leaking PII', async () => {
         const wilaya2 = await db.getWilayaById(2);
+        // Own product: do not depend on stock left over by other suites sharing the same state
+        const trackProductId = await db.createProduct({
+            name: 'منتج اختبار التتبع',
+            category: 'عام',
+            price: 1000,
+            stock: 10,
+            status: 'active',
+            description: 'اختبار تتبع الطلب'
+        });
         const created = await db.createOrder({
             shippingInfo: {
                 fullName: 'اختبار التتبع',
@@ -198,7 +207,7 @@ describe('58 Wilayas Admin Controls & Storefront UI Customization', () => {
                 address: 'شارع الاستقلال رقم 5',
                 deliveryType: 'desk'
             },
-            cart: [{ id: 1, quantity: 1 }]
+            cart: [{ id: trackProductId, quantity: 1 }]
         });
         assert.ok(created && created.id, 'Order should be created');
 

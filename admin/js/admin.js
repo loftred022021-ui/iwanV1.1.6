@@ -100,6 +100,8 @@ const AdminAuth = {
     clearAuth() {
         localStorage.removeItem('currentUser');
         sessionStorage.removeItem('currentUser');
+        sessionStorage.removeItem('iwan_demo_token');
+        sessionStorage.removeItem('token');
     },
 
     async logout() {
@@ -134,7 +136,7 @@ window.fetch = async function(resource, init = {}) {
     if (response.status === 401 && isApiCall && !isAuthEndpoint && !init._retried) {
         const renewed = await AdminAuth.refreshToken();
         if (renewed) {
-            const method = (init.method || 'GET').toUpperCase();
+            const method = (init.method || (resource && resource.method) || 'GET').toUpperCase();
             let freshHeaders = init.headers;
             const freshCsrf = await AdminAuth.fetchCsrfToken();
 
@@ -159,6 +161,14 @@ window.fetch = async function(resource, init = {}) {
                 }
             }
 
+            if (typeof Request !== 'undefined' && resource instanceof Request) {
+                // A Request object carries its own headers: rebuild it with the fresh CSRF header.
+                const retryHeaders = new Headers(resource.headers);
+                if (freshCsrf && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
+                    retryHeaders.set('X-CSRF-Token', freshCsrf);
+                }
+                return _originalFetch(new Request(resource, { headers: retryHeaders, credentials: 'include' }), { _retried: true });
+            }
             return _originalFetch(resource, {
                 ...init,
                 headers: freshHeaders,
@@ -444,9 +454,9 @@ const AdminTable = {
         let html = '';
         for (let i = 1; i <= total; i++) {
             if (i === current) {
-                html += `<button class="page-btn active" class="page-btn active">${i}</button>`;
+                html += `<button class="page-btn active">${i}</button>`;
             } else if (i === 1 || i === total || (i >= current - 1 && i <= current + 1)) {
-                html += `<button class="page-btn" data-action="${onPageClickName}" data-args="${i}" class="page-btn">${i}</button>`;
+                html += `<button class="page-btn" data-action="${onPageClickName}" data-args="${i}">${i}</button>`;
             } else if (i === current - 2 || i === current + 2) {
                 html += `<span class="page-dots">...</span>`;
             }

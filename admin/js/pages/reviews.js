@@ -62,13 +62,13 @@
             const statusLabels = { 'approved': 'موافق عليه ✅', 'pending': 'قيد المراجعة ⏳', 'rejected': 'مرفوض ❌' };
 
             tbody.innerHTML = reviews.map(r => {
-                const stars = `<span style="color: #f59e0b; font-size: 1.05rem; letter-spacing: 1px;">${'★'.repeat(r.rating)}</span><span style="color: #cbd5e1; font-size: 1.05rem; letter-spacing: 1px;">${'☆'.repeat(5 - r.rating)}</span>`;
+                const stars = `<span style="color: #f59e0b; font-size: 1.05rem; letter-spacing: 1px;">${'★'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)))}</span><span style="color: #cbd5e1; font-size: 1.05rem; letter-spacing: 1px;">${'☆'.repeat(5 - Math.max(0, Math.min(5, Number(r.rating) || 0)))}</span>`;
                 return `
                     <tr style="border-bottom: 1px solid var(--border-color);">
                         <td data-label="#" style="padding: 12px 15px; font-weight: bold;">${r.id}</td>
                         <td data-label="المنتج" style="padding: 12px 15px;">
                             <div class="product-cell" style="display: flex; align-items: center; gap: 10px;">
-                                <img src="${r.productImage || '../images/product-placeholder.jpg'}" alt="" width="44" height="44" style="width: 44px; height: 44px; border-radius: 6px; object-fit: cover; flex-shrink: 0;">
+                                <img src="${AdminTable.escapeHtml(r.productImage || '../images/product-placeholder.jpg')}" alt="" width="44" height="44" style="width: 44px; height: 44px; border-radius: 6px; object-fit: cover; flex-shrink: 0;">
                                 <div class="product-cell-text" style="min-width: 0;">
                                     <strong class="product-cell-name" style="font-size: 0.95rem;">${AdminTable.escapeHtml(r.productName)}</strong>
                                 </div>

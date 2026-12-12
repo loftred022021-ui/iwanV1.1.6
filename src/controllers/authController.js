@@ -113,6 +113,10 @@ async function login(req, res) {
             return res.status(401).json({ message: 'البريد الإلكتروني أو كلمة المرور غير صحيحة', code: 'INVALID_CREDENTIALS' });
         }
 
+        if (user.status === 'disabled') {
+            return res.status(403).json({ message: 'تم تعطيل هذا الحساب. يرجى التواصل مع الدعم.', code: 'ACCOUNT_DISABLED' });
+        }
+
         if (process.env.REQUIRE_EMAIL_VERIFICATION === 'true' && !user.is_verified) {
             return res.status(403).json({ message: 'يرجى التحقق من البريد الإلكتروني قبل تسجيل الدخول.', code: 'EMAIL_VERIFICATION_REQUIRED' });
         }
@@ -280,6 +284,10 @@ async function refreshSession(req, res) {
         const user = await db.findUserById(tokenRecord.userId);
         if (!user) {
             return res.status(404).json({ message: 'المستخدم غير موجود', code: 'USER_NOT_FOUND' });
+        }
+        if (user.status === 'disabled') {
+            await revokeAllUserSessions(tokenRecord.userId);
+            return res.status(403).json({ message: 'تم تعطيل هذا الحساب.', code: 'ACCOUNT_DISABLED' });
         }
 
         const newSessionId = await issueSession(user, req);

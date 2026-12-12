@@ -6,6 +6,25 @@ let allWilayasData = [];
 let filteredWilayasData = [];
 const selectedWilayaIds = new Set();
 const dirtyWilayaIds = new Set();
+// Unsaved edits survive re-rendering (search / filter / failed saves)
+const wilayaDrafts = new Map();
+
+function wilayaFieldValues(w) {
+    const draft = wilayaDrafts.get(Number(w.id)) || {};
+    return {
+        home: draft.home !== undefined ? draft.home : Number(w.home_delivery_price || 0),
+        desk: draft.desk !== undefined ? draft.desk : Number(w.desk_delivery_price || 0),
+        time: draft.time !== undefined ? draft.time : (w.delivery_time_days || '2-4 أيام'),
+        active: draft.active !== undefined ? draft.active : (w.is_active !== false && w.is_active !== 0)
+    };
+}
+
+function setWilayaDraft(id, field, value) {
+    const numId = Number(id);
+    const draft = wilayaDrafts.get(numId) || {};
+    draft[field] = value;
+    wilayaDrafts.set(numId, draft);
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
     const user = await AdminAuth.verifyAdmin();
@@ -52,6 +71,7 @@ async function loadAdminWilayas() {
         const data = await res.json();
         allWilayasData = Array.isArray(data) ? data : [];
         dirtyWilayaIds.clear();
+        wilayaDrafts.clear();
         updateDirtyUi();
         updateWilayaStats();
         applyWilayaFilters();
@@ -150,7 +170,8 @@ function renderWilayasTable() {
         const codeStr = AdminTable.escapeHtml(String(w.code || w.id).padStart(2, '0'));
         const nameAr = AdminTable.escapeHtml(w.name_ar || '');
         const nameFr = AdminTable.escapeHtml(w.name_fr || '');
-        const duration = AdminTable.escapeHtml(w.delivery_time_days || '2-4 أيام');
+        const fv = wilayaFieldValues(w);
+        const duration = AdminTable.escapeHtml(fv.time);
 
         return `
             <tr id="wilaya-row-${w.id}" data-wilaya-id="${w.id}" class="${isActive ? '' : 'wilaya-disabled-row'} ${isDirty ? 'is-dirty' : ''}">
@@ -167,10 +188,10 @@ function renderWilayasTable() {
                     </div>
                 </td>
                 <td data-label="سعر المنزل (دج)">
-                    <input type="number" class="admin-input wilaya-table-input" id="home-price-${w.id}" data-wilaya-field="home" data-id="${w.id}" min="0" step="50" value="${Number(w.home_delivery_price || 0)}">
+                    <input type="number" class="admin-input wilaya-table-input" id="home-price-${w.id}" data-wilaya-field="home" data-id="${w.id}" min="0" step="50" value="${Number(fv.home)}">
                 </td>
                 <td data-label="سعر المكتب (دج)">
-                    <input type="number" class="admin-input wilaya-table-input" id="desk-price-${w.id}" data-wilaya-field="desk" data-id="${w.id}" min="0" step="50" value="${Number(w.desk_delivery_price || 0)}">
+                    <input type="number" class="admin-input wilaya-table-input" id="desk-price-${w.id}" data-wilaya-field="desk" data-id="${w.id}" min="0" step="50" value="${Number(fv.desk)}">
                 </td>
                 <td data-label="مدة التوصيل">
                     <input type="text" class="admin-input wilaya-table-input wilaya-duration-input" id="delivery-time-${w.id}" data-wilaya-field="time" data-id="${w.id}" maxlength="50" value="${duration}">
@@ -211,6 +232,8 @@ function bindWilayaRowEvents(tbody) {
 
     tbody.querySelectorAll('[data-wilaya-field]').forEach(input => {
         input.addEventListener('input', () => {
+            const field = input.dataset.wilayaField;
+            setWilayaDraft(input.dataset.id, field, field === 'time' ? input.value : Number(input.value));
             markWilayaDirty(input.dataset.id);
         });
         input.addEventListener('keydown', (e) => {
@@ -228,16 +251,26 @@ function bindWilayaRowEvents(tbody) {
     });
 }
 
-function readRowPayload(id) {
-    const homeInput = document.getElementById(`home-price-${id}`);
-    const deskInput = document.getElementById(`desk-price-${id}`);
-    const timeInput = document.getElementById(`delivery-time-${id}`);
-    const activeToggle = document.getElementById(`active-toggle-${id}`);
+function readRowPayload(id, options = {}) {
+    const numId = Number(id);
+    const item = allWilayasData.find(w => Number(w.id) === numId);
+    if (!item) return { error: 'الولاية غير موجودة في القائمة الحالية' };
 
-    const homePrice = Number(homeInput ? homeInput.value : 0);
-    const deskPrice = Number(deskInput ? deskInput.value : 0);
-    const deliveryTime = String(timeInput ? timeInput.value : '').trim();
-    const isActive = activeToggle ? Boolean(activeToggle.checked) : true;
+    // The DOM is the source of truth for visible rows; hidden rows fall back to the stored draft.
+    const base = wilayaFieldValues(item);
+    const homeInput = document.getElementById(`home-price-${numId}`);
+    const deskInput = document.getElementById(`desk-price-${numId}`);
+    const timeInput = document.getElementById(`delivery-time-${numId}`);
+    const activeToggle = document.getElementById(`active-toggle-${numId}`);
+
+    const homePrice = Number(homeInput ? homeInput.value : base.home);
+    const deskPrice = Number(deskInput ? deskInput.value : base.desk);
+    const deliveryTime = String(timeInput ? timeInput.value : base.time).trim();
+    const isActive = activeToggle ? Boolean(activeToggle.checked) : base.active;
+
+    if (options.toggleOnly) {
+        return { payload: { is_active: isActive } };
+    }
 
     if (!Number.isFinite(homePrice) || homePrice < 0) {
         return { error: 'يرجى إدخال سعر توصيل للمنزل صالح (0 أو أكثر)' };
@@ -253,7 +286,7 @@ function readRowPayload(id) {
         payload: {
             home_delivery_price: Math.round(homePrice),
             desk_delivery_price: Math.round(deskPrice),
-            delivery_time_days: deliveryTime,
+            delivery_time_days: deliveryTime.slice(0, 50),
             is_active: isActive
         }
     };
@@ -275,7 +308,7 @@ async function sendWilayaUpdate(id, payload) {
 
 async function saveSingleWilaya(id, options = {}) {
     const numId = Number(id);
-    const parsed = readRowPayload(numId);
+    const parsed = readRowPayload(numId, options);
     if (parsed.error) {
         AdminUI.showToast(parsed.error, 'warning');
         return false;
@@ -291,22 +324,28 @@ async function saveSingleWilaya(id, options = {}) {
 
         const item = allWilayasData.find(w => Number(w.id) === numId);
         if (item) {
-            item.home_delivery_price = parsed.payload.home_delivery_price;
-            item.desk_delivery_price = parsed.payload.desk_delivery_price;
-            item.delivery_time_days = parsed.payload.delivery_time_days;
-            item.is_active = parsed.payload.is_active;
+            if (parsed.payload.home_delivery_price !== undefined) item.home_delivery_price = parsed.payload.home_delivery_price;
+            if (parsed.payload.desk_delivery_price !== undefined) item.desk_delivery_price = parsed.payload.desk_delivery_price;
+            if (parsed.payload.delivery_time_days !== undefined) item.delivery_time_days = parsed.payload.delivery_time_days;
+            if (parsed.payload.is_active !== undefined) item.is_active = parsed.payload.is_active;
         }
 
-        dirtyWilayaIds.delete(numId);
+        const draft = wilayaDrafts.get(numId);
+        if (options.toggleOnly) {
+            if (draft) delete draft.active;
+        } else {
+            wilayaDrafts.delete(numId);
+            dirtyWilayaIds.delete(numId);
+        }
         updateDirtyUi();
         updateWilayaStats();
 
         const row = document.getElementById(`wilaya-row-${numId}`);
         if (row) {
-            row.classList.remove('is-dirty');
-            row.classList.toggle('wilaya-disabled-row', !parsed.payload.is_active);
+            if (!options.toggleOnly) row.classList.remove('is-dirty');
+            if (parsed.payload.is_active !== undefined) row.classList.toggle('wilaya-disabled-row', !parsed.payload.is_active);
         }
-        if (saveBtn) saveBtn.classList.remove('has-changes');
+        if (saveBtn && !options.toggleOnly) saveBtn.classList.remove('has-changes');
 
         if (!options.silent) {
             const wilayaLabel = item ? item.name_ar : `#${numId}`;
@@ -338,17 +377,25 @@ async function saveAllDirtyWilayas() {
     AdminUI.setButtonLoading(btn, true, 'جاري الحفظ...');
 
     let successCount = 0;
+    const failedNames = [];
     for (const id of ids) {
         const ok = await saveSingleWilaya(id, { silent: true });
-        if (ok) successCount++;
+        if (ok) {
+            successCount++;
+        } else {
+            const item = allWilayasData.find(w => Number(w.id) === Number(id));
+            failedNames.push(item ? item.name_ar : `#${id}`);
+        }
     }
 
     AdminUI.setButtonLoading(btn, false);
-    if (successCount === ids.length) {
+    updateDirtyUi();
+    if (!failedNames.length) {
         AdminUI.showToast(`تم حفظ تعديلات ${successCount} ولاية بنجاح ✅`, 'success');
     } else {
-        AdminUI.showToast(`تم حفظ ${successCount} من أصل ${ids.length} ولايات`, 'warning');
+        AdminUI.showToast(`تم حفظ ${successCount} من أصل ${ids.length}. لم تُحفظ: ${failedNames.slice(0, 5).join('، ')}${failedNames.length > 5 ? '…' : ''}`, 'warning', 7000);
     }
+    // Drafts keep the unsaved values of failed rows, so re-rendering loses nothing.
     renderWilayasTable();
 }
 
@@ -376,7 +423,7 @@ async function applyBulkWilayasUpdate() {
         payload.desk_delivery_price = Math.round(d);
     }
     if (timeRaw) {
-        payload.delivery_time_days = timeRaw;
+        payload.delivery_time_days = timeRaw.slice(0, 50);
     }
     if (statusRaw === 'active') payload.is_active = true;
     else if (statusRaw === 'inactive') payload.is_active = false;
@@ -395,8 +442,12 @@ async function applyBulkWilayasUpdate() {
         return;
     }
 
+    const visibleIds = new Set(filteredWilayasData.map(w => Number(w.id)));
+    const hiddenCount = targets.filter(w => !visibleIds.has(Number(w.id))).length;
+    const hiddenNote = hiddenCount > 0 ? ` (منها ${hiddenCount} غير ظاهرة بسبب الفلترة)` : '';
+
     const confirmed = await AdminUI.confirm(
-        `سيتم تطبيق التعديل الجماعي على ${targets.length} ولاية. هل ترغب بالمتابعة؟`,
+        `سيتم تطبيق التعديل الجماعي على ${targets.length} ولاية${hiddenNote}. هل ترغب بالمتابعة؟`,
         'تأكيد التعديل الجماعي'
     );
     if (!confirmed) return;
@@ -404,26 +455,46 @@ async function applyBulkWilayasUpdate() {
     const btn = document.getElementById('applyBulkWilayasBtn');
     AdminUI.setButtonLoading(btn, true, 'جاري التطبيق...');
 
-    let updatedCount = 0;
-    for (const w of targets) {
-        try {
-            await sendWilayaUpdate(w.id, payload);
+    try {
+        const res = await fetch('/api/wilayas/bulk', {
+            method: 'PUT',
+            credentials: 'include',
+            headers: AdminAuth.getHeaders(true),
+            body: JSON.stringify({ ids: targets.map(w => Number(w.id)), ...payload })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || data.message || 'فشل التحديث الجماعي');
+
+        for (const w of targets) {
             if (payload.home_delivery_price !== undefined) w.home_delivery_price = payload.home_delivery_price;
             if (payload.desk_delivery_price !== undefined) w.desk_delivery_price = payload.desk_delivery_price;
             if (payload.delivery_time_days !== undefined) w.delivery_time_days = payload.delivery_time_days;
             if (payload.is_active !== undefined) w.is_active = payload.is_active;
-            dirtyWilayaIds.delete(Number(w.id));
-            updatedCount++;
-        } catch (err) {
-            AdminUI.showToast(`فشل تحديث ${w.name_ar}: ${err.message}`, 'error');
+            // bulk values replace any unsaved draft of the touched fields
+            const draft = wilayaDrafts.get(Number(w.id));
+            if (draft) {
+                if (payload.home_delivery_price !== undefined) delete draft.home;
+                if (payload.desk_delivery_price !== undefined) delete draft.desk;
+                if (payload.delivery_time_days !== undefined) delete draft.time;
+                if (payload.is_active !== undefined) delete draft.active;
+                if (!Object.keys(draft).length) {
+                    wilayaDrafts.delete(Number(w.id));
+                    dirtyWilayaIds.delete(Number(w.id));
+                }
+            }
         }
+        selectedWilayaIds.clear();
+        const selectAllCb = document.getElementById('selectAllWilayasCheckbox');
+        if (selectAllCb) selectAllCb.checked = false;
+        updateDirtyUi();
+        updateWilayaStats();
+        applyWilayaFilters();
+        AdminUI.showToast(`تم تحديث ${Number(data.updated) || targets.length} ولاية بنجاح 🚚`, 'success');
+    } catch (err) {
+        AdminUI.showToast(err.message, 'error');
+    } finally {
+        AdminUI.setButtonLoading(btn, false);
     }
-
-    AdminUI.setButtonLoading(btn, false);
-    updateDirtyUi();
-    updateWilayaStats();
-    applyWilayaFilters();
-    AdminUI.showToast(`تم تحديث ${updatedCount} ولاية بنجاح 🚚`, 'success');
 }
 
 window.loadAdminWilayas = loadAdminWilayas;

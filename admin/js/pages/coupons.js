@@ -59,7 +59,7 @@
                         <td data-label="رمز الكوبون" style="padding: 12px 15px; font-weight: bold; color: var(--primary-color); font-size: 1.05rem;">${AdminTable.escapeHtml(c.code)}</td>
                         <td data-label="قيمة الخصم" style="padding: 12px 15px; font-weight: bold; color: var(--success-color);">${discountText}</td>
                         <td data-label="الحد الأدنى" style="padding: 12px 15px;">${Number(c.min_order_amount) > 0 ? Number(c.min_order_amount).toLocaleString() + ' دج' : 'بدون حد'}</td>
-                        <td data-label="الاستخدامات" style="padding: 12px 15px; text-align: center;"><strong>${c.uses_count}</strong> / ${c.max_uses}</td>
+                        <td data-label="الاستخدامات" style="padding: 12px 15px; text-align: center;"><strong>${c.uses_count}</strong> / ${Number(c.max_uses) > 0 ? c.max_uses : 'غير محدود'}</td>
                         <td data-label="تاريخ الانتهاء" style="padding: 12px 15px; text-align: center; color: var(--light-text, #64748b); font-size: 0.9rem;">${c.expires_at ? new Date(c.expires_at).toLocaleDateString('ar-DZ') : 'دائم'}</td>
                         <td data-label="الحالة" style="padding: 12px 15px; text-align: center;"><span class="status-badge status-${displayStatus}">${statusLabels[displayStatus] || displayStatus}</span></td>
                         <td data-label="إجراءات" style="padding: 12px 15px; text-align: center;">
@@ -92,7 +92,7 @@
             document.getElementById('couponPercent').value = coupon.discount_percent || '';
             document.getElementById('couponAmount').value = coupon.discount_amount || '';
             document.getElementById('couponMinOrder').value = coupon.min_order_amount || 0;
-            document.getElementById('couponMaxUses').value = coupon.max_uses || 100;
+            document.getElementById('couponMaxUses').value = coupon.max_uses ?? 100;
             document.getElementById('couponExpiry').value = coupon.expires_at ? coupon.expires_at.split('T')[0] : '';
             document.getElementById('couponStatus').value = coupon.status || 'active';
             document.getElementById('couponModal').style.display = 'block';
@@ -109,7 +109,8 @@
             const discountPercent = parseFloat(document.getElementById('couponPercent').value) || 0;
             const discountAmount = parseFloat(document.getElementById('couponAmount').value) || 0;
             const minOrderAmount = parseFloat(document.getElementById('couponMinOrder').value) || 0;
-            const maxUses = parseInt(document.getElementById('couponMaxUses').value, 10) || 100;
+            const maxUsesParsed = parseInt(document.getElementById('couponMaxUses').value, 10);
+            const maxUses = Number.isNaN(maxUsesParsed) ? 100 : maxUsesParsed;
             const expiresAt = document.getElementById('couponExpiry').value || null;
             const status = document.getElementById('couponStatus').value;
 

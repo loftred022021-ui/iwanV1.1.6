@@ -1019,25 +1019,27 @@ class MysqlRepository {
   }
 
   async getWilayas() {
-    try {
-      const [rows] = await this.pool.query('SELECT * FROM wilayas ORDER BY code ASC');
-      return rows.map(normalizeWilayaRow);
-    } catch (e) {
-      return DEFAULT_WILAYAS;
-    }
+    // Do not hide database failures behind default prices: the controller answers 500.
+    const [rows] = await this.pool.query('SELECT * FROM wilayas ORDER BY code ASC');
+    return rows.map(normalizeWilayaRow);
+  }
+
+  // Resolve a wilaya by numeric id first, then by two-digit code (never both).
+  async _findWilayaRow(id) {
+    const raw = String(id === undefined || id === null ? '' : id).trim();
+    if (!/^\d{1,3}$/.test(raw)) return null;
+    const [byId] = await this.pool.query('SELECT * FROM wilayas WHERE id = ? LIMIT 1', [Number(raw)]);
+    if (byId[0]) return byId[0];
+    const [byCode] = await this.pool.query('SELECT * FROM wilayas WHERE code = ? LIMIT 1', [raw.padStart(2, '0')]);
+    return byCode[0] || null;
   }
 
   async getWilayaById(id) {
-    try {
-      const [rows] = await this.pool.query('SELECT * FROM wilayas WHERE id = ? OR code = ? LIMIT 1', [id, String(id)]);
-      return rows[0] ? normalizeWilayaRow(rows[0]) : null;
-    } catch (e) {
-      const found = DEFAULT_WILAYAS.find(w => w.id === Number(id) || w.code === String(id));
-      return found || null;
-    }
+    const row = await this._findWilayaRow(id);
+    return row ? normalizeWilayaRow(row) : null;
   }
 
-  async updateWilayaPrice(id, data) {
+  _buildWilayaUpdate(data) {
     const updates = [];
     const params = [];
     if (data.home_delivery_price !== undefined) {
@@ -1056,12 +1058,42 @@ class MysqlRepository {
       updates.push('is_active = ?');
       params.push(data.is_active ? 1 : 0);
     }
+    return { updates, params };
+  }
 
+  async updateWilayaPrice(id, data) {
+    const { updates, params } = this._buildWilayaUpdate(data);
     if (!updates.length) return false;
-    const numId = Number(id) || 0;
-    const codeStr = String(id).padStart(2, '0');
-    params.push(numId, codeStr);
-    const [res] = await this.pool.query(`UPDATE wilayas SET ${updates.join(', ')} WHERE id = ? OR code = ?`, params);
+    const row = await this._findWilayaRow(id);
+    if (!row) return false;
+    params.push(Number(row.id));
+    const [res] = await this.pool.query(`UPDATE wilayas SET ${updates.join(', ')} WHERE id = ?`, params);
+    return res.affectedRows > 0;
+  }
+
+  // Single atomic UPDATE for many wilayas. Returns the number of matched rows.
+  async bulkUpdateWilayas(ids, data) {
+    const cleanIds = Array.from(new Set((ids || []).map(Number).filter(n => Number.isInteger(n) && n > 0)));
+    if (!cleanIds.length) return 0;
+    const { updates, params } = this._buildWilayaUpdate(data);
+    if (!updates.length) return 0;
+    const connection = await this.pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [res] = await connection.query(`UPDATE wilayas SET ${updates.join(', ')} WHERE id IN (?)`, [...params, cleanIds]);
+      await connection.commit();
+      return res.affectedRows;
+    } catch (error) {
+      try { await connection.rollback(); } catch (_) {}
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
+  async updateUserStatus(id, status) {
+    const cleanStatus = status === 'disabled' ? 'disabled' : 'active';
+    const [res] = await this.pool.query('UPDATE users SET status = ? WHERE id = ?', [cleanStatus, Number(id)]);
     return res.affectedRows > 0;
   }
 
@@ -1126,6 +1158,7 @@ class MysqlRepository {
         let realUnitPrice = Number(prod.price);
         let itemName = prod.name;
         let itemImage = prod.image_url || '/images/product-placeholder.jpg';
+        let appliedVariantId = null;
 
         if (item.variant_id) {
           const [varRows] = await connection.query(
@@ -1134,6 +1167,7 @@ class MysqlRepository {
           );
           if (varRows[0]) {
             const v = varRows[0];
+            appliedVariantId = Number(v.id);
             realUnitPrice += Number(v.price_modifier || 0);
             itemName = `${prod.name} (${v.name})`;
             if (v.image_url) itemImage = v.image_url;
@@ -1154,6 +1188,7 @@ class MysqlRepository {
 
         orderItemsToInsert.push({
           product_id: Number(prod.id),
+          variant_id: appliedVariantId,
           name: itemName,
           price: realUnitPrice,
           quantity: item.quantity,
@@ -1173,15 +1208,18 @@ class MysqlRepository {
           'SELECT id, name_ar, home_delivery_price, desk_delivery_price, is_active FROM wilayas WHERE id = ? LIMIT 1',
           [wilayaId]
         );
-        if (wilayaRows[0]) {
-          if (wilayaRows[0].is_active === 0 || wilayaRows[0].is_active === false) {
-            throw new Error('التوصيل غير متاح حالياً لهذه الولاية');
-          }
-          finalWilayaName = wilayaRows[0].name_ar;
-          serverShippingCost = deliveryType === 'desk' 
-            ? Number(wilayaRows[0].desk_delivery_price) 
-            : Number(wilayaRows[0].home_delivery_price);
+        if (!wilayaRows[0]) {
+          throw new Error('الولاية المحددة غير صالحة');
         }
+        if (wilayaRows[0].is_active === 0 || wilayaRows[0].is_active === false) {
+          throw new Error('التوصيل غير متاح حالياً لهذه الولاية');
+        }
+        finalWilayaName = wilayaRows[0].name_ar;
+        serverShippingCost = deliveryType === 'desk' 
+          ? Number(wilayaRows[0].desk_delivery_price) 
+          : Number(wilayaRows[0].home_delivery_price);
+      } else if (wilayaId !== null) {
+        throw new Error('الولاية المحددة غير صالحة');
       }
 
       // 3. Server-side Coupon validation & discount computation
@@ -1255,8 +1293,8 @@ class MysqlRepository {
       // 5. Insert order items & atomically decrement stock
       for (const item of orderItemsToInsert) {
         await connection.query(
-          'INSERT INTO order_items (order_id, product_id, name, price, quantity, image_url) VALUES (?, ?, ?, ?, ?, ?)',
-          [orderId, item.product_id, item.name, item.price, item.quantity, item.image_url]
+          'INSERT INTO order_items (order_id, product_id, variant_id, name, price, quantity, image_url) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [orderId, item.product_id, item.variant_id || null, item.name, item.price, item.quantity, item.image_url]
         );
 
         await connection.query(
@@ -1309,36 +1347,67 @@ class MysqlRepository {
     return normalizeOrderRow(rows[0]);
   }
 
+  /**
+   * Adjust product (and variant) stock for every line of an order.
+   * direction: 'restore' adds stock back, 'reserve' removes it again.
+   * Must be called with a connection that is inside a transaction.
+   */
+  async _adjustOrderStock(connection, orderId, direction) {
+    const [items] = await connection.query('SELECT product_id, variant_id, quantity FROM order_items WHERE order_id = ?', [orderId]);
+    for (const item of items) {
+      const qty = Number(item.quantity);
+      if (!item.product_id || !(qty > 0)) continue;
+      if (direction === 'restore') {
+        await connection.query('UPDATE products SET stock = stock + ? WHERE id = ?', [qty, Number(item.product_id)]);
+        if (item.variant_id) {
+          await connection.query('UPDATE product_variants SET stock = stock + ? WHERE id = ?', [qty, Number(item.variant_id)]);
+        }
+      } else {
+        await connection.query('UPDATE products SET stock = GREATEST(0, stock - ?) WHERE id = ?', [qty, Number(item.product_id)]);
+        if (item.variant_id) {
+          await connection.query('UPDATE product_variants SET stock = GREATEST(0, stock - ?) WHERE id = ?', [qty, Number(item.variant_id)]);
+        }
+      }
+    }
+  }
+
   async updateOrderStatus(orderId, status) {
     const cleanId = Number(orderId);
     const cleanStatus = String(status);
 
-    const [currentRows] = await this.pool.query('SELECT id, status FROM orders WHERE id = ?', [cleanId]);
-    if (!currentRows[0]) return false;
-    const prevStatus = currentRows[0].status;
-    
-    if (prevStatus === cleanStatus) return true;
+    const connection = await this.pool.getConnection();
+    try {
+      await connection.beginTransaction();
 
-    // If transitioning from an active status to 'cancelled', restore product stock
-    if (cleanStatus === 'cancelled' && prevStatus !== 'cancelled') {
-      const [items] = await this.pool.query('SELECT product_id, quantity FROM order_items WHERE order_id = ?', [cleanId]);
-      for (const item of items) {
-        if (item.product_id && item.quantity > 0) {
-          await this.pool.query('UPDATE products SET stock = stock + ? WHERE id = ?', [Number(item.quantity), Number(item.product_id)]);
-        }
+      // Row lock: concurrent status changes on the same order are serialised,
+      // so stock can never be restored/reserved twice.
+      const [currentRows] = await connection.query('SELECT id, status FROM orders WHERE id = ? FOR UPDATE', [cleanId]);
+      if (!currentRows[0]) {
+        await connection.rollback();
+        return false;
       }
-    } else if (prevStatus === 'cancelled' && cleanStatus !== 'cancelled') {
-      // Reinstating a cancelled order: decrement stock again
-      const [items] = await this.pool.query('SELECT product_id, quantity FROM order_items WHERE order_id = ?', [cleanId]);
-      for (const item of items) {
-        if (item.product_id && item.quantity > 0) {
-          await this.pool.query('UPDATE products SET stock = GREATEST(0, stock - ?) WHERE id = ?', [Number(item.quantity), Number(item.product_id)]);
-        }
+      const prevStatus = currentRows[0].status;
+
+      if (prevStatus === cleanStatus) {
+        await connection.commit();
+        return true;
       }
+
+      if (cleanStatus === 'cancelled' && prevStatus !== 'cancelled') {
+        await this._adjustOrderStock(connection, cleanId, 'restore');
+      } else if (prevStatus === 'cancelled' && cleanStatus !== 'cancelled') {
+        await this._adjustOrderStock(connection, cleanId, 'reserve');
+      }
+
+      const [result] = await connection.query('UPDATE orders SET status = ? WHERE id = ?', [cleanStatus, cleanId]);
+      await connection.commit();
+      return result.affectedRows > 0;
+    } catch (error) {
+      try { await connection.rollback(); } catch (_) {}
+      throw error;
+    } finally {
+      connection.release();
     }
-
-    const [result] = await this.pool.query('UPDATE orders SET status = ? WHERE id = ?', [cleanStatus, cleanId]);
-    return result.affectedRows > 0;
   }
 
   async deleteOrder(id) {
@@ -1355,14 +1424,10 @@ class MysqlRepository {
 
       const order = orderRows[0];
 
-      // If order was active (not cancelled), restore product stock before deletion
-      if (order.status !== 'cancelled') {
-        const [items] = await connection.query('SELECT product_id, quantity FROM order_items WHERE order_id = ?', [cleanId]);
-        for (const item of items) {
-          if (item.product_id && item.quantity > 0) {
-            await connection.query('UPDATE products SET stock = stock + ? WHERE id = ?', [Number(item.quantity), Number(item.product_id)]);
-          }
-        }
+      // Only orders that have not left the warehouse still hold reserved stock.
+      // Shipped/delivered orders already consumed it, and cancelled ones were restored.
+      if (['pending', 'processing'].includes(order.status)) {
+        await this._adjustOrderStock(connection, cleanId, 'restore');
       }
 
       // Delete order items
@@ -1730,7 +1795,7 @@ class MysqlRepository {
         Math.max(0, Math.min(100, Number(data.discountPercent || data.discount_percent || 0))),
         Math.max(0, Number(data.discountAmount || data.discount_amount || 0)),
         Math.max(0, Number(data.minOrderAmount || data.min_order_amount || 0)),
-        Math.max(1, Number(data.maxUses || data.max_uses || 100)),
+        Math.max(0, Number(data.maxUses ?? data.max_uses ?? 100)),
         data.status || 'active',
         data.expiresAt || data.expires_at || null
       ]
@@ -2539,6 +2604,19 @@ function createFallbackRepository() {
       if (data.is_active !== undefined) wilaya.is_active = Boolean(data.is_active);
       return true;
     },
+    async bulkUpdateWilayas(ids, data) {
+      const idSet = new Set((ids || []).map(Number));
+      let count = 0;
+      for (const wilaya of state.wilayas) {
+        if (!idSet.has(Number(wilaya.id))) continue;
+        if (data.home_delivery_price !== undefined) wilaya.home_delivery_price = Number(data.home_delivery_price);
+        if (data.desk_delivery_price !== undefined) wilaya.desk_delivery_price = Number(data.desk_delivery_price);
+        if (data.delivery_time_days !== undefined) wilaya.delivery_time_days = String(data.delivery_time_days);
+        if (data.is_active !== undefined) wilaya.is_active = Boolean(data.is_active);
+        count++;
+      }
+      return count;
+    },
     async createOrder(orderData) {
       const userId = orderData.user_id || orderData.userId ? Number(orderData.user_id || orderData.userId) : null;
       const cartInput = Array.isArray(orderData.cart) ? orderData.cart : null;
@@ -2715,8 +2793,8 @@ function createFallbackRepository() {
 
       const order = state.orders[orderIndex];
 
-      // If order was active (not cancelled), restore product stock before deletion
-      if (order.status !== 'cancelled') {
+      // Only pending/processing orders still hold reserved stock
+      if (['pending', 'processing'].includes(order.status)) {
         const items = state.orderItems.filter(i => Number(i.order_id) === cleanId);
         for (const item of items) {
           const product = state.products.find(p => Number(p.id) === Number(item.product_id));
@@ -3122,7 +3200,7 @@ function createFallbackRepository() {
         discount_percent: Number(data.discountPercent || data.discount_percent || 0),
         discount_amount: Number(data.discountAmount || data.discount_amount || 0),
         min_order_amount: Number(data.minOrderAmount || data.min_order_amount || 0),
-        max_uses: Number(data.maxUses || data.max_uses || 100),
+        max_uses: Math.max(0, Number(data.maxUses ?? data.max_uses ?? 100)),
         uses_count: 0,
         status: data.status || 'active',
         expires_at: data.expiresAt || data.expires_at || null,

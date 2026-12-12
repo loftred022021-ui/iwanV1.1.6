@@ -59,3 +59,4 @@ require('./image_pipeline.test.js');
 require('./rtl_ltr_responsive.test.js');
 require('./payment_flow.test.js');
 require('./ui_wilayas_controls.test.js');
+require('./admin_fixes.test.js');

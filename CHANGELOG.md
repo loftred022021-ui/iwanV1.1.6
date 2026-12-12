@@ -2,6 +2,17 @@
 
 All notable changes to the Iwan e-commerce platform are documented in this file.
 
+## [1.1.6] - 2026-12-12
+
+### Fixes (admin dashboard review)
+- **Settings page**: the form can no longer overwrite every stored setting with blanks when loading fails (save is disabled and an error is shown); the save button can no longer stay stuck on the spinner; stored category icons outside the preset list are kept; validation errors are shown in Arabic instead of raw error codes; saving with every payment method disabled is refused.
+- **Wilayas**: unsaved edits survive search/filter/failed saves; "save all" works for rows hidden by a filter; the active toggle only saves the toggle; bulk update is now one atomic request (`PUT /api/wilayas/bulk`) instead of up to 58 calls; wilaya lookups no longer match two rows; database errors are no longer hidden behind default prices; an invalid wilaya id at checkout is rejected instead of silently charging the default shipping.
+- **Orders / stock**: changing an order status is now one transaction with a row lock (no double stock restore); variant stock is restored on cancel/delete (new `order_items.variant_id`, migration 024); deleting a shipped/delivered order no longer returns stock.
+- **Coupons**: strict validation (percent 0-100, no negative amounts, valid status/date); `max uses = 0` means unlimited; update only accepts known fields; no internal error text leaked.
+- **Users**: account status is implemented for MySQL (migration 025), validated, 404 on unknown user, correct messages; disabled accounts cannot log in or refresh sessions.
+- **Security**: wildcard `*.run.app` / `*.google.com` CORS origins are only trusted outside production.
+- Minor: duplicate `class` attribute in pagination, logout now clears demo tokens, retry of `Request` objects keeps headers, review image/rating rendering hardened, `package.json` version aligned, test isolation fixed, new `test/admin_fixes.test.js`.
+
 ## [1.1.5] - 2026-11-06
 
 ### Fixes (payment flow)

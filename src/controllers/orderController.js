@@ -343,7 +343,7 @@ async function deleteOrder(req, res) {
         res.json({ message: 'تم حذف الطلب بنجاح', orderId });
     } catch (error) {
         console.error('Error deleting order:', error);
-        res.status(500).json({ error: error.message || 'خطأ في حذف الطلب', message: error.message || 'خطأ في حذف الطلب', code: 'ORDER_DELETE_FAILED' });
+        res.status(500).json({ error: 'خطأ في حذف الطلب', message: 'خطأ في حذف الطلب', code: 'ORDER_DELETE_FAILED' });
     }
 }
 

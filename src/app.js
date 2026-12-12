@@ -191,7 +191,8 @@ const corsOptions = {
         const isRenderOrigin = Boolean(process.env.RENDER_EXTERNAL_URL && origin === process.env.RENDER_EXTERNAL_URL.replace(/\/$/, ''));
         const isConfiguredOrigin = config.ALLOWED_ORIGINS.includes(origin);
         const isBaseUrlOrigin = process.env.BASE_URL && origin === process.env.BASE_URL.replace(/\/$/, '');
-        const isAiStudioOrigin = origin.endsWith('.run.app') || origin.endsWith('.google.com');
+        // Wildcard hosting origins are only trusted outside production (anyone can deploy on *.run.app).
+        const isAiStudioOrigin = !config.isProduction && (origin.endsWith('.run.app') || origin.endsWith('.google.com'));
         const isPikalikaOrigin = origin === 'https://picalica.com' || origin.endsWith('.picalica.com') || origin === 'https://pikalika.com' || origin.endsWith('.pikalika.com') || origin === 'https://hsoub.com' || origin.endsWith('.hsoub.com');
 
         if (isAiStudioOrigin || isPikalikaOrigin || isConfiguredOrigin || isBaseUrlOrigin || isLocalDevelopmentOrigin || isRenderOrigin || !config.isProduction) {

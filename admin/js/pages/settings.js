@@ -81,8 +81,17 @@
             });
         }
 
+        let settingsLoaded = false;
+
+        function setSaveEnabled(enabled) {
+            const saveBtn = document.getElementById('saveSettingsBtn');
+            if (saveBtn) saveBtn.disabled = !enabled;
+        }
+
         async function loadSettings() {
             populateCategoryIconSelects();
+            settingsLoaded = false;
+            setSaveEnabled(false);
             try {
                 const user = await AdminAuth.verifyAdmin();
                 if (!user) return;
@@ -95,14 +104,27 @@
                     window.location.href = '../index.html';
                     return;
                 }
+                if (!res.ok) throw new Error('فشل تحميل الإعدادات');
                 const settings = await res.json();
-                if (settings) {
+                if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
+                    throw new Error('استجابة الإعدادات غير صالحة');
+                }
+                {
                     for (const [k, v] of Object.entries(settings)) {
                         const input = document.getElementById(`setting_${k}`);
                         if (input) {
                             if (input.type === 'checkbox') {
                                 input.checked = (v === 'true' || v === true);
                             } else {
+                                if (input.tagName === 'SELECT' && v) {
+                                    const exists = Array.from(input.options).some(o => o.value === String(v));
+                                    if (!exists) {
+                                        const extra = document.createElement('option');
+                                        extra.value = String(v);
+                                        extra.textContent = String(v);
+                                        input.appendChild(extra);
+                                    }
+                                }
                                 input.value = v || '';
                             }
                         }
@@ -152,8 +174,11 @@
                         }
                     }
                 }
+                settingsLoaded = true;
+                setSaveEnabled(true);
             } catch (err) {
                 console.error('Error loading settings:', err);
+                AdminUI.showToast('تعذّر تحميل الإعدادات. تم تعطيل الحفظ لحماية بياناتك، أعد تحميل الصفحة.', 'error', 8000);
             }
         }
 
@@ -185,7 +210,7 @@
                     body: formData
                 });
 
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(data.error || data.message || 'فشل رفع الملف');
 
                 const targetInput = document.getElementById(targetInputId);
@@ -275,21 +300,24 @@
         async function saveSettings(e) {
             e.preventDefault();
 
+            if (!settingsLoaded) {
+                AdminUI.showToast('لم يتم تحميل الإعدادات بنجاح، لا يمكن الحفظ الآن. أعد تحميل الصفحة.', 'error');
+                return;
+            }
+
             // CCP fields are digits only (spaces are ignored); stop early with a clear message if not.
             const ccpValue = (id) => document.getElementById(id).value.replace(/\s+/g, '');
             const ccpFields = [['setting_ccp_account_number', 'رقم الحساب البريدي'], ['setting_ccp_account_key', 'المفتاح'], ['setting_ccp_rip', 'RIP']];
             for (const [id, label] of ccpFields) {
                 const v = ccpValue(id);
                 if (v && !/^\d+$/.test(v)) {
-                    alert(`حقل "${label}" يجب أن يحتوي على أرقام فقط.`);
+                    AdminUI.showToast(`حقل "${label}" يجب أن يحتوي على أرقام فقط.`, 'warning');
                     document.getElementById(id).focus();
                     return;
                 }
             }
 
             const btn = document.getElementById('saveSettingsBtn');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
 
             const normalizeSocialUrl = (raw) => {
                 const v = String(raw || '').trim();
@@ -298,7 +326,7 @@
                 return v;
             };
 
-            const payload = {
+            const buildPayload = () => ({
                 store_name: document.getElementById('setting_store_name').value.trim(),
                 store_currency: document.getElementById('setting_store_currency').value.trim() || 'دج',
                 store_logo: document.getElementById('setting_store_logo').value.trim(),
@@ -367,9 +395,16 @@
                 telegram_bot_token: document.getElementById('setting_telegram_bot_token').value.trim(),
                 telegram_chat_id: document.getElementById('setting_telegram_chat_id').value.trim(),
                 telegram_notifications_enabled: document.getElementById('setting_telegram_notifications_enabled').checked ? 'true' : 'false'
-            };
+            });
 
             try {
+                const payload = buildPayload();
+                if (payload.enable_cod === 'false' && payload.enable_chargily === 'false' && payload.enable_ccp === 'false') {
+                    AdminUI.showToast('يجب تفعيل طريقة دفع واحدة على الأقل.', 'warning');
+                    return;
+                }
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
                 const res = await fetch('/api/admin/settings', {
                     method: 'PUT',
                     credentials: 'include',
@@ -377,8 +412,8 @@
                     body: JSON.stringify(payload)
                 });
 
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'فشل حفظ الإعدادات');
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || data.message || 'فشل حفظ الإعدادات');
 
                 AdminUI.showToast('تم حفظ كافة الإعدادات بنجاح! ⚙️', 'success');
             } catch (err) {

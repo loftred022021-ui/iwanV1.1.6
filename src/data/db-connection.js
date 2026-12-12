@@ -153,6 +153,7 @@ module.exports = {
     getWilayas: buildProxy('getWilayas'),
     getWilayaById: buildProxy('getWilayaById'),
     updateWilayaPrice: buildProxy('updateWilayaPrice'),
+    bulkUpdateWilayas: buildProxy('bulkUpdateWilayas'),
     getAdminDashboardStats: buildProxy('getAdminDashboardStats'),
     addToWishlist: buildProxy('addToWishlist'),
     removeFromWishlist: buildProxy('removeFromWishlist'),

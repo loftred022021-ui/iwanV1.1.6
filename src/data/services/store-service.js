@@ -158,6 +158,10 @@ class StoreService {
     return this.repository.getWilayaById(id);
   }
 
+  async bulkUpdateWilayas(ids, data) {
+    return this.repository.bulkUpdateWilayas(ids, data);
+  }
+
   async updateWilayaPrice(id, data) {
     return this.repository.updateWilayaPrice(id, data);
   }
@@ -307,7 +311,7 @@ class StoreService {
   }
 
   async updateUserStatus(id, status) {
-    return this.repository.updateUserStatus ? this.repository.updateUserStatus(id, status) : true;
+    return this.repository.updateUserStatus ? this.repository.updateUserStatus(id, status) : false;
   }
 
   async deleteUser(id) {
