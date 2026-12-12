@@ -1072,6 +1072,20 @@ function applyGlobalStoreSettings(settings) {
       document.querySelectorAll(`[data-cat-card="${item.key}"], [data-cat-pill="${item.key}"]`).forEach(el => {
         applyCustomHref(el, effectiveUrl);
       });
+      let customCatFilterVal = '';
+      if (effectiveUrl) {
+        try {
+          const parsedUrl = new URL(effectiveUrl, 'http://localhost');
+          const catParam = parsedUrl.searchParams.get('category');
+          if (catParam) customCatFilterVal = catParam.trim();
+        } catch (e) {}
+      }
+      document.querySelectorAll(`[data-cat-filter="${item.key}"] input[name="categoryFilter"]`).forEach(radio => {
+        if (radio.dataset.defaultValue === undefined) {
+          radio.dataset.defaultValue = radio.value;
+        }
+        radio.value = customCatFilterVal || radio.dataset.defaultValue;
+      });
     }
 
     if (item.iconKey || item.imageKey) {
@@ -1127,6 +1141,10 @@ function applyGlobalStoreSettings(settings) {
       });
     }
   });
+
+  if (typeof window.refreshShopCategoryFilters === 'function') {
+    window.refreshShopCategoryFilters();
+  }
 }
 window.applyGlobalStoreSettings = applyGlobalStoreSettings;
 

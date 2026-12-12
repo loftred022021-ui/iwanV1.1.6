@@ -6,6 +6,7 @@ try {
 
     let products = [];
     let filteredProducts = [];
+    let cachedApiCategories = [];
     let customUrlCategory = '';
     let currentPage = 1;
     const itemsPerPage = 8;
@@ -162,24 +163,17 @@ try {
       const allCountEl = document.getElementById('count-all');
       if (allCountEl) allCountEl.textContent = `(${products.length})`;
 
-      const map = {
-        'count-fashion': 'أزياء وملابس',
-        'count-watches': 'ساعات وإكسسوارات',
-        'count-beauty': 'عطور ومستحضرات تجميل',
-        'count-home': 'منزل وديكور',
-        'count-electronics': 'هواتف وإلكترونيات'
-      };
-
-      Object.entries(map).forEach(([elId, catKey]) => {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        const aliases = (CATEGORY_MAP[catKey] || [catKey]).map(normalizeText);
-        const count = products.filter(p => {
-          const prodCat = normalizeText(p.category);
-          return aliases.some(alias => prodCat.includes(alias) || alias.includes(prodCat));
-        }).length;
-        el.textContent = `(${count})`;
-      });
+      const staticFilters = document.querySelectorAll('#categoryFilterContainer label[data-cat-filter]');
+      if (staticFilters.length > 0) {
+        staticFilters.forEach(labelEl => {
+          const radio = labelEl.querySelector('input[name="categoryFilter"]');
+          const countEl = labelEl.querySelector('.category-count');
+          if (!radio || !countEl) return;
+          const catVal = radio.value;
+          const count = products.filter(p => doesCategoryMatch(p.category || p.category_name, catVal)).length;
+          countEl.textContent = `(${count})`;
+        });
+      }
 
       // عدادات تقييمات النجوم
       const r0El = document.getElementById('count-rating-0');
@@ -190,6 +184,14 @@ try {
       if (r40El) r40El.textContent = `(${products.filter(p => Number(p.rating || 5) >= 4.0).length})`;
       const r30El = document.getElementById('count-rating-3-0');
       if (r30El) r30El.textContent = `(${products.filter(p => Number(p.rating || 5) >= 3.0).length})`;
+    }
+
+    function refreshShopCategoryFilters() {
+      if (!products.length) return;
+      updateCategoryCounts();
+      syncDynamicCategoryRadios(cachedApiCategories);
+      initFiltersFromUrl();
+      applyFilters();
     }
 
     function renderStars(rating) {
@@ -329,6 +331,7 @@ try {
         const data = await response.json();
         products = Array.isArray(data) ? data : (Array.isArray(data && data.products) ? data.products : []);
         const apiCategories = (catsRes && catsRes.ok) ? await catsRes.json().catch(() => []) : [];
+        cachedApiCategories = apiCategories;
         
         // تحديث عدادات الفئات ديناميكياً وإضافة الأقسام المخصصة
         updateCategoryCounts();
@@ -743,8 +746,6 @@ try {
         } catch (e) {}
       }
       loadProducts();
-      const sortFilter = document.getElementById('sortFilter');
-      if (sortFilter) sortFilter.addEventListener('change', applyFilters);
     });
     document.addEventListener('languageChanged', () => {
       updatePriceLabel();
@@ -874,6 +875,10 @@ document.addEventListener('change', (e) => {
         }
         if (typeof window.onCategoryChange === 'function') window.onCategoryChange(...args);
     }
+    if (action === 'updatePriceRange') {
+        if (typeof window.updatePriceLabel === 'function') window.updatePriceLabel();
+        if (typeof window.applyFilters === 'function') window.applyFilters();
+    }
     if (action === 'applyFilters') {
         let args = [];
         if (actionEl.dataset.args) {
@@ -934,6 +939,7 @@ document.addEventListener('error', function(e) {
 // Expose functions to window
 window.normalizeText = normalizeText;
 window.updateCategoryCounts = updateCategoryCounts;
+window.refreshShopCategoryFilters = refreshShopCategoryFilters;
 window.renderStars = renderStars;
 window.getStockBadge = getStockBadge;
 window.onSearchInput = onSearchInput;

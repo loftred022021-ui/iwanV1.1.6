@@ -799,8 +799,8 @@ class MysqlRepository {
     }
 
     if (category && category !== 'all') {
-      whereSql += ' AND (c.slug = ? OR c.name = ?)';
-      queryParams.push(slugify(category), category);
+      whereSql += ' AND (c.slug = ? OR c.name = ? OR c.name_fr = ? OR c.name_en = ?)';
+      queryParams.push(slugify(category), category, category, category);
     }
 
     if (search) {
@@ -2487,7 +2487,30 @@ function createFallbackRepository() {
       let filtered = [...state.products];
       const { category, search, minPrice, maxPrice, minRating, inStock, stockStatus, status = 'active', sortBy, page = 1, limit = 100 } = options;
       if (status && status !== 'all') filtered = filtered.filter(item => (item.status || 'active') === status);
-      if (category && category !== 'all') filtered = filtered.filter(item => item.category === category || item.category_name === category);
+      if (category && category !== 'all') {
+        const target = String(category).trim();
+        const targetLower = target.toLowerCase();
+        const targetSlug = slugify(target);
+        const cats = typeof state.categories === 'object' && Array.isArray(state.categories) ? state.categories : [];
+        const matchedCat = cats.find(c =>
+          c.name === target ||
+          c.slug === target ||
+          c.slug === targetSlug ||
+          (c.name_fr && c.name_fr.toLowerCase() === targetLower) ||
+          (c.name_en && c.name_en.toLowerCase() === targetLower)
+        );
+        const targetNames = new Set([targetLower]);
+        if (matchedCat) {
+          targetNames.add(String(matchedCat.name || '').toLowerCase());
+          if (matchedCat.name_fr) targetNames.add(String(matchedCat.name_fr).toLowerCase());
+          if (matchedCat.name_en) targetNames.add(String(matchedCat.name_en).toLowerCase());
+        }
+        filtered = filtered.filter(item => {
+          const itemCat = String(item.category || '').toLowerCase();
+          const itemCatName = String(item.category_name || '').toLowerCase();
+          return targetNames.has(itemCat) || targetNames.has(itemCatName) || (matchedCat && Number(item.category_id) === Number(matchedCat.id));
+        });
+      }
       if (search) {
         const term = String(search).trim().toLowerCase();
         filtered = filtered.filter(item => item.name.toLowerCase().includes(term) || (item.description || '').toLowerCase().includes(term) || (item.category || '').toLowerCase().includes(term));
@@ -3069,11 +3092,7 @@ function createFallbackRepository() {
 
     async ensureCategory(categoryName) {
       if (!state.categories) {
-        state.categories = [
-          { id: 1, name: 'إلكترونيات', slug: 'electronics', created_at: new Date().toISOString() },
-          { id: 2, name: 'ملابس', slug: 'clothing', created_at: new Date().toISOString() },
-          { id: 3, name: 'كتب', slug: 'books', created_at: new Date().toISOString() }
-        ];
+        await repo.getCategories();
       }
       const name = String(categoryName || 'إلكترونيات').trim();
       const existing = state.categories.find(c => c.name === name || c.slug === slugify(name));
@@ -3086,9 +3105,11 @@ function createFallbackRepository() {
     async getCategories(lang = null) {
       if (!state.categories) {
         state.categories = [
-          { id: 1, name: 'إلكترونيات', name_fr: 'Électronique', name_en: 'Electronics', slug: 'electronics', created_at: new Date().toISOString() },
-          { id: 2, name: 'ملابس', name_fr: 'Vêtements', name_en: 'Clothing', slug: 'clothing', created_at: new Date().toISOString() },
-          { id: 3, name: 'كتب', name_fr: 'Livres', name_en: 'Books', slug: 'books', created_at: new Date().toISOString() }
+          { id: 1, name: 'أزياء وملابس', name_fr: 'Mode et Vêtements', name_en: 'Fashion & Clothing', slug: 'fashion', created_at: new Date().toISOString() },
+          { id: 2, name: 'ساعات وإكسسوارات', name_fr: 'Montres et Accessoires', name_en: 'Watches & Accessories', slug: 'watches', created_at: new Date().toISOString() },
+          { id: 3, name: 'عطور ومستحضرات تجميل', name_fr: 'Parfums et Beauté', name_en: 'Perfumes & Beauty', slug: 'beauty', created_at: new Date().toISOString() },
+          { id: 4, name: 'منزل وديكور', name_fr: 'Maison et Décoration', name_en: 'Home & Decor', slug: 'home-decor', created_at: new Date().toISOString() },
+          { id: 5, name: 'هواتف وإلكترونيات', name_fr: 'Téléphones et Électronique', name_en: 'Phones & Electronics', slug: 'electronics', created_at: new Date().toISOString() }
         ];
       }
       const normalizedLang = String(lang || '').toLowerCase().slice(0, 2);

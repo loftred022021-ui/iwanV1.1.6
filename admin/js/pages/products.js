@@ -94,7 +94,7 @@
 
         async function loadStoreCategories() {
             try {
-                const res = await fetch('/api/categories', { credentials: 'include' });
+                const res = await fetch('/api/categories?lang=ar', { credentials: 'include' });
                 if (res.ok) {
                     storeCategories = await res.json();
                     populateCategoryDropdowns();
@@ -106,28 +106,29 @@
 
         function populateCategoryDropdowns() {
             const filter = document.getElementById('categoryFilter');
-            const formSelect = document.getElementById('productCategory');
             const datalist = document.getElementById('categoriesDatalist');
             const currentFilterVal = filter.value;
-            const currentFormVal = formSelect.value;
 
             filter.innerHTML = '<option value="">جميع التصنيفات</option>';
             if (datalist) datalist.innerHTML = '';
 
             storeCategories.forEach(cat => {
+                const catName = cat.name_ar || cat.name;
                 const opt1 = document.createElement('option');
-                opt1.value = cat.name;
-                opt1.textContent = cat.name;
+                opt1.value = catName;
+                opt1.textContent = catName;
                 filter.appendChild(opt1);
 
                 if (datalist) {
                     const opt2 = document.createElement('option');
-                    opt2.value = cat.name;
+                    opt2.value = catName;
                     datalist.appendChild(opt2);
                 }
             });
 
-            filter.value = currentFilterVal;
+            if (currentFilterVal && Array.from(filter.options).some(o => o.value === currentFilterVal)) {
+                filter.value = currentFilterVal;
+            }
         }
 
         function openCategoriesModal() {

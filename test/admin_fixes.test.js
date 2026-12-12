@@ -156,4 +156,15 @@ describe('Admin dashboard fixes', () => {
             await db.updateStoreSettings(origSettings);
         }
     });
+
+    test('getProducts filters accurately by Arabic, French, English, and slug category names', async () => {
+        const cats = await db.getCategories();
+        assert.ok(cats.some(c => c.name_ar === 'أزياء وملابس'), 'default categories must include storefront category أزياء وملابس');
+        const byAr = await db.getProducts({ category: 'أزياء وملابس' });
+        const byFr = await db.getProducts({ category: 'Mode et Vêtements' });
+        const bySlug = await db.getProducts({ category: 'fashion' });
+        assert.ok(byAr.products.length >= 1, 'Arabic category filter must return products');
+        assert.strictEqual(byFr.products.length, byAr.products.length, 'French category name must match same products');
+        assert.strictEqual(bySlug.products.length, byAr.products.length, 'Slug category filter must match same products');
+    });
 });
