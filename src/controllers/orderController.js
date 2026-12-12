@@ -204,6 +204,12 @@ async function trackOrder(req, res) {
             return res.status(404).json({ error: 'لم يتم العثور على طلب يطابق البيانات المدخلة', message: 'لم يتم العثور على طلب يطابق البيانات المدخلة', code: 'TRACKING_ORDER_NOT_FOUND' });
         }
 
+        let wilayaName = order.wilaya_name || null;
+        if (!wilayaName && order.wilaya_id) {
+            const wilaya = await db.getWilayaById(order.wilaya_id);
+            if (wilaya && wilaya.name_ar) wilayaName = wilaya.name_ar;
+        }
+
         const items = await db.getOrderItems(order.id);
         res.json({
             order: {
@@ -213,6 +219,8 @@ async function trackOrder(req, res) {
                 status: order.status,
                 payment_method: order.payment_method,
                 payment_status: order.payment_status,
+                wilaya_name: wilayaName,
+                delivery_type: order.delivery_type || 'home',
                 shipping_cost: order.shipping_cost,
                 total: order.total
             },

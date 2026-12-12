@@ -53,8 +53,16 @@ async function loadInvoiceStoreIdentity() {
             const storeEmail   = String(settings.store_email   || '').trim();
 
             if (storeName) {
-                document.title = (window.I18n ? window.I18n.t('invoice.title', 'فاتورة الطلب') : 'فاتورة الطلب') + ' - ' + storeName;
+                const baseTitle = window.I18n ? window.I18n.t('invoice.title', 'فاتورة الشراء') : 'فاتورة الشراء';
+                const titleEl = document.querySelector('title');
+                if (titleEl) titleEl.removeAttribute('data-i18n');
+                document.title = baseTitle + ' - ' + storeName;
                 document.getElementById('invStoreName').textContent = storeName;
+                const docTitleEl = document.getElementById('invDocTitle');
+                if (docTitleEl) {
+                    docTitleEl.removeAttribute('data-i18n');
+                    docTitleEl.textContent = baseTitle + ' | ' + storeName;
+                }
             }
 
             if (storeTagline) {

@@ -5,6 +5,7 @@ const path = require('path');
 const db = require('../src/data/db-connection');
 const wilayaController = require('../src/controllers/wilayaController');
 const adminController = require('../src/controllers/adminController');
+const orderController = require('../src/controllers/orderController');
 
 function mockRes() {
     return {
@@ -174,5 +175,45 @@ describe('58 Wilayas Admin Controls & Storefront UI Customization', () => {
             assert.strictEqual(dict.common.search_placeholder_short, '...', `${lang} common.search_placeholder_short`);
             assert.strictEqual(dict.shop.search_placeholder, '...', `${lang} shop.search_placeholder`);
         }
+    });
+
+    test('Invoice title locales do not hardcode old store branding and invoice.js updates invDocTitle', () => {
+        for (const lang of ['ar', 'fr', 'en']) {
+            const dict = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', `${lang}.json`), 'utf8'));
+            assert.ok(!/إيوان|iwan/i.test(dict.invoice.title), `${lang} invoice.title must not hardcode old brand: ${dict.invoice.title}`);
+        }
+        const invoiceHtml = fs.readFileSync(path.join(__dirname, '..', 'invoice.html'), 'utf8');
+        assert.ok(invoiceHtml.includes('id="invDocTitle"'), 'invoice.html must expose #invDocTitle');
+        const invoiceJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'pages', 'invoice.js'), 'utf8');
+        assert.ok(invoiceJs.includes('invDocTitle'), 'invoice.js must sync #invDocTitle with dynamic store_name');
+    });
+
+    test('orderController.trackOrder returns wilaya_name and delivery_type without leaking PII', async () => {
+        const wilaya2 = await db.getWilayaById(2);
+        const created = await db.createOrder({
+            shippingInfo: {
+                fullName: 'اختبار التتبع',
+                phone: '0550112233',
+                wilayaId: 2,
+                address: 'شارع الاستقلال رقم 5',
+                deliveryType: 'desk'
+            },
+            cart: [{ id: 1, quantity: 1 }]
+        });
+        assert.ok(created && created.id, 'Order should be created');
+
+        const res = mockRes();
+        await orderController.trackOrder({
+            query: { orderId: String(created.id), phone: '0550112233' }
+        }, res);
+        assert.strictEqual(res.statusCode, 200);
+        assert.ok(res.body && res.body.order, 'Response must contain order');
+        assert.strictEqual(res.body.order.wilaya_name, wilaya2 ? wilaya2.name_ar : res.body.order.wilaya_name);
+        assert.strictEqual(res.body.order.delivery_type, 'desk');
+        assert.strictEqual(res.body.order.shipping_full_name, undefined);
+        assert.strictEqual(res.body.order.phone, undefined);
+        assert.strictEqual(res.body.order.email, undefined);
+        assert.strictEqual(res.body.order.address, undefined);
+        assert.strictEqual(res.body.order.shipping_address, undefined);
     });
 });

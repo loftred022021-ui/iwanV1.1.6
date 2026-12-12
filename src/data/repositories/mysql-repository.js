@@ -2578,14 +2578,17 @@ function createFallbackRepository() {
 
       const shippingInfo = orderData.shippingInfo || {};
       let rawShippingCost = 0;
+      const deliveryType = shippingInfo.deliveryType === 'desk' ? 'desk' : 'home';
       const wilayaId = shippingInfo.wilayaId ? Number(shippingInfo.wilayaId) : null;
+      let finalWilayaName = shippingInfo.wilayaName || shippingInfo.city || '';
       if (wilayaId) {
         const wilaya = state.wilayas.find(w => w.id === wilayaId || w.code === String(wilayaId));
         if (wilaya) {
           if (wilaya.is_active === false || wilaya.is_active === 0) {
             throw new Error('التوصيل غير متاح حالياً لهذه الولاية');
           }
-          rawShippingCost = shippingInfo.deliveryType === 'desk' ? Number(wilaya.desk_delivery_price || 0) : Number(wilaya.home_delivery_price || 0);
+          finalWilayaName = wilaya.name_ar || finalWilayaName;
+          rawShippingCost = deliveryType === 'desk' ? Number(wilaya.desk_delivery_price || 0) : Number(wilaya.home_delivery_price || 0);
         }
       }
       const itemsSubtotal = cartItems.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.quantity || 1)), 0);
@@ -2627,9 +2630,9 @@ function createFallbackRepository() {
         email: shippingInfo.email || '',
         address: shippingInfo.address || '',
         city: shippingInfo.city || '',
-        wilaya_id: shippingInfo.wilayaId ? Number(shippingInfo.wilayaId) : null,
-        wilaya_name: shippingInfo.wilayaName || shippingInfo.city || '',
-        delivery_type: shippingInfo.deliveryType || 'home',
+        wilaya_id: wilayaId,
+        wilaya_name: finalWilayaName,
+        delivery_type: deliveryType,
         shipping_cost: rawShippingCost,
         postal_code: shippingInfo.postalCode || '',
         notes: shippingInfo.notes || '',
