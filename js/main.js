@@ -1028,17 +1028,31 @@ function applyGlobalStoreSettings(settings) {
   applyCustomText(document.getElementById('homeFeaturedTitle'), settings.home_featured_title);
   applyCustomText(document.getElementById('homeFeaturedSubtitle'), settings.home_featured_subtitle);
 
-  // 9. Sub-navigation Bar & Category Labels Customization
+  // 9. Sub-navigation Bar & Category Labels, Icons, and Images Customization
+  const SAFE_ICON_RE = /^(?:(?:fas|far|fab|fa-solid|fa-regular|fa-brands)\s+)?fa-[a-z0-9-]+$/i;
   const navItemsConfig = [
     { key: 'home', labelKey: 'nav_home_label', urlKey: 'nav_home_url' },
     { key: 'all', labelKey: 'nav_all_label', urlKey: 'nav_all_url' },
-    { key: 'cat1', labelKey: 'nav_cat_1_label', urlKey: 'nav_cat_1_url' },
-    { key: 'cat2', labelKey: 'nav_cat_2_label', urlKey: 'nav_cat_2_url' },
-    { key: 'cat3', labelKey: 'nav_cat_3_label', urlKey: 'nav_cat_3_url' },
-    { key: 'cat4', labelKey: 'nav_cat_4_label', urlKey: 'nav_cat_4_url' },
-    { key: 'cat5', labelKey: 'nav_cat_5_label', urlKey: 'nav_cat_5_url' }
+    { key: 'cat1', labelKey: 'nav_cat_1_label', urlKey: 'nav_cat_1_url', iconKey: 'nav_cat_1_icon', imageKey: 'nav_cat_1_image' },
+    { key: 'cat2', labelKey: 'nav_cat_2_label', urlKey: 'nav_cat_2_url', iconKey: 'nav_cat_2_icon', imageKey: 'nav_cat_2_image' },
+    { key: 'cat3', labelKey: 'nav_cat_3_label', urlKey: 'nav_cat_3_url', iconKey: 'nav_cat_3_icon', imageKey: 'nav_cat_3_image' },
+    { key: 'cat4', labelKey: 'nav_cat_4_label', urlKey: 'nav_cat_4_url', iconKey: 'nav_cat_4_icon', imageKey: 'nav_cat_4_image' },
+    { key: 'cat5', labelKey: 'nav_cat_5_label', urlKey: 'nav_cat_5_url', iconKey: 'nav_cat_5_icon', imageKey: 'nav_cat_5_image' }
   ];
   const syncCats = settings.nav_sync_category_cards !== 'false';
+
+  const applyCustomIcon = (iEl, rawIcon) => {
+    if (!iEl) return;
+    if (!iEl.dataset.defaultIconClass) {
+      iEl.dataset.defaultIconClass = iEl.className;
+    }
+    const clean = String(rawIcon || '').trim().replace(/\s+/g, ' ');
+    if (clean && SAFE_ICON_RE.test(clean)) {
+      iEl.className = clean.includes(' ') ? clean : `fas ${clean}`;
+    } else {
+      iEl.className = iEl.dataset.defaultIconClass;
+    }
+  };
 
   navItemsConfig.forEach(item => {
     const label = String(settings[item.labelKey] || '').trim();
@@ -1057,6 +1071,64 @@ function applyGlobalStoreSettings(settings) {
       });
       document.querySelectorAll(`[data-cat-card="${item.key}"], [data-cat-pill="${item.key}"]`).forEach(el => {
         applyCustomHref(el, effectiveUrl);
+      });
+    }
+
+    if (item.iconKey || item.imageKey) {
+      const rawIcon = item.iconKey ? settings[item.iconKey] : '';
+      const rawImg = item.imageKey ? String(settings[item.imageKey] || '').trim() : '';
+      const validImg = rawImg && isSafeStoreUrl(rawImg) ? rawImg : '';
+
+      document.querySelectorAll(`[data-cat-card="${item.key}"] .category-card-icon`).forEach(iconBox => {
+        const iEl = iconBox.querySelector('i');
+        applyCustomIcon(iEl, rawIcon);
+        let thumb = iconBox.querySelector('img.category-card-thumb');
+        if (validImg) {
+          if (!thumb) {
+            thumb = document.createElement('img');
+            thumb.className = 'category-card-thumb';
+            thumb.alt = '';
+            thumb.width = 62;
+            thumb.height = 62;
+            thumb.loading = 'lazy';
+            thumb.decoding = 'async';
+            iconBox.appendChild(thumb);
+          }
+          if (thumb.getAttribute('src') !== validImg) {
+            thumb.src = validImg;
+          }
+          iconBox.classList.add('has-thumb');
+          if (iEl) iEl.style.display = 'none';
+        } else {
+          if (thumb) thumb.remove();
+          iconBox.classList.remove('has-thumb');
+          if (iEl) iEl.style.display = '';
+        }
+      });
+
+      document.querySelectorAll(`[data-cat-pill="${item.key}"]`).forEach(pillEl => {
+        const iEl = pillEl.querySelector('i');
+        applyCustomIcon(iEl, rawIcon);
+        let thumb = pillEl.querySelector('img.category-pill-thumb');
+        if (validImg) {
+          if (!thumb) {
+            thumb = document.createElement('img');
+            thumb.className = 'category-pill-thumb';
+            thumb.alt = '';
+            thumb.width = 20;
+            thumb.height = 20;
+            thumb.loading = 'lazy';
+            thumb.decoding = 'async';
+            pillEl.insertBefore(thumb, pillEl.firstChild);
+          }
+          if (thumb.getAttribute('src') !== validImg) {
+            thumb.src = validImg;
+          }
+          if (iEl) iEl.style.display = 'none';
+        } else {
+          if (thumb) thumb.remove();
+          if (iEl) iEl.style.display = '';
+        }
       });
     }
   });
@@ -1396,6 +1468,16 @@ document.addEventListener('DOMContentLoaded', () => {
 // Global Graceful Fallback for Broken Product Images (no infinite error loops)
 document.addEventListener('error', function(e) {
   if (e.target && e.target.tagName && e.target.tagName.toLowerCase() === 'img') {
+    if (e.target.classList.contains('category-card-thumb') || e.target.classList.contains('category-pill-thumb')) {
+      const parent = e.target.parentElement;
+      e.target.remove();
+      if (parent) {
+        parent.classList.remove('has-thumb');
+        const fallbackIcon = parent.querySelector('i');
+        if (fallbackIcon) fallbackIcon.style.display = '';
+      }
+      return;
+    }
     const placeholder = '/images/product-placeholder.jpg';
     if (!e.target.src.endsWith(placeholder)) {
       e.target.onerror = null;

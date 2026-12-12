@@ -856,6 +856,7 @@
         "SETTINGS_SAVE_FAILED": "خطأ في حفظ الإعدادات",
         "INVALID_CCP_FIELD": "بيانات الحساب البريدي غير صالحة: أرقام فقط وبطول مسموح",
         "INVALID_SETTING_URL": "الرابط المدخل غير صالح أو غير آمن",
+        "INVALID_SETTING_ICON": "أيقونة القسم المدخلة غير صالحة",
         "INVALID_SETTINGS_PAYLOAD": "بيانات الإعدادات غير صالحة",
         "NO_FILE_UPLOADED": "لم يتم رفع أي ملف",
         "FILE_UPLOAD_FAILED": "خطأ أثناء رفع الملف",

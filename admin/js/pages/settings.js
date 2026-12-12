@@ -2,7 +2,87 @@
  * Iwan Admin Dashboard - Store Settings Page Logic
  */
 
+        const CATEGORY_ICON_GROUPS = [
+            {
+                label: 'الزراعة والنباتات والحدائق',
+                options: [
+                    { value: 'fas fa-seedling', text: 'شتلة / بذور (Seedling)' },
+                    { value: 'fas fa-leaf', text: 'أوراق نباتات (Leaf)' },
+                    { value: 'fas fa-spa', text: 'زهرة / عناية (Spa / Flower)' },
+                    { value: 'fas fa-mound', text: 'تربة / محسنات تربة (Soil / Mound)' },
+                    { value: 'fas fa-trowel', text: 'مجرفة زراعية (Trowel)' },
+                    { value: 'fas fa-bucket', text: 'أصيص / دلو زراعة (Bucket / Pot)' },
+                    { value: 'fas fa-jar', text: 'وعاء / أصيص زجاجي (Jar)' },
+                    { value: 'fas fa-flask', text: 'أسمدة ومحاليل (Flask)' },
+                    { value: 'fas fa-droplet', text: 'ري ومياه (Droplet)' },
+                    { value: 'fas fa-spray-can', text: 'مرش / بخاخ نباتات (Spray)' },
+                    { value: 'fas fa-toolbox', text: 'عدة ومستلزمات (Toolbox)' },
+                    { value: 'fas fa-tree', text: 'أشجار وشجيرات (Tree)' },
+                    { value: 'fas fa-wheat-awn', text: 'بذور ومحاصيل (Wheat)' },
+                    { value: 'fas fa-clover', text: 'نباتات زينة (Clover)' },
+                    { value: 'fas fa-sun', text: 'نباتات خارجية / شمس (Sun)' }
+                ]
+            },
+            {
+                label: 'العروض والتسوق العام',
+                options: [
+                    { value: 'fas fa-tags', text: 'عروض وتخفيضات (Tags)' },
+                    { value: 'fas fa-percent', text: 'نسبة خصم (Percent)' },
+                    { value: 'fas fa-gift', text: 'هدايا وباقات (Gift)' },
+                    { value: 'fas fa-fire', text: 'عروض ساخنة (Fire)' },
+                    { value: 'fas fa-bag-shopping', text: 'تسوق (Shopping Bag)' },
+                    { value: 'fas fa-box-open', text: 'منتجات متنوعة (Box)' },
+                    { value: 'fas fa-star', text: 'مميز (Star)' },
+                    { value: 'fas fa-shirt', text: 'أزياء وملابس (Shirt)' },
+                    { value: 'fas fa-clock', text: 'ساعات (Clock)' },
+                    { value: 'fas fa-couch', text: 'منزل وديكور (Couch)' },
+                    { value: 'fas fa-headphones', text: 'إلكترونيات (Headphones)' },
+                    { value: 'fas fa-gem', text: 'إكسسوارات (Gem)' }
+                ]
+            }
+        ];
+
+        function updateCategoryIconPreview(selectEl) {
+            if (!selectEl) return;
+            const previewId = selectEl.dataset.preview;
+            const previewEl = previewId ? document.getElementById(previewId) : null;
+            if (!previewEl) return;
+            const iconClass = (selectEl.value || selectEl.dataset.defaultIcon || 'fas fa-tag').trim();
+            previewEl.innerHTML = '';
+            const iEl = document.createElement('i');
+            iEl.className = iconClass;
+            previewEl.appendChild(iEl);
+        }
+
+        function populateCategoryIconSelects() {
+            document.querySelectorAll('.nav-cat-icon-select').forEach(selectEl => {
+                if (selectEl.dataset.populated === 'true') return;
+                selectEl.dataset.populated = 'true';
+
+                const defaultOpt = document.createElement('option');
+                defaultOpt.value = '';
+                defaultOpt.textContent = 'الأيقونة الافتراضية للقسم';
+                selectEl.appendChild(defaultOpt);
+
+                CATEGORY_ICON_GROUPS.forEach(group => {
+                    const optGroup = document.createElement('optgroup');
+                    optGroup.label = group.label;
+                    group.options.forEach(opt => {
+                        const o = document.createElement('option');
+                        o.value = opt.value;
+                        o.textContent = opt.text;
+                        optGroup.appendChild(o);
+                    });
+                    selectEl.appendChild(optGroup);
+                });
+
+                selectEl.addEventListener('change', () => updateCategoryIconPreview(selectEl));
+                updateCategoryIconPreview(selectEl);
+            });
+        }
+
         async function loadSettings() {
+            populateCategoryIconSelects();
             try {
                 const user = await AdminAuth.verifyAdmin();
                 if (!user) return;
@@ -54,6 +134,21 @@
                         if (preview) {
                             preview.src = settings.hero_image_mobile;
                             preview.style.display = 'block';
+                        }
+                    }
+                    for (let i = 1; i <= 5; i++) {
+                        const selectEl = document.getElementById(`setting_nav_cat_${i}_icon`);
+                        if (selectEl) updateCategoryIconPreview(selectEl);
+                        const imgUrl = settings[`nav_cat_${i}_image`];
+                        const imgPreview = document.getElementById(`navCat${i}ImagePreview`);
+                        if (imgPreview) {
+                            if (imgUrl) {
+                                imgPreview.src = imgUrl;
+                                imgPreview.style.display = 'block';
+                            } else {
+                                imgPreview.src = '';
+                                imgPreview.style.display = 'none';
+                            }
                         }
                     }
                 }
@@ -140,6 +235,29 @@
                     uploadSingleMedia(this, 'setting_hero_image_mobile', 'heroMobilePreview');
                 });
             }
+            for (let i = 1; i <= 5; i++) {
+                const catFileInput = document.getElementById(`navCat${i}FileInput`);
+                if (catFileInput) {
+                    catFileInput.addEventListener('change', function() {
+                        uploadSingleMedia(this, `setting_nav_cat_${i}_image`, `navCat${i}ImagePreview`);
+                    });
+                }
+                const imgInput = document.getElementById(`setting_nav_cat_${i}_image`);
+                if (imgInput) {
+                    imgInput.addEventListener('input', function() {
+                        const preview = document.getElementById(`navCat${i}ImagePreview`);
+                        if (!preview) return;
+                        const val = imgInput.value.trim();
+                        if (val) {
+                            preview.src = val;
+                            preview.style.display = 'block';
+                        } else {
+                            preview.src = '';
+                            preview.style.display = 'none';
+                        }
+                    });
+                }
+            }
 
             // Keyboard support for upload labels (Enter / Space)
             document.querySelectorAll('.upload-btn[for]').forEach(lbl => {
@@ -222,14 +340,24 @@
                 nav_all_url: document.getElementById('setting_nav_all_url').value.trim(),
                 nav_cat_1_label: document.getElementById('setting_nav_cat_1_label').value.trim(),
                 nav_cat_1_url: document.getElementById('setting_nav_cat_1_url').value.trim(),
+                nav_cat_1_icon: document.getElementById('setting_nav_cat_1_icon').value.trim(),
+                nav_cat_1_image: document.getElementById('setting_nav_cat_1_image').value.trim(),
                 nav_cat_2_label: document.getElementById('setting_nav_cat_2_label').value.trim(),
                 nav_cat_2_url: document.getElementById('setting_nav_cat_2_url').value.trim(),
+                nav_cat_2_icon: document.getElementById('setting_nav_cat_2_icon').value.trim(),
+                nav_cat_2_image: document.getElementById('setting_nav_cat_2_image').value.trim(),
                 nav_cat_3_label: document.getElementById('setting_nav_cat_3_label').value.trim(),
                 nav_cat_3_url: document.getElementById('setting_nav_cat_3_url').value.trim(),
+                nav_cat_3_icon: document.getElementById('setting_nav_cat_3_icon').value.trim(),
+                nav_cat_3_image: document.getElementById('setting_nav_cat_3_image').value.trim(),
                 nav_cat_4_label: document.getElementById('setting_nav_cat_4_label').value.trim(),
                 nav_cat_4_url: document.getElementById('setting_nav_cat_4_url').value.trim(),
+                nav_cat_4_icon: document.getElementById('setting_nav_cat_4_icon').value.trim(),
+                nav_cat_4_image: document.getElementById('setting_nav_cat_4_image').value.trim(),
                 nav_cat_5_label: document.getElementById('setting_nav_cat_5_label').value.trim(),
                 nav_cat_5_url: document.getElementById('setting_nav_cat_5_url').value.trim(),
+                nav_cat_5_icon: document.getElementById('setting_nav_cat_5_icon').value.trim(),
+                nav_cat_5_image: document.getElementById('setting_nav_cat_5_image').value.trim(),
                 nav_sync_category_cards: document.getElementById('setting_nav_sync_category_cards').checked ? 'true' : 'false',
                 facebook_pixel_id: document.getElementById('setting_facebook_pixel_id').value.trim(),
                 tiktok_pixel_id: document.getElementById('setting_tiktok_pixel_id').value.trim(),
@@ -294,6 +422,17 @@
             }
         }
 
+        function clearNavCatImage(index) {
+            const idx = Number(index);
+            const imgInput = document.getElementById(`setting_nav_cat_${idx}_image`);
+            const preview = document.getElementById(`navCat${idx}ImagePreview`);
+            if (imgInput) imgInput.value = '';
+            if (preview) {
+                preview.src = '';
+                preview.style.display = 'none';
+            }
+        }
+
         function resetStorefrontUiFields() {
             const uiFieldIds = [
                 'setting_hero_badge_text', 'setting_hero_title', 'setting_hero_subtitle',
@@ -304,17 +443,21 @@
                 'setting_home_featured_title', 'setting_home_featured_subtitle',
                 'setting_nav_home_label', 'setting_nav_home_url',
                 'setting_nav_all_label', 'setting_nav_all_url',
-                'setting_nav_cat_1_label', 'setting_nav_cat_1_url',
-                'setting_nav_cat_2_label', 'setting_nav_cat_2_url',
-                'setting_nav_cat_3_label', 'setting_nav_cat_3_url',
-                'setting_nav_cat_4_label', 'setting_nav_cat_4_url',
-                'setting_nav_cat_5_label', 'setting_nav_cat_5_url'
+                'setting_nav_cat_1_label', 'setting_nav_cat_1_url', 'setting_nav_cat_1_icon', 'setting_nav_cat_1_image',
+                'setting_nav_cat_2_label', 'setting_nav_cat_2_url', 'setting_nav_cat_2_icon', 'setting_nav_cat_2_image',
+                'setting_nav_cat_3_label', 'setting_nav_cat_3_url', 'setting_nav_cat_3_icon', 'setting_nav_cat_3_image',
+                'setting_nav_cat_4_label', 'setting_nav_cat_4_url', 'setting_nav_cat_4_icon', 'setting_nav_cat_4_image',
+                'setting_nav_cat_5_label', 'setting_nav_cat_5_url', 'setting_nav_cat_5_icon', 'setting_nav_cat_5_image'
             ];
             uiFieldIds.forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
-            ['heroDesktopPreview', 'heroMobilePreview'].forEach(id => {
+            document.querySelectorAll('.nav-cat-icon-select').forEach(updateCategoryIconPreview);
+            [
+                'heroDesktopPreview', 'heroMobilePreview',
+                'navCat1ImagePreview', 'navCat2ImagePreview', 'navCat3ImagePreview', 'navCat4ImagePreview', 'navCat5ImagePreview'
+            ].forEach(id => {
                 const img = document.getElementById(id);
                 if (img) {
                     img.src = '';
@@ -327,6 +470,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            populateCategoryIconSelects();
             loadSettings();
             initMediaUploaders();
         });
@@ -337,3 +481,4 @@ window.uploadSingleMedia = uploadSingleMedia;
 window.saveSettings = saveSettings;
 window.testTelegramNotification = testTelegramNotification;
 window.resetStorefrontUiFields = resetStorefrontUiFields;
+window.clearNavCatImage = clearNavCatImage;

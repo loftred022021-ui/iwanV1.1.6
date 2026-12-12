@@ -123,6 +123,39 @@ describe('58 Wilayas Admin Controls & Storefront UI Customization', () => {
         assert.strictEqual(badRes.body.code, 'INVALID_SETTING_URL');
     });
 
+    test('Category icons and thumbnail images validate safely and become public', async () => {
+        const res = mockRes();
+        await adminController.updateStoreSettings({
+            body: {
+                nav_cat_1_icon: 'fas fa-mound',
+                nav_cat_2_icon: 'fas fa-bucket',
+                nav_cat_1_image: '/images/logo.png'
+            }
+        }, res);
+        assert.strictEqual(res.statusCode, 200);
+
+        const pubRes = mockRes();
+        await adminController.getPublicStoreSettings({}, pubRes);
+        assert.strictEqual(pubRes.statusCode, 200);
+        assert.strictEqual(pubRes.body.nav_cat_1_icon, 'fas fa-mound');
+        assert.strictEqual(pubRes.body.nav_cat_2_icon, 'fas fa-bucket');
+        assert.strictEqual(pubRes.body.nav_cat_1_image, '/images/logo.png');
+
+        const badIconRes = mockRes();
+        await adminController.updateStoreSettings({
+            body: { nav_cat_1_icon: 'fas fa-leaf" onclick="alert(1)' }
+        }, badIconRes);
+        assert.strictEqual(badIconRes.statusCode, 400);
+        assert.strictEqual(badIconRes.body.code, 'INVALID_SETTING_ICON');
+
+        const badImgRes = mockRes();
+        await adminController.updateStoreSettings({
+            body: { nav_cat_1_image: 'javascript:alert(1)' }
+        }, badImgRes);
+        assert.strictEqual(badImgRes.statusCode, 400);
+        assert.strictEqual(badImgRes.body.code, 'INVALID_SETTING_URL');
+    });
+
     test('Arabic category creation preserves distinct slugs instead of colliding', async () => {
         const suffix = Date.now();
         const id1 = await db.createCategory({ name: `محسنات التربة ${suffix}` });

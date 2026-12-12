@@ -856,6 +856,7 @@
         "SETTINGS_SAVE_FAILED": "Failed to save settings",
         "INVALID_CCP_FIELD": "Invalid CCP account data: digits only, limited length",
         "INVALID_SETTING_URL": "The provided URL is invalid or unsafe",
+        "INVALID_SETTING_ICON": "The selected category icon class is invalid",
         "INVALID_SETTINGS_PAYLOAD": "Invalid settings payload",
         "NO_FILE_UPLOADED": "No file uploaded",
         "FILE_UPLOAD_FAILED": "Failed to upload file",

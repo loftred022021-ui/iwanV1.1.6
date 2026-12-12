@@ -187,11 +187,11 @@ const PUBLIC_SETTING_KEYS = [
     'home_featured_title', 'home_featured_subtitle',
     'nav_home_label', 'nav_home_url',
     'nav_all_label', 'nav_all_url',
-    'nav_cat_1_label', 'nav_cat_1_url',
-    'nav_cat_2_label', 'nav_cat_2_url',
-    'nav_cat_3_label', 'nav_cat_3_url',
-    'nav_cat_4_label', 'nav_cat_4_url',
-    'nav_cat_5_label', 'nav_cat_5_url',
+    'nav_cat_1_label', 'nav_cat_1_url', 'nav_cat_1_icon', 'nav_cat_1_image',
+    'nav_cat_2_label', 'nav_cat_2_url', 'nav_cat_2_icon', 'nav_cat_2_image',
+    'nav_cat_3_label', 'nav_cat_3_url', 'nav_cat_3_icon', 'nav_cat_3_image',
+    'nav_cat_4_label', 'nav_cat_4_url', 'nav_cat_4_icon', 'nav_cat_4_image',
+    'nav_cat_5_label', 'nav_cat_5_url', 'nav_cat_5_icon', 'nav_cat_5_image',
     'nav_sync_category_cards',
     'facebook_pixel_id', 'tiktok_pixel_id', 'google_analytics_id', 'snapchat_pixel_id', 'google_client_id'
 ];
@@ -203,8 +203,14 @@ const SETTING_URL_FIELDS = [
     'store_logo', 'store_favicon', 'facebook_url', 'instagram_url', 'tiktok_url',
     'hero_primary_btn_url', 'hero_secondary_btn_url', 'hero_image_desktop', 'hero_image_mobile',
     'nav_home_url', 'nav_all_url',
-    'nav_cat_1_url', 'nav_cat_2_url', 'nav_cat_3_url', 'nav_cat_4_url', 'nav_cat_5_url'
+    'nav_cat_1_url', 'nav_cat_2_url', 'nav_cat_3_url', 'nav_cat_4_url', 'nav_cat_5_url',
+    'nav_cat_1_image', 'nav_cat_2_image', 'nav_cat_3_image', 'nav_cat_4_image', 'nav_cat_5_image'
 ];
+
+const SETTING_ICON_FIELDS = [
+    'nav_cat_1_icon', 'nav_cat_2_icon', 'nav_cat_3_icon', 'nav_cat_4_icon', 'nav_cat_5_icon'
+];
+const SAFE_FA_ICON_RE = /^(?:(?:fas|far|fab|fa-solid|fa-regular|fa-brands)\s+)?fa-[a-z0-9-]+$/i;
 
 const SETTING_TEXT_LIMITS = {
     hero_badge_text: 120,
@@ -249,6 +255,14 @@ function validateSettingsPayload(body) {
             return { error: 'INVALID_SETTING_URL' };
         }
         body[key] = val.slice(0, 500);
+    }
+    for (const key of SETTING_ICON_FIELDS) {
+        if (body[key] === undefined || body[key] === null) continue;
+        const val = String(body[key]).trim().replace(/\s+/g, ' ');
+        if (val && !SAFE_FA_ICON_RE.test(val)) {
+            return { error: 'INVALID_SETTING_ICON' };
+        }
+        body[key] = val.slice(0, 60);
     }
     for (const [key, maxLen] of Object.entries(SETTING_TEXT_LIMITS)) {
         if (body[key] === undefined || body[key] === null) continue;

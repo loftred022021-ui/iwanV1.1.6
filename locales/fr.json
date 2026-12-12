@@ -856,6 +856,7 @@
         "SETTINGS_SAVE_FAILED": "Échec de l'enregistrement des paramètres",
         "INVALID_CCP_FIELD": "Données du compte CCP invalides : chiffres uniquement, longueur limitée",
         "INVALID_SETTING_URL": "L'URL saisie est invalide ou non sécurisée",
+        "INVALID_SETTING_ICON": "L'icône sélectionnée est invalide",
         "INVALID_SETTINGS_PAYLOAD": "Données de paramètres invalides",
         "NO_FILE_UPLOADED": "Aucun fichier téléversé",
         "FILE_UPLOAD_FAILED": "Échec du téléversement du fichier",

@@ -3391,6 +3391,40 @@ tr.is-dirty {
     justify-content: center;
 }
 
+.icon-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.icon-preview-box {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 10px;
+    background: rgba(79, 70, 229, 0.1);
+    color: var(--primary-color, #4f46e5);
+    border: 1px solid rgba(79, 70, 229, 0.22);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+
+.icon-picker-row .nav-cat-icon-select {
+    flex: 1;
+    min-width: 0;
+}
+
+.nav-cat-clear-img-btn {
+    min-width: 40px;
+    height: 44px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .stat-icon.purple {
     background: rgba(139, 92, 246, 0.12);
     color: #7c3aed;
